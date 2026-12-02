@@ -114,6 +114,7 @@ namespace AutoMotion
         private void UpdateNightLayer()
         {
             double nightFactor = lowEffectsMode ? 0 : GetNightFactor();
+            vehicleNightTint = nightFactor * 0.45;
 
             // Fırtınalı (8) ve Sentetik Gece (10) temaları zaten kendi koyu/moody renk paletleriyle
             // geliyor - üzerine tam kuvvette gece katmanı bindirmek onları donuk/çamurlu bir griye
@@ -550,6 +551,8 @@ namespace AutoMotion
                     });
                 }
 
+                SpawnSurfaceEffects(vehicle, speed);
+
                 // Egzoz Dumanı: yüksek hızda giden HER araç tipinde (gerçek marka görselli olsa
                 // bile) egzozdan hafif, seyrek duman çıkar - gerçek araçların hızlı giderken
                 // arkasından çıkan ince duman izine benzer. Motosiklet/bisiklette egzoz yok.
@@ -674,6 +677,25 @@ namespace AutoMotion
             public readonly List<CachedWheel> Wheels = new();
             public string ImagePath;
             public double DisplayWidth, DisplayHeight;
+            public Rectangle NightTint;
+        }
+
+        /// <summary>Gece karartma katmanı (NightLayer) sahnenin ALTINDA durduğu için araçlar gece de
+        /// gündüz renginde parlıyordu. Her araç gövdesinin üstünde, kendi şekliyle maskelenmiş koyu
+        /// mavi bir katman var; opaklığı gecenin koyuluğuyla birlikte artar.</summary>
+        private double vehicleNightTint;
+        private static readonly Brush NightTintFill = CreateFrozenBrush(Color.FromRgb(8, 14, 40));
+
+        private static void ApplyNightTint(CachedVehicleBody cache, double amount)
+        {
+            if (cache.NightTint == null) return;
+            if (amount <= 0.01)
+            {
+                if (cache.NightTint.Visibility != Visibility.Collapsed) cache.NightTint.Visibility = Visibility.Collapsed;
+                return;
+            }
+            cache.NightTint.Visibility = Visibility.Visible;
+            cache.NightTint.Opacity = amount;
         }
 
         // Ayrı bir isimle: dosya başında zaten "vehicle görsel dosya yolu -> BitmapImage" önbelleği
@@ -708,7 +730,7 @@ namespace AutoMotion
         /// kırpma yok: TAM görsel, tekerlek merkezi dairenin merkezine gelecek şekilde kaydırılıp
         /// aynı merkez etrafında döndürülüyor ve yarıçapı wr olan bir daireyle kırpılıyor.
         /// </summary>
-        private CachedVehicleBody BuildVehicleBodyCache(BitmapImage bitmap, WheelSpec[] wheels, string imagePath, double displayWidth, double displayHeight)
+        private CachedVehicleBody BuildVehicleBodyCache(BitmapSource bitmap, WheelSpec[] wheels, string imagePath, double displayWidth, double displayHeight)
         {
             var cache = new CachedVehicleBody { ImagePath = imagePath, DisplayWidth = displayWidth, DisplayHeight = displayHeight };
 
@@ -723,6 +745,7 @@ namespace AutoMotion
             container.RenderTransform = transformGroup;
 
             var image = new Image { Source = bitmap, Width = displayWidth, Height = displayHeight, Stretch = Stretch.Fill };
+            if (pixelArtVehicles) RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.NearestNeighbor);
             container.Children.Add(image);
 
             foreach (var wheel in wheels)
@@ -742,6 +765,7 @@ namespace AutoMotion
                     RenderTransformOrigin = new Point(0, 0),
                     RenderTransform = rotate
                 };
+                if (pixelArtVehicles) RenderOptions.SetBitmapScalingMode(wheelImage, BitmapScalingMode.NearestNeighbor);
                 Canvas.SetLeft(wheelImage, wr - wx);
                 Canvas.SetTop(wheelImage, wr - wy);
 
@@ -759,6 +783,19 @@ namespace AutoMotion
 
                 cache.Wheels.Add(new CachedWheel { Root = wheelRoot, Rotate = rotate, Wr = wr });
             }
+
+            var mask = new ImageBrush(bitmap) { Stretch = Stretch.Fill };
+            mask.Freeze();
+            cache.NightTint = new Rectangle
+            {
+                Width = displayWidth,
+                Height = displayHeight,
+                Fill = NightTintFill,
+                OpacityMask = mask,
+                IsHitTestVisible = false,
+                Visibility = Visibility.Collapsed
+            };
+            container.Children.Add(cache.NightTint);
 
             cache.Container = container;
             return cache;
@@ -836,15 +873,17 @@ namespace AutoMotion
         {
             double displayWidth = vehicle.Width * 1.8;
             double displayHeight = displayWidth / visual.AspectRatio;
-            var bitmap = GetVehicleBitmap(visual.ImagePath);
+            int paintHue = vehicle.PaintHue;
+            var bitmap = GetVehicleArt(visual.ImagePath, paintHue, displayWidth);
+            string artKey = VehicleArtKey(visual.ImagePath, paintHue, displayWidth);
 
             if (!vehicleBodyCache.TryGetValue(vehicle, out var cache)
-                || cache.ImagePath != visual.ImagePath
+                || cache.ImagePath != artKey
                 || Math.Abs(cache.DisplayWidth - displayWidth) > 0.01
                 || Math.Abs(cache.DisplayHeight - displayHeight) > 0.01
                 || cache.Wheels.Count != visual.Wheels.Length)
             {
-                cache = BuildVehicleBodyCache(bitmap, visual.Wheels, visual.ImagePath, displayWidth, displayHeight);
+                cache = BuildVehicleBodyCache(bitmap, visual.Wheels, artKey, displayWidth, displayHeight);
                 vehicleBodyCache[vehicle] = cache;
             }
 
@@ -869,6 +908,7 @@ namespace AutoMotion
             cache.Squash.ScaleX *= spawnScale;
             cache.Squash.ScaleY *= spawnScale;
             cache.Container.Opacity = spawnOpacity;
+            ApplyNightTint(cache, vehicleNightTint);
             // Gerçek marka görselleri (Araç Listesi) kaynak olarak SOLA bakar şekilde kırpılmış.
             // FacingLeft=true zaten sola gittiğini (görsel değişmeden doğru) belirtiyor; asıl
             // aynalama SAĞA giderken (FacingLeft=false) gerekiyor. MirrorScaleX (-1..1) anlık bir
@@ -896,20 +936,22 @@ namespace AutoMotion
         /// </summary>
         private void DrawTrailerImage(Vehicle vehicle, VehicleVisual visual, double offsetX, bool flip, RotateTransform rotateTransform, double displayWidth, double displayHeight)
         {
-            var bitmap = GetVehicleBitmap(visual.ImagePath);
+            var bitmap = GetVehicleArt(visual.ImagePath, -1, displayWidth);
+            string artKey = VehicleArtKey(visual.ImagePath, -1, displayWidth);
 
             if (!trailerBodyCache.TryGetValue(vehicle, out var cache)
-                || cache.ImagePath != visual.ImagePath
+                || cache.ImagePath != artKey
                 || Math.Abs(cache.DisplayWidth - displayWidth) > 0.01
                 || Math.Abs(cache.DisplayHeight - displayHeight) > 0.01
                 || cache.Wheels.Count != visual.Wheels.Length)
             {
-                cache = BuildVehicleBodyCache(bitmap, visual.Wheels, visual.ImagePath, displayWidth, displayHeight);
+                cache = BuildVehicleBodyCache(bitmap, visual.Wheels, artKey, displayWidth, displayHeight);
                 trailerBodyCache[vehicle] = cache;
             }
 
             cache.Squash.ScaleX = 1;
             cache.Squash.ScaleY = 1; // dorsede sekme/çarpışma "squash" efekti yok
+            ApplyNightTint(cache, vehicleNightTint);
             cache.Mirror.ScaleX = flip ? -1 : 1;
             cache.Rotate.Angle = rotateTransform.Angle;
 

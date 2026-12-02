@@ -314,6 +314,8 @@
   "ui.paneller": "☰ PANELS",
   "ui.panelleri_gizle_goster": "Panels aus-/einblenden",
   "ui.para": "Geld",
+  "ui.pixel_art": "Pixel-Look",
+  "ui.pixel_art_tooltip": "Zeichnet Fahrzeuge im Pixel-Art-Stil passend zur Oberfläche",
   "ui.q_secili_araci_imlece_cagir": "Q: Ausgewähltes Fahrzeug zum Mauszeiger rufen",
   "ui.r_arac_ekle": "R: Fahrzeug hinzufügen",
   "ui.r_arac_ekle_c_temizle_delete": "R: Fahrzeug hinzufügen    C: Leeren    Entf: Auswahl entfernen",

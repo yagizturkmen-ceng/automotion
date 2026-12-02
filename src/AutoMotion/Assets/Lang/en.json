@@ -314,6 +314,8 @@
   "ui.paneller": "☰ PANELS",
   "ui.panelleri_gizle_goster": "Hide/Show Panels",
   "ui.para": "Money",
+  "ui.pixel_art": "Pixel art look",
+  "ui.pixel_art_tooltip": "Draws vehicles in a pixel art style that matches the interface",
   "ui.q_secili_araci_imlece_cagir": "Q: Summon Selected Vehicle to Cursor",
   "ui.r_arac_ekle": "R: Add Vehicle",
   "ui.r_arac_ekle_c_temizle_delete": "R: Add Vehicle    C: Clear    Delete: Remove Selected",
