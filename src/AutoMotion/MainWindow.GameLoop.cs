@@ -476,7 +476,8 @@ namespace AutoMotion
                 AchievementsListControl.ItemsSource = GameCore.AchievementCatalog
                     .Select(a => new AchievementRow
                     {
-                        Label = (gameCore.GameData.UnlockedAchievements.Contains(a.Id) ? "✅ " : "🔒 ") + a.Label,
+                        Icon = gameCore.GameData.UnlockedAchievements.Contains(a.Id) ? "✅" : "🔒",
+                        Label = a.Label,
                         Unlocked = gameCore.GameData.UnlockedAchievements.Contains(a.Id)
                     })
                     .ToList();
