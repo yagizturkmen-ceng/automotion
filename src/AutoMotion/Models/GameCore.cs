@@ -155,7 +155,8 @@ namespace AutoMotion.Models
         /// <summary>Kare hızından bağımsız, saniye cinsinden biriken oyun zamanı (salınım/animasyon fazları için).</summary>
         public double ElapsedSeconds { get; private set; }
 
-        public void Update(double canvasWidth = 1200, double canvasHeight = 800, double activeWinTop = -1, double activeWinLeft = -1, double activeWinRight = -1, Func<double, double> floorAt = null)
+        public void Update(double canvasWidth = 1200, double canvasHeight = 800, double activeWinTop = -1, double activeWinLeft = -1, double activeWinRight = -1, Func<double, double> floorAt = null,
+            IReadOnlyList<WindowPlatform> platforms = null)
         {
             var now = DateTime.UtcNow;
             double dt = lastUpdateAt == DateTime.MinValue ? 1.0 : (now - lastUpdateAt).TotalSeconds * 60.0;
@@ -191,7 +192,7 @@ namespace AutoMotion.Models
             for (int i = AutoMotions.Count - 1; i >= 0; i--)
             {
                 double mileageBefore = AutoMotions[i].Mileage;
-                AutoMotions[i].Update(GameTime, AutoMotions.ToList(), Obstacles.ToList(), canvasWidth, canvasHeight, activeWinTop, activeWinLeft, activeWinRight, AutoMoveEnabled, DeltaFrames, ElapsedSeconds, DirtMultiplier, FuelMultiplier, floorAt);
+                AutoMotions[i].Update(GameTime, AutoMotions.ToList(), Obstacles.ToList(), canvasWidth, canvasHeight, activeWinTop, activeWinLeft, activeWinRight, AutoMoveEnabled, DeltaFrames, ElapsedSeconds, DirtMultiplier, FuelMultiplier, floorAt, platforms);
                 GameData.TotalMileage += AutoMotions[i].Mileage - mileageBefore;
 
                 if (AutoMotions[i].IsDestroyed)

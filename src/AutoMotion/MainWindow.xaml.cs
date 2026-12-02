@@ -644,9 +644,9 @@ namespace AutoMotion
                 // (yoksa rastgele) bir aracın kaportasına kalıcı bir "paint" (parlak kontur) olarak
                 // işlenir (önceden "sticker"/parıltı kullanılıyordu, kullanıcı isteğiyle kaldırıldı).
                 var targetVehicle = selectedVehicle ?? gameCore.AutoMotions.FirstOrDefault();
-                if (targetVehicle != null && !targetVehicle.Decorations.Contains("paint"))
+                if (targetVehicle != null && targetVehicle.PaintHue < 0)
                 {
-                    targetVehicle.Decorations.Add("paint");
+                    targetVehicle.Paint(Vehicle.PickPaintHue(-1));
                 }
 
                 PlayAchievementCelebration(targetVehicle);
@@ -968,15 +968,19 @@ namespace AutoMotion
                 monitorFloors.Clear();
                 try
                 {
+                    // Screen.Bounds fiziksel piksel, Left/Top DIP: ölçek %100 değilse bölünmeden
+                    // çıkarılınca ikincil ekranların zemini yanlış yükseklikte kalıyordu.
+                    var dpi = VisualTreeHelper.GetDpi(this);
+                    double sx = dpi.DpiScaleX, sy = dpi.DpiScaleY;
                     foreach (var screen in System.Windows.Forms.Screen.AllScreens)
                     {
-                        double boundaryLeft = screen.Bounds.Left - Left;
+                        double boundaryLeft = screen.Bounds.Left / sx - Left;
                         if (boundaryLeft > 5) monitorBoundaryX.Add(boundaryLeft);
 
                         // Her ekranın KENDİ taban çizgisi: WorkingArea, .NET tarafından o ekranın
                         // KENDİ görev çubuğu payı düşülerek hesaplanır (yalnızca birincilde değil -
                         // "Tüm ekranlarda göster" açıksa ikincillerde de doğru sonuç verir).
-                        monitorFloors.Add((screen.Bounds.Left - Left, screen.Bounds.Right - Left, screen.WorkingArea.Bottom - Top));
+                        monitorFloors.Add((screen.Bounds.Left / sx - Left, screen.Bounds.Right / sx - Left, screen.WorkingArea.Bottom / sy - Top));
                     }
                 }
                 catch { }
