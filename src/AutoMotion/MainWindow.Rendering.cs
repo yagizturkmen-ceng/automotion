@@ -730,7 +730,7 @@ namespace AutoMotion
         /// kırpma yok: TAM görsel, tekerlek merkezi dairenin merkezine gelecek şekilde kaydırılıp
         /// aynı merkez etrafında döndürülüyor ve yarıçapı wr olan bir daireyle kırpılıyor.
         /// </summary>
-        private CachedVehicleBody BuildVehicleBodyCache(BitmapSource bitmap, WheelSpec[] wheels, string imagePath, double displayWidth, double displayHeight)
+        private CachedVehicleBody BuildVehicleBodyCache(BitmapSource bitmap, WheelSpec[] wheels, string imagePath, double displayWidth, double displayHeight, string[] wheelImages = null, string foregroundImage = null, int foregroundHue = -1)
         {
             var cache = new CachedVehicleBody { ImagePath = imagePath, DisplayWidth = displayWidth, DisplayHeight = displayHeight };
 
@@ -748,11 +748,31 @@ namespace AutoMotion
             if (pixelArtVehicles) RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.NearestNeighbor);
             container.Children.Add(image);
 
-            foreach (var wheel in wheels)
+            for (int wi = 0; wi < wheels.Length; wi++)
             {
+                var wheel = wheels[wi];
                 double wx = wheel.CxFrac * displayWidth;
                 double wy = wheel.CyFrac * displayHeight;
                 double wr = Math.Max(3, wheel.RFrac * displayHeight);
+
+                // Ayrı dışa aktarılmış tekerlek görseli varsa doğrudan o döndürülür: gövdeden daire
+                // kesmeye gerek kalmaz, kesik/kayık tekerlek ya da tekerlekle dönen gövde parçası olmaz.
+                var wheelArt = wheelImages != null && wi < wheelImages.Length
+                    ? GetVehicleArt(wheelImages[wi], -1, wr * 2)
+                    : null;
+                if (wheelArt != null)
+                {
+                    var ownRotate = new RotateTransform(0, wr, wr);
+                    var ownImage = new Image { Source = wheelArt, Width = wr * 2, Height = wr * 2, Stretch = Stretch.Fill, RenderTransform = ownRotate };
+                    if (pixelArtVehicles) RenderOptions.SetBitmapScalingMode(ownImage, BitmapScalingMode.NearestNeighbor);
+                    var ownRoot = new Canvas { Width = wr * 2, Height = wr * 2 };
+                    ownRoot.Children.Add(ownImage);
+                    Canvas.SetLeft(ownRoot, wx - wr);
+                    Canvas.SetTop(ownRoot, wy - wr);
+                    container.Children.Add(ownRoot);
+                    cache.Wheels.Add(new CachedWheel { Root = ownRoot, Rotate = ownRotate, Wr = wr });
+                    continue;
+                }
 
                 var rotate = new RotateTransform(0, wx, wy);
                 var wheelImage = new Image
@@ -782,6 +802,18 @@ namespace AutoMotion
                 container.Children.Add(wheelRoot);
 
                 cache.Wheels.Add(new CachedWheel { Root = wheelRoot, Rotate = rotate, Wr = wr });
+            }
+
+            // Tekerleklerin önünde sabit kalması gereken parçalar (egzoz, çatal, çamurluk) ayrı ön katman.
+            if (!string.IsNullOrEmpty(foregroundImage))
+            {
+                var fgArt = GetVehicleArt(foregroundImage, foregroundHue, displayWidth);
+                if (fgArt != null)
+                {
+                    var fg = new Image { Source = fgArt, Width = displayWidth, Height = displayHeight, Stretch = Stretch.Fill, IsHitTestVisible = false };
+                    if (pixelArtVehicles) RenderOptions.SetBitmapScalingMode(fg, BitmapScalingMode.NearestNeighbor);
+                    container.Children.Add(fg);
+                }
             }
 
             var mask = new ImageBrush(bitmap) { Stretch = Stretch.Fill };
@@ -883,7 +915,7 @@ namespace AutoMotion
                 || Math.Abs(cache.DisplayHeight - displayHeight) > 0.01
                 || cache.Wheels.Count != visual.Wheels.Length)
             {
-                cache = BuildVehicleBodyCache(bitmap, visual.Wheels, artKey, displayWidth, displayHeight);
+                cache = BuildVehicleBodyCache(bitmap, visual.Wheels, artKey, displayWidth, displayHeight, visual.WheelImages, visual.ForegroundImage, paintHue);
                 vehicleBodyCache[vehicle] = cache;
             }
 
@@ -945,7 +977,7 @@ namespace AutoMotion
                 || Math.Abs(cache.DisplayHeight - displayHeight) > 0.01
                 || cache.Wheels.Count != visual.Wheels.Length)
             {
-                cache = BuildVehicleBodyCache(bitmap, visual.Wheels, artKey, displayWidth, displayHeight);
+                cache = BuildVehicleBodyCache(bitmap, visual.Wheels, artKey, displayWidth, displayHeight, visual.WheelImages, visual.ForegroundImage);
                 trailerBodyCache[vehicle] = cache;
             }
 

@@ -220,6 +220,7 @@ namespace AutoMotion
         private int lastAchievementUnlockedCount = -1;
         public class AchievementRow
         {
+            public string Icon { get; set; }
             public string Label { get; set; }
             public bool Unlocked { get; set; }
         }
