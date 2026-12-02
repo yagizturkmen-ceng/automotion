@@ -1,6 +1,8 @@
 import vtracer, subprocess, os, sys, numpy as np, glob
 from PIL import Image, ImageFilter
-SRC='/home/claude/orig'; OUT='/home/claude/hq'
+import argparse
+ap=argparse.ArgumentParser(); ap.add_argument('src', help='özgün PNG klasörü (Assets/Vehicles düzeninde)'); ap.add_argument('out', nargs='?', default='.')
+A=ap.parse_args(); SRC=A.src; OUT=A.out
 def clean(im):
     a=np.array(im).astype(float)
     al=a[...,3]
