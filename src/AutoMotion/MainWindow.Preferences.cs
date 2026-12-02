@@ -262,6 +262,23 @@ namespace AutoMotion
             PlayUiClick();
         }
 
+        private void PixelArtCheckBox_Click(object sender, RoutedEventArgs e)
+        {
+            SetPixelArtVehicles(PixelArtCheckBox.IsChecked == true);
+            settings.Current.PixelArtVehicles = pixelArtVehicles;
+            settings.Save();
+            PlayUiClick();
+        }
+
+        private void SetPixelArtVehicles(bool enabled)
+        {
+            pixelArtVehicles = enabled;
+            if (PixelArtCheckBox != null) PixelArtCheckBox.IsChecked = enabled;
+            // Gövde önbellekleri eski görünümle kurulmuştu: bir sonraki karede yeniden kurulsunlar.
+            vehicleBodyCache.Clear();
+            trailerBodyCache.Clear();
+        }
+
         private void DirtEffectCheckBox_Click(object sender, RoutedEventArgs e)
         {
             SetDirtEffectEnabled(DirtEffectCheckBox.IsChecked == true);
@@ -320,6 +337,7 @@ namespace AutoMotion
 
             // ── Düşük efekt (performans) modu.
             if (prefs.LowEffectsMode) SetLowEffectsMode(true);
+            if (prefs.PixelArtVehicles) SetPixelArtVehicles(true);
 
             // ── Otomatik kayıt aralığı. Liste seçimi olay işleyicisi ÇIKARILARAK yapılır: aksi halde
             //    açılışta SelectionChanged tetiklenip tıklama sesi çalar ve ayar dosyası boş yere

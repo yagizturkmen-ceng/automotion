@@ -875,8 +875,8 @@ namespace AutoMotion.Models
             if (EdgeSide == 0)
             {
                 double groundY = canvasHeight - HalfY;
-                if (activeWinTop > 0 && X >= activeWinLeft && X <= activeWinRight && Y <= activeWinTop - HalfY + 8)
-                    groundY = activeWinTop - HalfY;
+                if (WindowPlatforms.TryFindUnder(currentPlatforms, X, Y + HalfY, 8, out var p))
+                    groundY = Math.Min(groundY, p.Top - HalfY);
                 return Y < groundY - 5;
             }
             if (EdgeSide == 2) return Y > HalfY + 5;
@@ -885,8 +885,14 @@ namespace AutoMotion.Models
             return Math.Abs(X - wallX) > 5;
         }
 
-        public void Update(int gameTime, List<Vehicle> otherVehicles, List<Obstacle> obstacles, double canvasWidth = 1200, double canvasHeight = 800, double activeWinTop = -1, double activeWinLeft = -1, double activeWinRight = -1, bool autoMoveEnabled = true, double dt = 1.0, double elapsedSeconds = 0, double dirtMultiplier = 1.0, double fuelMultiplier = 1.0, Func<double, double> floorAt = null)
+        public void Update(int gameTime, List<Vehicle> otherVehicles, List<Obstacle> obstacles, double canvasWidth = 1200, double canvasHeight = 800, double activeWinTop = -1, double activeWinLeft = -1, double activeWinRight = -1, bool autoMoveEnabled = true, double dt = 1.0, double elapsedSeconds = 0, double dirtMultiplier = 1.0, double fuelMultiplier = 1.0, Func<double, double> floorAt = null,
+            IReadOnlyList<WindowPlatform> platforms = null)
         {
+            // Zemin olabilecek pencere kenarları: masaüstündeki tüm görünür pencereler (platforms) ya da
+            // eski çağrılar için yalnızca tek bir aktif pencere.
+            currentPlatforms = platforms
+                ?? (activeWinTop > 0 ? new[] { new WindowPlatform(-1, activeWinLeft, activeWinRight, activeWinTop) } : null);
+
             if (canvasWidth <= 0) canvasWidth = 1200;
             if (canvasHeight <= 0) canvasHeight = 800;
             if (dt <= 0) dt = 1.0;
@@ -1069,7 +1075,11 @@ namespace AutoMotion.Models
                     bool isFalling = Type != "helicopter" && !IsFlying
                         && IsAirborne(canvasWidth, effectiveFloorY, activeWinTop, activeWinLeft, activeWinRight);
 
-                    if (autoMoveEnabled && !isFalling && Math.Abs(VelocityX) < 1.0 && Math.Abs(VelocityY) < 1.0)
+                    // Yapay zekâ artık seyir hızına kadar sürekli sürüyor (eskiden yalnızca hız 1'in
+                    // altındayken itiyordu). Fırlatılan araç ise önce sürtünmeyle yavaşlar.
+                    double aiSpeed = Math.Sqrt(VelocityX * VelocityX + VelocityY * VelocityY);
+                    if (!IsDriven) IsBraking = false;
+                    if (autoMoveEnabled && !isFalling && aiSpeed <= CruiseSpeed * 1.4 + 0.6)
                     {
                         UpdateAI(otherVehicles, dt);
                     }
@@ -1210,17 +1220,40 @@ namespace AutoMotion.Models
 
                     if (EdgeSide == 0)
                     {
-                        double groundY = effectiveFloorY - halfYSmoothed;
-
-                        // Aktif Win32 Penceresi Üzerinde Sürüş Fiziği (Window Clambering)
-                        if (activeWinTop > 0 && X >= activeWinLeft && X <= activeWinRight)
+                        // Pencereyle birlikte taşınma: üstünde durduğu pencere kaydıysa araç da aynı
+                        // miktar kayar. Eskiden araç yerinde kalıyordu; pencere yukarı çekilince de
+                        // 8 px'lik eşik aşıldığı için pencerenin İÇİNDEN zemine düşüyordu.
+                        if (StandingOnId != 0)
                         {
-                            double winTopY = activeWinTop - halfYSmoothed;
-                            if (Y <= winTopY + 8) // Araç pencerenin üst seviyesindeyse orayı yer kabul et
+                            bool stillThere = false;
+                            if (currentPlatforms != null)
                             {
-                                groundY = winTopY;
+                                foreach (var sp in currentPlatforms)
+                                {
+                                    if (sp.Id != StandingOnId) continue;
+                                    X += sp.DeltaX;
+                                    Y += sp.DeltaY;
+                                    stillThere = true;
+                                    break;
+                                }
                             }
+                            if (!stillThere) StandingOnId = 0; // pencere kapandı/küçüldü/örtüldü: düşer
                         }
+
+                        double groundY = effectiveFloorY - halfYSmoothed;
+                        long groundPlatformId = 0;
+
+                        // Masaüstündeki pencerelerin üst kenarları üzerinde sürüş (Window Clambering)
+                        if (WindowPlatforms.TryFindUnder(currentPlatforms, X, Y + halfYSmoothed, 8, out var plat)
+                            && plat.Top - halfYSmoothed < groundY)
+                        {
+                            groundY = plat.Top - halfYSmoothed;
+                            groundPlatformId = plat.Id;
+                            StandingLeft = plat.Left;
+                            StandingRight = plat.Right;
+                        }
+                        if (Y < groundY - 5) StandingOnId = 0;
+                        else StandingOnId = groundPlatformId;
 
                         if (Y < groundY)
                         {
@@ -1236,6 +1269,7 @@ namespace AutoMotion.Models
                                 // iniş hızı büyük ölçüde yuttuğu için en sert düşüşler en az eziliyordu.
                                 ApplyGroundSquash(Math.Abs(VelocityY));
                                 ApplySuspensionImpact(Math.Abs(VelocityY));
+                                if (Math.Abs(VelocityY) > 4) PendingLandingDust = Math.Abs(VelocityY);
                                 VelocityY *= bounce;
                                 SquashAxisIsVertical = 1;
                             }
@@ -1523,10 +1557,106 @@ namespace AutoMotion.Models
                           && IsAirborne(canvasWidth, effectiveFloorY, activeWinTop, activeWinLeft, activeWinRight));
         }
 
+        private IReadOnlyList<WindowPlatform> currentPlatforms;
+
+        /// <summary>Boya rengi tonu (0-360), boyasızsa -1. "paint:NNN" dekorasyonundan okunur; eski
+        /// kayıtlardaki düz "paint" mavi tona karşılık gelir. Dekorasyon listesi zaten kaydedildiği
+        /// için boya kayıt dosyasında ek alan gerektirmeden kalıcıdır.</summary>
+        public int PaintHue
+        {
+            get
+            {
+                foreach (var d in Decorations)
+                {
+                    if (d == "paint") return 210;
+                    if (d.StartsWith("paint:", StringComparison.Ordinal) && int.TryParse(d.AsSpan(6), out int hue))
+                        return ((hue % 360) + 360) % 360;
+                }
+                return -1;
+            }
+        }
+
+        /// <summary>Aracı verilen tona boyar (önceki boyanın yerine geçer).</summary>
+        public void Paint(int hue)
+        {
+            Decorations.RemoveAll(d => d == "paint" || d.StartsWith("paint:", StringComparison.Ordinal));
+            Decorations.Add($"paint:{((hue % 360) + 360) % 360}");
+        }
+
+        /// <summary>Boya paletinden, aracın mevcut renginden farklı bir ton seçer.</summary>
+        public static int PickPaintHue(int currentHue)
+        {
+            int[] palette = { 0, 25, 50, 120, 160, 195, 220, 275, 310 };
+            int pick;
+            do pick = palette[Random.Shared.Next(palette.Length)];
+            while (pick == currentHue && palette.Length > 1);
+            return pick;
+        }
+
+        /// <summary>Üstünde durulan pencerenin kimliği (0 = ekran zemini ya da havada).</summary>
+        public long StandingOnId { get; set; }
+        /// <summary>Üstünde durulan pencere kenarının sınırları - kenar farkındalığı için.</summary>
+        public double StandingLeft { get; private set; }
+        public double StandingRight { get; private set; }
+
+        /// <summary>
+        /// Tipe göre seyir hızı (piksel/kare). Eskiden yapay zekâ yalnızca hız 1'in altındayken gaz
+        /// verdiği için motosikletten otobüse bütün filo aynı ~1 px/kare hızda ve "gaz-boşta-gaz"
+        /// nabzıyla ilerliyordu. Artık her tipin kendi karakteri var: motosiklet çevik, otobüs ve
+        /// traktör ağır; dorse ve kargo aracı yavaşlatır.
+        /// </summary>
+        public double CruiseSpeed
+        {
+            get
+            {
+                double baseSpeed = Type == "bike" ? 0.8 : MaxSpeed * 0.6;
+                if (!string.IsNullOrEmpty(TrailerType)) baseSpeed *= 0.8;
+                if (HasCargo) baseSpeed *= 0.85;
+                return Math.Max(0.3, baseSpeed);
+            }
+        }
+
+        /// <summary>Yapay zekânın hızı hedefe getiren denetleyicisi: kalkışta tipin ivmesiyle, frende
+        /// bunun iki katıyla yaklaşır (ani sıçrama yok). Yavaşlarken fren lambası yanar, gövde de
+        /// kalkışta arkaya, frende öne yaslanır.</summary>
+        internal static double ApproachSpeed(double current, double target, double accel, double dt, out bool braking)
+        {
+            double delta = target - current;
+            bool slowingDown = Math.Abs(target) < Math.Abs(current) - 0.02 || Math.Sign(target) != Math.Sign(current) && Math.Abs(current) > 0.05;
+            double step = (slowingDown ? accel * 2.0 : accel) * dt;
+            braking = slowingDown && Math.Abs(current) > 0.3;
+            return current + Math.Clamp(delta, -step, step);
+        }
+
+        private void DriveAlongSurface(double targetSpeed, double dt)
+        {
+            bool alongX = EdgeSide == 0 || EdgeSide == 2;
+            double current = alongX ? VelocityX : VelocityY;
+            double next = ApproachSpeed(current, targetSpeed, EffectiveAcceleration * 0.6, dt, out bool braking);
+            if (Math.Abs(current) < 0.15 && Math.Abs(targetSpeed) > 0.3) PendingPullAway = true;
+
+            if (alongX) VelocityX = next; else VelocityY = next;
+            IsBraking = braking;
+
+            // Gövde eğimi: sürüş modundakiyle aynı ağırlık aktarımı (bkz. ApplyDriveInput).
+            double speedDelta = Math.Abs(next) - Math.Abs(current);
+            double lean = Math.Clamp(-speedDelta * 22.0, -3.5, 3.5);
+            DriveTilt += (lean - DriveTilt) * LerpK(0.25, dt);
+        }
+
+        /// <summary>Sert inişin şiddeti; çizim tarafı bunu görünce toz bulutu çıkarıp sıfırlar.</summary>
+        public double PendingLandingDust { get; set; }
+        /// <summary>Duruştan kalkış anı; ağır araçlar egzozdan kısa bir duman öbeği bırakır.</summary>
+        public bool PendingPullAway { get; set; }
+
+        private Vehicle aiFocus;          // kovalanan/kaçılan araç: durum değişene kadar SABİT
+        private int idleFramesLeft;       // boşta bekleme (rölantide durma) süresi
+        private bool edgeDecisionMade;    // pencere kenarına yaklaşınca dön/atla kararı bir kez verilir
+
         private void UpdateAI(List<Vehicle> otherVehicles, double dt)
         {
-            // Polis Kovalamacası: kalıcı bir takip hedefi atanmışsa (rastgele "chasing" state'inden
-            // bağımsız) doğrudan ona doğru gider - hız upgrade'i almış aracı gerçekten kovalar.
+            IsBraking = false;
+
             if (ChaseTarget != null && !ChaseTarget.IsDestroyed)
             {
                 double cdx = ChaseTarget.X - X;
@@ -1545,109 +1675,135 @@ namespace AutoMotion.Models
                 if (UseLearningAI)
                 {
                     UpdateLearningNavigation(dt);
+                    return;
+                }
+
+                // Hedefe varış: eskiden tam hızla gidip noktada aniden duruyordu. Artık yaklaştıkça
+                // yavaşlıyor (arrive davranışı).
+                double dx = TargetX - X;
+                double dy = TargetY - Y;
+                double dist = Math.Sqrt(dx * dx + dy * dy);
+                if (dist > 15)
+                {
+                    double desired = Math.Min(CruiseSpeed * 1.5, dist * 0.04 + 0.2);
+                    double vx = ApproachSpeed(VelocityX, dx / dist * desired, EffectiveAcceleration, dt, out bool bx);
+                    double vy = ApproachSpeed(VelocityY, dy / dist * desired, EffectiveAcceleration, dt, out bool by);
+                    VelocityX = vx;
+                    VelocityY = vy;
+                    IsBraking = bx || by;
                 }
                 else
                 {
-                    // Hedefe yönelme (Kargo toplama / teslimat için)
-                    double dx = TargetX - X;
-                    double dy = TargetY - Y;
-                    double dist = Math.Sqrt(dx * dx + dy * dy);
-                    if (dist > 15)
-                    {
-                        VelocityX += (dx / dist) * EffectiveAcceleration * 1.5 * dt;
-                        VelocityY += (dy / dist) * EffectiveAcceleration * 1.5 * dt;
-                    }
-                    else
-                    {
-                        VelocityX = 0;
-                        VelocityY = 0;
-                    }
+                    VelocityX = 0;
+                    VelocityY = 0;
                 }
                 return;
             }
 
-            // Durum de değişimi eskisinden çok daha seyrek yapılır (her saniye zıplayan "dans"
-            // görüntüsü yerine, uzun süreli ileri/geri devriye hareketi hakim olsun diye)
             if (Random.Shared.NextDouble() < 0.003 * dt)
             {
                 double roll = Random.Shared.NextDouble();
                 State = roll < 0.7 ? "wandering" : (roll < 0.85 ? "chasing" : "fleeing");
+                // Hedef araç durum başına BİR KEZ seçilir. Eskiden her karede rastgele başka bir araç
+                // seçildiği için kovalayan araç yön titremesiyle bir o yana bir bu yana çekiliyordu.
+                aiFocus = null;
+                if (State != "wandering" && otherVehicles.Count > 1)
+                {
+                    var candidates = otherVehicles.Where(v => v != this && !v.IsDestroyed).ToList();
+                    if (candidates.Count > 0) aiFocus = candidates[Random.Shared.Next(candidates.Count)];
+                }
             }
 
-            if (State == "chasing" && otherVehicles.Count > 0)
+            if ((State == "chasing" || State == "fleeing") && aiFocus != null && !aiFocus.IsDestroyed)
             {
-                var target = otherVehicles[Random.Shared.Next(otherVehicles.Count)];
-                if (target != this)
+                double dx = aiFocus.X - X;
+                double dy = aiFocus.Y - Y;
+                double dist = Math.Sqrt(dx * dx + dy * dy);
+                // dist>0 kontrolü: iki araç aynı noktadaysa bölme NaN üretirdi.
+                if (State == "chasing" && dist > 0.01 && dist < 200)
                 {
-                    double dx = target.X - X;
-                    double dy = target.Y - Y;
-                    double dist = Math.Sqrt(dx * dx + dy * dy);
-                    // dist>0 kontrolü: iki araç tam olarak aynı noktaya denk gelirse (dist==0) bölme
-                    // NaN üretirdi - NaN bir kez X/Y'ye sızınca araç donup titriyor gibi görünüyor ve
-                    // kenar geçiş koşulları (X<=... gibi karşılaştırmalar NaN ile hep false döner)
-                    // hiç tetiklenmediğinden köşede sıkışmış/bozuk (gövde açısı NaN) kalabiliyordu.
-                    if (dist > 0.01 && dist < 200)
+                    VelocityX += (dx / dist) * 0.3 * dt;
+                    VelocityY += (dy / dist) * 0.3 * dt;
+                    return;
+                }
+                if (State == "fleeing" && dist > 0.01 && dist < 150)
+                {
+                    VelocityX -= (dx / dist) * 0.4 * dt;
+                    VelocityY -= (dy / dist) * 0.4 * dt;
+                    return;
+                }
+            }
+
+            // ---- Gezinme ----
+            if (idleFramesLeft > 0)
+            {
+                // Rölantide bekleme: araç durur, sonra yoluna devam eder - "canlı" hissin çoğu bu
+                // küçük duraksamalardan gelir.
+                idleFramesLeft -= (int)Math.Ceiling(dt);
+                DriveAlongSurface(0, dt);
+                return;
+            }
+
+            wanderTimer -= dt;
+            if (wanderTimer <= 0)
+            {
+                int previousDir = wanderDir;
+                // Yeni periyotta %95 "ileri", %5 geri; ayrıca %15 ihtimalle kısa bir mola.
+                wanderDir = Random.Shared.NextDouble() < 0.95 ? 1 : -1;
+                wanderTimer = 150 + Random.Shared.Next(210); // ~2.5-6 saniye (60 FPS karesi cinsinden)
+                if (Random.Shared.NextDouble() < 0.15)
+                    idleFramesLeft = 90 + Random.Shared.Next(150); // ~1.5-4 sn
+
+                if (wanderDir != previousDir && EdgeSide == 0)
+                    TriggerSignal(wanderDir);
+            }
+
+            double targetSpeed = wanderDir * CruiseSpeed;
+
+            if (EdgeSide == 0)
+            {
+                // Pencere kenarı farkındalığı: üstünde durduğu pencerenin ucuna yaklaşınca çoğunlukla
+                // fren yapıp geri döner, bazen bilerek atlar. Eskiden kenardan habersizce düşüyordu.
+                if (StandingOnId != 0)
+                {
+                    double lookAhead = HalfX + 14 + Math.Abs(VelocityX) * 12;
+                    bool nearEdge = wanderDir > 0 ? X + lookAhead > StandingRight : X - lookAhead < StandingLeft;
+                    if (nearEdge && !edgeDecisionMade)
                     {
-                        VelocityX += (dx / dist) * 0.3 * dt;
-                        VelocityY += (dy / dist) * 0.3 * dt;
+                        edgeDecisionMade = true;
+                        if (Random.Shared.NextDouble() < 0.8)
+                        {
+                            wanderDir = -wanderDir;
+                            TriggerSignal(wanderDir);
+                            targetSpeed = wanderDir * CruiseSpeed;
+                            idleFramesLeft = 30;
+                        }
                     }
-                }
-            }
-            else if (State == "fleeing" && otherVehicles.Count > 0)
-            {
-                var target = otherVehicles[Random.Shared.Next(otherVehicles.Count)];
-                if (target != this)
-                {
-                    double dx = target.X - X;
-                    double dy = target.Y - Y;
-                    double dist = Math.Sqrt(dx * dx + dy * dy);
-                    if (dist > 0.01 && dist < 150) // bkz. yukarıdaki "chasing" bloğundaki NaN notu
+                    else if (!nearEdge)
                     {
-                        VelocityX -= (dx / dist) * 0.4 * dt;
-                        VelocityY -= (dy / dist) * 0.4 * dt;
+                        edgeDecisionMade = false;
                     }
-                }
-            }
-            else
-            {
-                // Gezinme (wandering): eskiden yön her periyotta KESİN olarak tersine dönüyordu (%50
-                // ileri / %50 geri), bu da araçların sürekli aynı küçük bölgede ileri-geri gidip
-                // gelmesine sebep oluyordu. Artık yeni periyotta %95 ihtimalle "ileri" (pozitif) yön
-                // seçiliyor, sadece %5 ihtimalle geri dönüyor - araçlar büyük çoğunlukla tek yönde
-                // ilerleyip nadiren geri dönerek çok daha canlı/gerçekçi bir gezinme sergiliyor.
-                wanderTimer -= dt;
-                if (wanderTimer <= 0)
-                {
-                    int previousDir = wanderDir;
-                    wanderDir = Random.Shared.NextDouble() < 0.95 ? 1 : -1;
-                    wanderTimer = 150 + Random.Shared.Next(210); // ~2.5-6 saniye (60 FPS karesi cinsinden)
-
-                    // Yön gerçekten değiştiyse dönüş sinyalini yak - gerçek bir sürücünün manevra
-                    // öncesi sinyal vermesi gibi, araçlara "niyetli" bir davranış hissi katar.
-                    if (wanderDir != previousDir && EdgeSide == 0)
-                        TriggerSignal(wanderDir);
-                }
-
-                if (EdgeSide == 0 || EdgeSide == 2)
-                {
-                    VelocityX += wanderDir * EffectiveAcceleration * dt;
                 }
                 else
                 {
-                    VelocityY += wanderDir * EffectiveAcceleration * dt;
+                    edgeDecisionMade = false;
+                }
+
+                // Takip mesafesi: öndeki araca yaklaşınca onun hızına iner, çok yakınsa durur.
+                foreach (var other in otherVehicles)
+                {
+                    if (other == this || other.IsDestroyed || other.EdgeSide != 0) continue;
+                    double dx = other.X - X;
+                    if (Math.Sign(dx) != wanderDir || Math.Abs(other.Y - Y) > Math.Max(HalfY, other.HalfY) * 1.5) continue;
+                    double gap = Math.Abs(dx) - HalfX - other.HalfX;
+                    if (gap > 60) continue;
+                    double otherAlong = other.VelocityX * wanderDir;
+                    double allowed = gap < 12 ? 0 : Math.Max(0, Math.Min(Math.Abs(targetSpeed), otherAlong));
+                    targetSpeed = wanderDir * allowed;
                 }
             }
 
-            // Hız sınırı
-            double maxSpeedBonus = Upgrades.Contains("speed") ? 1.2 : 1.0;
-            double actualMaxSpeed = MaxSpeed * maxSpeedBonus;
-            double currentSpeed = Math.Sqrt(VelocityX * VelocityX + VelocityY * VelocityY);
-
-            if (currentSpeed > actualMaxSpeed)
-            {
-                VelocityX = (VelocityX / currentSpeed) * actualMaxSpeed;
-                VelocityY = (VelocityY / currentSpeed) * actualMaxSpeed;
-            }
+            DriveAlongSurface(targetSpeed, dt);
         }
 
         /// <summary>8 pusula yönü - Q-learning ajanının eylem uzayı (bkz. UpdateLearningNavigation).</summary>
