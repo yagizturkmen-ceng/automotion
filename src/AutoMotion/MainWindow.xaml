@@ -752,6 +752,7 @@
                     <Slider Name="SfxVolumeSlider" Style="{StaticResource ThemedSlider}" Minimum="0" Maximum="1" Value="0.85" SmallChange="0.05" LargeChange="0.1" ValueChanged="SfxVolumeSlider_ValueChanged" ToolTip="{loc:Translate ui.motor_korna_carpisma_gibi_efektler}" AutomationProperties.Name="{loc:Translate ui.efekt_sesi}"/>
 
                     <CheckBox Name="DirtEffectCheckBox" Content="{loc:Translate ui.kirlenme_efekti}" Foreground="#CCD" FontSize="10" Margin="0,8,0,3" Click="DirtEffectCheckBox_Click" ToolTip="{loc:Translate ui.arac_govdesinde_kirlilik_arttikca_camur_lekesi}"/>
+                    <CheckBox Name="PixelArtCheckBox" Content="{loc:Translate ui.pixel_art}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="PixelArtCheckBox_Click" ToolTip="{loc:Translate ui.pixel_art_tooltip}"/>
 
                     <TextBlock Style="{StaticResource SettingLabel}">
                         <Run Text="{loc:Translate ui.kirlilik_carpani}"/><Run Name="DirtMultiplierTxt" Text="1.0x"/>

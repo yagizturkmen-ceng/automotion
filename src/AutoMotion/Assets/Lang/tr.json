@@ -314,6 +314,8 @@
   "ui.paneller": "☰ PANELLER",
   "ui.panelleri_gizle_goster": "Panelleri Gizle/Göster",
   "ui.para": "Para",
+  "ui.pixel_art": "Piksel görünüm",
+  "ui.pixel_art_tooltip": "Araçları arayüzle uyumlu piksel sanat tarzında çizer",
   "ui.q_secili_araci_imlece_cagir": "Q: Seçili Aracı İmlece Çağır",
   "ui.r_arac_ekle": "R: Araç Ekle",
   "ui.r_arac_ekle_c_temizle_delete": "R: Araç Ekle    C: Temizle    Delete: Seçileni Sil",

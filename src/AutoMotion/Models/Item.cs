@@ -259,6 +259,15 @@ namespace AutoMotion.Models
 
         public override bool Use(Vehicle vehicle)
         {
+            // Boya artık gerçekten aracın rengini değiştiriyor (eskiden yalnızca listeye "paint"
+            // yazılıyor, ekranda hiçbir şey olmuyordu) ve tekrar kullanılabiliyor: her seferinde
+            // farklı bir renk.
+            if (DecorationType == "paint")
+            {
+                vehicle.Paint(Vehicle.PickPaintHue(vehicle.PaintHue));
+                return true;
+            }
+
             if (vehicle.Decorations.Contains(DecorationType))
                 return false;
 

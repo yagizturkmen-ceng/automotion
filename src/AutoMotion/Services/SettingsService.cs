@@ -55,6 +55,9 @@ namespace AutoMotion.Services
         /// <summary>Düşük efekt (performans) modu.</summary>
         public bool LowEffectsMode { get; set; }
 
+        /// <summary>Araçları piksel sanat görünümünde çiz (arayüzün piksel yazı tipiyle uyumlu).</summary>
+        public bool PixelArtVehicles { get; set; }
+
         /// <summary>Otomatik kayıt aralığı (saniye). Ayarlar panelindeki listeyle aynı değerler.</summary>
         public int AutoSaveIntervalSeconds { get; set; } = 60;
 

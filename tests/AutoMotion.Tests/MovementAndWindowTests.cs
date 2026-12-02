@@ -1,0 +1,75 @@
+using AutoMotion.Models;
+
+namespace AutoMotion.Tests;
+
+/// <summary>Pencere zeminleri ve yapay zekâ sürüş karakteri.</summary>
+public class MovementAndWindowTests
+{
+    [Fact]
+    public void Platforms_AreCutByWindowsAbove_AndSkipMaximized()
+    {
+        var windows = new[]
+        {
+            new DesktopWindowRect(1, 300, 100, 500, 400, true),   // üstte: B'nin kenarının ortasını örter
+            new DesktopWindowRect(2, 100, 200, 800, 600, true),   // altta
+            new DesktopWindowRect(3, 0, 0, 1920, 1040, false),    // büyütülmüş: zemin değil
+        };
+
+        var platforms = WindowPlatforms.Compute(windows);
+
+        Assert.Contains(platforms, p => p.Id == 1 && p.Left == 308 && p.Right == 492);
+        Assert.Equal(2, platforms.Count(p => p.Id == 2)); // örtülen orta kısım çıkarıldı
+        Assert.DoesNotContain(platforms, p => p.Id == 3);
+    }
+
+    [Fact]
+    public void TryFindUnder_PicksNearestSurfaceBelow()
+    {
+        var platforms = new[] { new WindowPlatform(1, 0, 500, 300), new WindowPlatform(2, 0, 500, 600) };
+
+        Assert.True(WindowPlatforms.TryFindUnder(platforms, 100, 250, 8, out var p));
+        Assert.Equal(1, p.Id);
+        Assert.True(WindowPlatforms.TryFindUnder(platforms, 100, 400, 8, out p));
+        Assert.Equal(2, p.Id);
+        Assert.False(WindowPlatforms.TryFindUnder(platforms, 700, 250, 8, out _));
+    }
+
+    [Fact]
+    public void ApproachSpeed_IsSmooth_AndBrakesHarderThanItAccelerates()
+    {
+        double up = Vehicle.ApproachSpeed(0, 2, 0.1, 1, out bool brakingUp);
+        double down = Vehicle.ApproachSpeed(2, 0, 0.1, 1, out bool brakingDown);
+
+        Assert.Equal(0.1, up, 6);
+        Assert.False(brakingUp);
+        Assert.Equal(1.8, down, 6);
+        Assert.True(brakingDown);
+    }
+
+    [Fact]
+    public void CruiseSpeed_DependsOnVehicleType()
+    {
+        double moto = new Vehicle(0, 0, "motorcycle").CruiseSpeed;
+        double car = new Vehicle(0, 0, "car").CruiseSpeed;
+        double bus = new Vehicle(0, 0, "bus").CruiseSpeed;
+        var truck = new Vehicle(0, 0, "truck");
+        double solo = truck.CruiseSpeed;
+        truck.TrailerType = "flatbed";
+
+        Assert.True(moto > car && car > bus);
+        Assert.True(truck.CruiseSpeed < solo);
+    }
+
+    [Fact]
+    public void Paint_SetsPersistentHue_AndReplacesPrevious()
+    {
+        var v = new Vehicle(0, 0, "car");
+        Assert.Equal(-1, v.PaintHue);
+        v.Decorations.Add("paint");
+        Assert.Equal(210, v.PaintHue); // eski kayıt uyumu
+        v.Paint(120);
+        Assert.Equal(120, v.PaintHue);
+        Assert.Single(v.Decorations, d => d.StartsWith("paint"));
+        Assert.NotEqual(120, Vehicle.PickPaintHue(120));
+    }
+}
