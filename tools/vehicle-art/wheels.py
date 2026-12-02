@@ -1,6 +1,8 @@
 import cv2, numpy as np, json, re, subprocess
 from PIL import Image, ImageDraw
-src=subprocess.run(['git','-C','/home/claude/automotion','show','HEAD:src/AutoMotion/Models/VehicleVisuals.cs'],capture_output=True,text=True).stdout
+import sys, os
+# başlangıç tahmini için mevcut WheelSpec değerleri (yol argüman olarak verilebilir)
+src=open(sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(__file__),'..','..','src','AutoMotion','Models','VehicleVisuals.cs'),encoding='utf-8-sig').read()
 specs={}
 for m in re.finditer(r'Register\("(\w+)", "(\w+)", "[^"]*", [\d.]+ / [\d.]+,[^\n]*\n\s*(new WheelSpec[^;]*)\);',src):
     specs[f"{m.group(1)}_{m.group(2)}"]=[tuple(map(float,w)) for w in re.findall(r'WheelSpec\(([\d.]+), ([\d.]+), ([\d.]+)\)',m.group(3))]
