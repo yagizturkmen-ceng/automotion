@@ -136,6 +136,44 @@ namespace AutoMotion
         /// <summary>Ağır hasarlı motordan çıkan koyu duman.</summary>
         private static readonly Brush DamageSmokeBrush = CreateFrozenRadialBrush(
             Color.FromArgb(150, 60, 60, 65), Color.FromArgb(0, 60, 60, 65));
+        /// <summary>Far huzmesi: lambadan uzaklaştıkça sönen sıcak beyaz ışık (iki yön için).</summary>
+        private static readonly Brush HeadlightBeamBrushRight = CreateBeamBrush(new Point(0, 0.5), new Point(1, 0.5));
+        private static readonly Brush HeadlightBeamBrushLeft = CreateBeamBrush(new Point(1, 0.5), new Point(0, 0.5));
+        private static readonly Brush HeadlightGlowBrush = CreateFrozenRadialBrush3(
+            Color.FromArgb(255, 255, 255, 255), Color.FromArgb(200, 255, 248, 210), Color.FromArgb(0, 255, 240, 190));
+        private static readonly Brush LampCoreRedBrush = CreateFrozenRadialBrush3(
+            Color.FromArgb(255, 255, 220, 210), Color.FromArgb(255, 255, 60, 50), Color.FromArgb(0, 200, 0, 0));
+
+        private static readonly Brush ExhaustPuffBrush = CreateFrozenRadialBrush3(
+            Color.FromArgb(150, 205, 205, 210), Color.FromArgb(95, 190, 190, 196), Color.FromArgb(0, 180, 180, 186));
+
+        private static Brush CreateBeamBrush(Point start, Point end)
+        {
+            var b = new LinearGradientBrush
+            {
+                StartPoint = start,
+                EndPoint = end,
+                GradientStops = new GradientStopCollection
+                {
+                    new GradientStop(Color.FromArgb(150, 255, 250, 225), 0),
+                    new GradientStop(Color.FromArgb(55, 255, 245, 210), 0.45),
+                    new GradientStop(Color.FromArgb(0, 255, 240, 200), 1)
+                }
+            };
+            b.Freeze();
+            return b;
+        }
+
+        private static Brush CreateFrozenRadialBrush3(Color inner, Color mid, Color outer)
+        {
+            var b = new RadialGradientBrush
+            {
+                GradientStops = new GradientStopCollection { new GradientStop(inner, 0), new GradientStop(mid, 0.35), new GradientStop(outer, 1) }
+            };
+            b.Freeze();
+            return b;
+        }
+
         private static Brush CreateFrozenRadialBrush(Color inner, Color outer)
         {
             var b = new RadialGradientBrush

@@ -60,6 +60,15 @@ namespace AutoMotion.Models
         public double DizzyWobble { get; private set; }
         /// <summary>Baş dönmesi yeni başladı; çizim tarafı ses/efekt için okuyup sıfırlar.</summary>
         public bool PendingDizzy { get; set; }
+        /// <summary>Far yakıp söndürme parlaklığı (0-10): okşanınca iki kez, burna dokununca bir kez.</summary>
+        public double HeadlightFlash { get; private set; }
+        private double blinkTimer;
+        private bool doubleBlink;
+
+        /// <summary>Rölantide ara sıra gaz verdi; çizim tarafı egzozdan duman çıkarıp sıfırlar.</summary>
+        public bool PendingRevPuff { get; set; }
+        private double idleRevTimer = 600 + Random.Shared.Next(900);
+
         private int shakeFlips;
         private int shakeDirection;
         private double shakeWindow;
@@ -98,6 +107,7 @@ namespace AutoMotion.Models
             {
                 // Burna dokunuldu: irkilip geri çekilir, burun havaya kalkar.
                 pitchVelocity -= NoseDownSign * 2.6;
+                StartBlink(false);
                 if (canNudge) VelocityX = -noseScreenDir * 1.4;
                 return PokeZone.Front;
             }
@@ -113,6 +123,22 @@ namespace AutoMotion.Models
             suspensionVelocity += 3.5;
             if (canNudge) VelocityY -= 2.2;
             return PokeZone.Roof;
+        }
+
+        /// <summary>Okşandı: farlarını iki kez yakıp söndürür, sevinçle hafifçe zıplar.</summary>
+        public void Pet()
+        {
+            if (IsBrokenDown) Repair();
+            Happiness = Math.Min(100, Happiness + 15);
+            StartBlink(true);
+            suspensionVelocity -= 2.2;
+            pitchVelocity -= NoseDownSign * 0.8;
+        }
+
+        private void StartBlink(bool twice)
+        {
+            doubleBlink = twice;
+            blinkTimer = twice ? 46 : 20;
         }
 
         /// <summary>Basılı tutma bırakılınca birikmiş çökmeyi yaya aktarır (yukarı sekme).</summary>
@@ -203,6 +229,39 @@ namespace AutoMotion.Models
             }
             if (IsDragged || IsDriven || EdgeSide != 0) curiousTarget = 0;
             CuriousLean = Easing.Approach(CuriousLean, curiousTarget, 0.1, dt);
+
+            // Far kırpma deseni
+            if (blinkTimer > 0)
+            {
+                blinkTimer = Math.Max(0, blinkTimer - dt);
+                bool on = doubleBlink ? (blinkTimer > 32 || (blinkTimer > 10 && blinkTimer < 22)) : blinkTimer > 6;
+                HeadlightFlash = on ? 10 : Math.Max(0, HeadlightFlash - 2.5 * dt);
+            }
+            else
+            {
+                HeadlightFlash = Math.Max(0, HeadlightFlash - 2.5 * dt);
+            }
+
+            // Rölantide canlılık: ara sıra kısa bir gaz (gövde sallanır, egzozdan duman), bazen far kırpar.
+            bool idleHere = HasEngine && Fuel > 0 && !IsDragged && !IsDriven && !airborne && EdgeSide == 0 && speed < 0.3;
+            if (idleHere)
+            {
+                idleRevTimer -= dt;
+                if (idleRevTimer <= 0)
+                {
+                    idleRevTimer = 900 + Random.Shared.Next(1500);
+                    if (Random.Shared.NextDouble() < 0.35)
+                    {
+                        StartBlink(false);
+                    }
+                    else
+                    {
+                        pitchVelocity -= NoseDownSign * 1.3;
+                        suspensionVelocity += 0.6;
+                        PendingRevPuff = true;
+                    }
+                }
+            }
 
             // Baş dönmesi sallantısı
             if (DizzyTimer > 0)

@@ -32,4 +32,13 @@ public class VehicleMotionTests
         for (int i = 0; i < 40; i++) { v.X += (i / 4 % 2 == 0) ? 12 : -12; Step(v); }
         Assert.True(v.DizzyTimer > 0);
     }
+
+    [Fact]
+    public void Petting_BlinksHeadlights()
+    {
+        var v = new Vehicle(300, 380, "car");
+        v.Pet();
+        Step(v);
+        Assert.True(v.HeadlightFlash > 0);
+    }
 }

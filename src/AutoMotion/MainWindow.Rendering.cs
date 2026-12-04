@@ -208,9 +208,7 @@ namespace AutoMotion
             // Manuel Doldurma: bidon imleci takip eder
             if (fuelCanActive)
             {
-                var canIcon = scene.Rent<TextBlock>(ScenePool.FuelCanCursor);
-                canIcon.Text = "🛢️";
-                canIcon.FontSize = 22;
+                var canIcon = SceneIcons.Apply(scene.Rent<Canvas>(ScenePool.FuelCanCursor), SceneIcon.FuelCan, 22);
                 Canvas.SetLeft(canIcon, lastMousePos.X - 11);
                 Canvas.SetTop(canIcon, lastMousePos.Y - 11);
             }
@@ -253,14 +251,17 @@ namespace AutoMotion
                 puff.X += puff.VelX * fxDt;
                 puff.Y += puff.VelY * fxDt;
                 puff.VelY -= 0.015 * fxDt; // hafifçe yükselir
-                puff.Size += 0.25 * fxDt;
-                puff.Opacity *= Math.Pow(0.94, fxDt);
-                if (puff.Opacity < 0.03) { exhaustPuffs.RemoveAt(i); continue; }
+                puff.VelX *= Math.Pow(0.97, fxDt);
+                puff.Size += 0.32 * fxDt;
+                puff.Opacity *= Math.Pow(0.955, fxDt);
+                if (puff.Opacity < 0.02) { exhaustPuffs.RemoveAt(i); continue; }
 
+                // Yumuşak kenarlı, büyüdükçe dağılan duman bulutu (düz daire yerine).
                 var puffDot = scene.Rent<Ellipse>(ScenePool.ExhaustPuff);
-                puffDot.Width = puff.Size;
+                puffDot.Width = puff.Size * 1.25;
                 puffDot.Height = puff.Size;
-                SetFill(puffDot, Color.FromArgb((byte)(puff.Opacity * 255), 180, 180, 185));
+                puffDot.Fill = ExhaustPuffBrush;
+                puffDot.Opacity = Math.Min(1.0, puff.Opacity * 2.2);
                 Canvas.SetLeft(puffDot, puff.X - puff.Size / 2);
                 Canvas.SetTop(puffDot, puff.Y - puff.Size / 2);
             }
@@ -296,9 +297,7 @@ namespace AutoMotion
                 if (elapsed >= GreetingPop.DurationSeconds) { greetingPops.RemoveAt(i); continue; }
 
                 double frac = 1 - elapsed / GreetingPop.DurationSeconds;
-                var popTxt = scene.Rent<TextBlock>(ScenePool.GreetingPop);
-                popTxt.Text = "👋";
-                popTxt.FontSize = 16;
+                var popTxt = SceneIcons.Apply(scene.Rent<Canvas>(ScenePool.GreetingPop), SceneIcon.Speech, 16);
                 popTxt.Opacity = Math.Clamp(frac, 0, 1);
                 Canvas.SetLeft(popTxt, pop.X - 8);
                 Canvas.SetTop(popTxt, pop.Y - 8 - (1 - frac) * 16);
@@ -558,20 +557,40 @@ namespace AutoMotion
                 // Egzoz Dumanı: yüksek hızda giden HER araç tipinde (gerçek marka görselli olsa
                 // bile) egzozdan hafif, seyrek duman çıkar - gerçek araçların hızlı giderken
                 // arkasından çıkan ince duman izine benzer. Motosiklet/bisiklette egzoz yok.
-                bool hasExhaust = vehicle.Type != "bike" && vehicle.Type != "helicopter";
-                if (!lowEffectsMode && hasExhaust && speed > 3.0 && Random.Shared.NextDouble() < 0.12)
+                // Rölantide seyrek, hızlanırken/giderken daha sık; gaz verince bir öbek.
+                bool hasExhaust = vehicle.Type != "bike" && vehicle.Type != "helicopter" && vehicle.Fuel > 0;
+                if (!lowEffectsMode && hasExhaust && vehicle.EdgeSide == 0 && !vehicle.IsDragged)
                 {
-                    double exhaustAngle = vehicle.Angle + Math.PI;
-                    double ex = vehicle.X + Math.Cos(exhaustAngle) * (vehicle.Width * 0.45);
-                    double ey = vehicle.Y + Math.Sin(exhaustAngle) * (vehicle.Height * 0.2) + vehicle.Height * 0.25;
-                    exhaustPuffs.Add(new ExhaustPuff
+                    double chance = speed < 0.3 ? 0.012 : 0.035 + 0.03 * Math.Min(speed, 3.0);
+                    if (vehicle.PendingRevPuff)
                     {
-                        X = ex,
-                        Y = ey,
-                        VelX = Math.Cos(exhaustAngle) * 0.4 + (Random.Shared.NextDouble() - 0.5) * 0.3,
-                        VelY = -0.15 + (Random.Shared.NextDouble() - 0.5) * 0.2,
-                        Size = 3 + Random.Shared.NextDouble() * 2,
-                        Opacity = 0.28
+                        vehicle.PendingRevPuff = false;
+                        for (int k = 0; k < 4; k++) EmitExhaust(vehicle, speed, 1.6);
+                    }
+                    else if (Random.Shared.NextDouble() < chance)
+                    {
+                        EmitExhaust(vehicle, speed, 1.0);
+                    }
+                }
+                else
+                {
+                    vehicle.PendingRevPuff = false;
+                }
+
+                // Lastik tozu: zeminde hızlı giderken arka tekerlek temasından ince toz.
+                if (!lowEffectsMode && !vehicle.IsWet && vehicle.EdgeSide == 0 && !vehicle.IsDragged
+                    && vehicle.Type != "helicopter" && !vehicle.IsFlying && speed > 2.2 && Random.Shared.NextDouble() < 0.18)
+                {
+                    double back = vehicle.FacingLeft ? 1 : -1;
+                    particles.Add(new VehicleParticle
+                    {
+                        X = vehicle.X + back * vehicle.Width * (0.45 + Random.Shared.NextDouble() * 0.2),
+                        Y = vehicle.Y + vehicle.Height / 2 - 2,
+                        VelocityX = back * (0.3 + speed * 0.12),
+                        VelocityY = -(0.15 + Random.Shared.NextDouble() * 0.35),
+                        Size = Random.Shared.Next(3, 7),
+                        Opacity = 0.45,
+                        Color = DustColor
                     });
                 }
 
@@ -637,6 +656,44 @@ namespace AutoMotion
 
         /// <summary>Bir alt kanvastaki (ör. lamba kökü) index'inci elemanı verir, yoksa üretir -
         /// iç içe öğeler de kareler arasında korunsun diye.</summary>
+        /// <summary>Aracın ekranda görünen üst kenarı: gerçek görsel, fizik kutusundan daha uzun
+        /// çizildiği için rozet/ikonlar bu çizginin üstüne konur (gövdeye binmesinler).</summary>
+        private double VehicleTopY(Vehicle v)
+        {
+            var vis = GetVisualForVehicle(v);
+            if (vis == null || vis.AspectRatio <= 0) return v.Y - v.Height / 2;
+            double displayHeight = v.Width * 1.8 / vis.AspectRatio;
+            return v.Y + v.Height / 2 - displayHeight + v.SuspensionOffset;
+        }
+
+        /// <summary>Egzozdan bir duman öbeği çıkarır: aracın arkasında, zemine yakın.</summary>
+        private void EmitExhaust(Vehicle vehicle, double speed, double strength)
+        {
+            double back = vehicle.FacingLeft ? 1 : -1;
+            bool heavy = vehicle.Type is "truck" or "bus" or "tractor" or "train";
+            double halfW = GetVisualForVehicle(vehicle) != null ? vehicle.Width * 0.86 : vehicle.Width * 0.48;
+            exhaustPuffs.Add(new ExhaustPuff
+            {
+                X = vehicle.X + back * halfW,
+                Y = vehicle.Y + vehicle.Height / 2 - (heavy ? vehicle.Height * 0.35 : 4) + vehicle.SuspensionOffset,
+                VelX = back * (0.25 + speed * 0.2 + Random.Shared.NextDouble() * 0.3) * strength,
+                VelY = -0.1 - Random.Shared.NextDouble() * 0.25,
+                Size = (heavy ? 5 : 3.5) + Random.Shared.NextDouble() * 2.5,
+                Opacity = (heavy ? 0.34 : 0.24) * Math.Min(1.3, strength)
+            });
+        }
+
+        /// <summary>Arka lamba ve far yüksekliği, görselin altından itibaren boyunun oranı olarak.</summary>
+        private static (double tail, double head) LampHeights(string type) => type switch
+        {
+            "bus" => (0.22, 0.24),
+            "truck" => (0.24, 0.28),
+            "tractor" => (0.42, 0.45),
+            "motorcycle" => (0.55, 0.62),
+            "train" => (0.25, 0.3),
+            _ => (0.52, 0.45)
+        };
+
         private static Ellipse LampAt(Canvas root, int index)
         {
             while (root.Children.Count <= index) root.Children.Add(new Ellipse());
@@ -668,7 +725,8 @@ namespace AutoMotion
             public RotateTransform Rotate;
             public BlurEffect Blur;
             public double Wr;
-            public TranslateTransform Shift;
+            public double BaseTop;
+            public bool OwnArt;
         }
 
         private sealed class CachedVehicleBody
@@ -766,6 +824,7 @@ namespace AutoMotion
                 if (wheelArt != null)
                 {
                     var ownRotate = new RotateTransform(0, wr, wr);
+                    // Eliptik görünen tekerlekler (ör. traktör) yatayda ölçeklenir.
                     Transform ownTransform = ownRotate;
                     if (Math.Abs(wheel.ScaleX - 1) > 0.001)
                         ownTransform = new TransformGroup { Children = { ownRotate, new ScaleTransform(wheel.ScaleX, 1, wr, wr) } };
@@ -776,7 +835,7 @@ namespace AutoMotion
                     Canvas.SetLeft(ownRoot, wx - wr);
                     Canvas.SetTop(ownRoot, wy - wr);
                     container.Children.Add(ownRoot);
-                    cache.Wheels.Add(new CachedWheel { Root = ownRoot, Rotate = ownRotate, Wr = wr });
+                    cache.Wheels.Add(new CachedWheel { Root = ownRoot, Rotate = ownRotate, Wr = wr, BaseTop = wy - wr, OwnArt = true });
                     continue;
                 }
 
@@ -953,15 +1012,16 @@ namespace AutoMotion
             // sıçrama yerine her karede hedefe akıcı şekilde kayar (bkz. Vehicle.Update) - yön
             // değişince araç aniden "ışınlanıp" ters dönmek yerine kısa/akıcı bir geçişle çevrilir.
             cache.Mirror.ScaleX = vehicle.MirrorScaleX;
-            cache.Rotate.Angle = rotateTransform.Angle + (vehicle.EdgeSide == 0 ? vehicle.VisualTilt : 0);
+            cache.Rotate.Angle = rotateTransform.Angle;
 
             double travelSpeed = Math.Sqrt(vehicle.VelocityX * vehicle.VelocityX + vehicle.VelocityY * vehicle.VelocityY);
+            // Ayrı tekerlek katmanı olan araçlarda gövde süspansiyonda oynarken tekerlekler yerde
+            // kalır, havaya kaldırılınca aşağı sarkar.
+            double wheelShift = vehicle.WheelShiftY(displayHeight * 0.07);
             foreach (var cw in cache.Wheels)
             {
                 UpdateCachedWheel(cw, vehicle.WheelTravelDistance, travelSpeed);
-                // Tekerlekler gövde çökse/zıplasa da yerde kalır, havadayken sarkar.
-                if (cw.Shift == null) { cw.Shift = new TranslateTransform(); cw.Root.RenderTransform = cw.Shift; }
-                cw.Shift.Y = vehicle.WheelShiftY(cw.Wr * 0.5);
+                if (cw.OwnArt) Canvas.SetTop(cw.Root, cw.BaseTop + wheelShift);
             }
 
             // Alt kenar, araç fizik kutusunun alt kenarına (yerle/görev çubuğuyla temas noktası)
@@ -1014,38 +1074,42 @@ namespace AutoMotion
             if (vehicle.TowCountdown >= 0)
             {
                 double towOpacity = Math.Clamp(vehicle.TowCountdown / (double)Vehicle.TowDurationFrames, 0, 1);
-                var wreckEmoji = scene.Rent<TextBlock>(ScenePool.WreckEmoji);
-                wreckEmoji.Text = vehicle.Emoji;
-                wreckEmoji.FontSize = 18;
-                wreckEmoji.Opacity = towOpacity * 0.6;
-                wreckEmoji.Width = vehicle.Width;
-                wreckEmoji.Height = vehicle.Height;
-                wreckEmoji.TextAlignment = TextAlignment.Center;
-                Canvas.SetLeft(wreckEmoji, vehicle.X - vehicle.Width / 2);
-                Canvas.SetTop(wreckEmoji, vehicle.Y - vehicle.Height / 2);
+                // Çekiliyor: yerde solan bir iz ve üstünde yanıp sönen uyarı üçgeni.
+                var wreckMark = scene.Rent<Ellipse>(ScenePool.WreckEmoji);
+                wreckMark.Width = vehicle.Width * 1.4;
+                wreckMark.Height = vehicle.Height * 0.35;
+                wreckMark.Fill = DamageSmokeBrush;
+                wreckMark.Opacity = towOpacity * 0.8;
+                Canvas.SetLeft(wreckMark, vehicle.X - wreckMark.Width / 2);
+                Canvas.SetTop(wreckMark, vehicle.Y + vehicle.Height / 2 - wreckMark.Height / 2);
 
-                var towTruck = scene.Rent<TextBlock>(ScenePool.TowTruck);
-                towTruck.Text = "🚚";
-                towTruck.FontSize = 20;
-                towTruck.Opacity = 0.9;
-                Canvas.SetLeft(towTruck, vehicle.X + vehicle.Width / 2 + 8);
-                Canvas.SetTop(towTruck, vehicle.Y - 12);
+                var towWarn = SceneIcons.Apply(scene.Rent<Canvas>(ScenePool.TowTruck), SceneIcon.Warning, 20);
+                bool blink = (Environment.TickCount64 / 300) % 2 == 0;
+                towWarn.Opacity = towOpacity * (blink ? 1.0 : 0.45);
+                Canvas.SetLeft(towWarn, vehicle.X - 10);
+                Canvas.SetTop(towWarn, VehicleTopY(vehicle) - 24);
                 return;
             }
+
+            // Elde sallanınca başı döndü: sessiz, yalnızca gövde sallantısı (bkz. VisualTilt).
+            if (vehicle.PendingDizzy) vehicle.PendingDizzy = false;
 
             // Dönüş (Rotation) transformasyonu (sürükleme ve tıklama tepkileri için).
             // Araç bir ekran kenarına tırmanmışsa (EdgeSide), o kenar "zeminmiş" gibi
             // görünmesi için gövde ±90° ek olarak döndürülür.
             // Kenar açısı (0/90/-90/180) artık ANINDA sıçramıyor - Vehicle.Update() içinde her karede
             // hedefe doğru yumuşakça kayan WallAngleSmoothed kullanılıyor (köşe dönüşleri akıcı).
-            var rotateTransform = new RotateTransform(vehicle.Rotation + vehicle.DriveTilt + vehicle.WallAngleSmoothed);
+            var rotateTransform = new RotateTransform(vehicle.Rotation + vehicle.VisualTilt + vehicle.WallAngleSmoothed);
 
             // Görsel canlılık ofseti: rölanti titreşimi (motor çalışırken duran aracın küçük
             // titremesi) + süspansiyon çökmesi (inişte yaylanma). İkisi de yalnızca GÖVDEYİ ve ona
             // bağlı ışıkları kaydırır; fizik konumu (vehicle.X/Y) hiç değişmez - gölge, plaka ve
             // rozet gibi "zemine/dünyaya ait" öğeler yerinde kalır, böylece hareket gerçekten
             // aracın kendi süspansiyonundan geliyormuş gibi okunur.
-            double bodyOffsetY = vehicle.IdleShakeOffset + vehicle.SuspensionOffset + vehicle.RoadRumbleOffset + vehicle.PressDepth;
+            // Yol titreşimi ve basılı tutma çökmesi de yalnızca gövdeyi oynatır; tekerlekler
+            // DrawVehicleImage içinde ters yönde kaydırılarak yerde tutulur.
+            double bodyOffsetY = vehicle.IdleShakeOffset + vehicle.SuspensionOffset
+                                 + vehicle.RoadRumbleOffset + vehicle.PressDepth;
 
             // Doğuş (spawn) animasyonu: araç aniden belirmek yerine hafifçe hedefi aşan bir
             // yaylanmayla (OutBack) ölçeklenip görünür hale gelir.
@@ -1070,42 +1134,73 @@ namespace AutoMotion
                 Canvas.SetTop(underGlow, vehicle.Y + vehicle.Height / 2 - 5);
             }
 
-            // 1.5 Gece Farları (Headlights)
+            // 1.5 Lambalar: farlar, fren, geri vites ve sinyal. Konumlar gerçek görselin
+            // kenarlarına göre hesaplanır (görsel fizik kutusundan geniş/uzun çizilir) ve kök, gövde
+            // kapsayıcısıyla aynı merkez etrafında döner; böylece ışıklar kaportaya oturur, araçla
+            // birlikte eğilir ve süspansiyonla oynar.
             bool isNight = IsNightActive();
-            if (isNight && vehicle.Type != "bike")
+            var lampVisual = GetVisualForVehicle(vehicle);
+            double lampHalfW, lampArtH;
+            if (lampVisual != null && lampVisual.AspectRatio > 0)
             {
-                var headlightCone = scene.Rent<Polygon>(ScenePool.HeadlightCone);
-                headlightCone.Points = new PointCollection
+                lampHalfW = vehicle.Width * 0.9;
+                lampArtH = vehicle.Width * 1.8 / lampVisual.AspectRatio;
+            }
+            else
+            {
+                lampHalfW = vehicle.Width / 2;
+                lampArtH = vehicle.Height;
+            }
+            double lampCenterY = vehicle.Y + vehicle.Height / 2 - lampArtH / 2 + bodyOffsetY;
+            var (tailFrac, headFrac) = LampHeights(vehicle.Type);
+            double tailY = lampArtH * (0.5 - tailFrac);
+            double headY = lampArtH * (0.5 - headFrac);
+            double frontSign = vehicle.FacingLeft ? -1.0 : 1.0;
+            double rearSign = -frontSign;
+            double lampScale = Math.Clamp(lampArtH / 40.0, 0.7, 1.8);
+
+            double nightK = isNight ? Math.Clamp(GetNightFactor(), 0, 1) : 0;
+            double flashK = Math.Clamp(vehicle.HeadlightFlash / 10.0, 0, 1);
+            double headK = Math.Max(nightK, flashK);
+            if (vehicle.Type != "bike" && headK > 0.02)
+            {
+                var headRoot = scene.Rent<Canvas>(ScenePool.HeadlightCone);
+                if (headRoot.Children.Count == 0)
                 {
-                    new Point(vehicle.Width / 2, 0),
-                    new Point(vehicle.Width / 2 + 95, -28),
-                    new Point(vehicle.Width / 2 + 95, 28)
+                    headRoot.Children.Add(new Polygon { Fill = HeadlightBeamBrushRight, IsHitTestVisible = false });
+                    headRoot.Children.Add(new Ellipse { Fill = HeadlightGlowBrush, IsHitTestVisible = false });
+                }
+                var beam = (Polygon)headRoot.Children[0];
+                var glow = (Ellipse)headRoot.Children[1];
+                double hx = frontSign * lampHalfW * 0.94;
+                double beamLen = 150 * lampScale * (isNight ? 1.0 : 0.45);
+                double spread = 34 * lampScale;
+                beam.Points = new PointCollection
+                {
+                    new Point(hx, headY - 2.5 * lampScale),
+                    new Point(hx + frontSign * beamLen, headY - spread * 0.55),
+                    new Point(hx + frontSign * beamLen, headY + spread),
+                    new Point(hx, headY + 2.5 * lampScale)
                 };
-                headlightCone.Fill = HeadlightConeBrush;
-                // Farlar da karanlıkla birlikte AÇILIR: eskiden 20:00'de tam parlaklıkla bir anda
-                // yanıyordu, oysa gece katmanı 19:00'dan itibaren yumuşakça iniyordu.
-                headlightCone.Opacity = 0.85 * Math.Clamp(GetNightFactor(), 0, 1);
-                headlightCone.RenderTransformOrigin = new Point(0, 0);
-                headlightCone.RenderTransform = rotateTransform;
-                Canvas.SetLeft(headlightCone, vehicle.X);
-                Canvas.SetTop(headlightCone, vehicle.Y);
+                beam.Fill = frontSign > 0 ? HeadlightBeamBrushRight : HeadlightBeamBrushLeft;
+                beam.Opacity = 0.9 * headK;
+                double gs = 16 * lampScale;
+                glow.Width = gs; glow.Height = gs * 0.8;
+                glow.Opacity = Math.Min(1.0, 0.5 + headK);
+                Canvas.SetLeft(glow, hx - gs / 2);
+                Canvas.SetTop(glow, headY - gs * 0.4);
+                headRoot.RenderTransformOrigin = new Point(0, 0);
+                headRoot.RenderTransform = rotateTransform;
+                Canvas.SetLeft(headRoot, vehicle.X);
+                Canvas.SetTop(headRoot, lampCenterY);
             }
 
-            // 1.55 Araç Lambaları (fren / geri vites / dönüş sinyali)
-            //
-            // Farlarla aynı yaklaşım: (0,0) kökenli bir kapsayıcı Canvas, vehicle.X/Y üzerine
-            // yerleştirilip aynı rotateTransform ile döndürülüyor - böylece araç dönerken/aynalanırken
-            // ışık her zaman doğru konumda kalıyor.
-            //
-            // rearSign: aracın ARKASININ yerel X ekseninde hangi yönde olduğu. FacingLeft=true ise
-            // burun solda, arka sağda (+1). Eskiden fren lambası her durumda -Width/2'ye (sola)
-            // çiziliyordu; araç sağa bakarken lamba burnunda yanıyordu.
-            double rearSign = vehicle.FacingLeft ? 1.0 : -1.0;
             bool showBrake = vehicle.IsBraking;
             bool showReverse = vehicle.IsReversing;
             bool showSignal = vehicle.SignalLampOn && vehicle.SignalDirection != 0;
+            bool showTail = nightK > 0.05 && vehicle.Type != "bike";
 
-            if (showBrake || showReverse || showSignal)
+            if (showBrake || showReverse || showSignal || showTail)
             {
                 // Lamba kökü ve içindeki ışıklar da kareler arasında korunur; hangi lambanın yandığı
                 // değiştiğinde yalnızca fazlalık kırpılır (bkz. LampAt/TrimChildren).
@@ -1113,43 +1208,57 @@ namespace AutoMotion
                 lampRoot.RenderTransformOrigin = new Point(0, 0);
                 lampRoot.RenderTransform = rotateTransform;
                 int lampCount = 0;
+                double rx = rearSign * lampHalfW * 0.95;
 
-                if (showBrake)
+                // Fren ya da gece park lambası: yumuşak hale + parlak çekirdek.
+                if (showBrake || showTail)
                 {
-                    var brakeLight = LampAt(lampRoot, lampCount++);
-                    brakeLight.Width = 10; brakeLight.Height = 7;
-                    brakeLight.Fill = BrakeLightBrush; brakeLight.Opacity = 0.95;
-                    Canvas.SetLeft(brakeLight, rearSign * (vehicle.Width / 2 + 3) - 5);
-                    Canvas.SetTop(brakeLight, -3.5);
+                    double k = showBrake ? 1.0 : 0.45 * nightK;
+                    var halo = LampAt(lampRoot, lampCount++);
+                    double hw = (showBrake ? 30 : 18) * lampScale;
+                    halo.Width = hw; halo.Height = hw * 0.6;
+                    halo.Fill = BrakeLightBrush; halo.Opacity = 0.85 * k;
+                    Canvas.SetLeft(halo, rx - hw / 2);
+                    Canvas.SetTop(halo, tailY - hw * 0.3);
+
+                    var core = LampAt(lampRoot, lampCount++);
+                    double cw = 5 * lampScale;
+                    core.Width = cw; core.Height = cw * 1.3;
+                    core.Fill = LampCoreRedBrush; core.Opacity = Math.Min(1.0, 0.4 + k);
+                    Canvas.SetLeft(core, rx - cw / 2);
+                    Canvas.SetTop(core, tailY - cw * 0.65);
                 }
 
                 // Geri vites lambası: gerçek araçlardaki gibi beyaz ve arkada.
                 if (showReverse)
                 {
                     var reverseLight = LampAt(lampRoot, lampCount++);
-                    reverseLight.Width = 8; reverseLight.Height = 6;
-                    reverseLight.Fill = ReverseLightBrush; reverseLight.Opacity = 0.9;
-                    Canvas.SetLeft(reverseLight, rearSign * (vehicle.Width / 2 + 3) - 4);
-                    Canvas.SetTop(reverseLight, 2.5);
+                    double w = 16 * lampScale;
+                    reverseLight.Width = w; reverseLight.Height = w * 0.7;
+                    reverseLight.Fill = ReverseLightBrush; reverseLight.Opacity = 0.95;
+                    Canvas.SetLeft(reverseLight, rx - w / 2);
+                    Canvas.SetTop(reverseLight, tailY + 3 * lampScale - w * 0.35);
                 }
 
                 // Dönüş sinyali: yandan bakışta hem ön hem arka flaşör görünür - ikisi birlikte
                 // yanıp sönünce manevra niyeti net okunur.
                 if (showSignal)
                 {
-                    foreach (double endSign in new[] { rearSign, -rearSign })
+                    foreach (double endSign in new[] { rearSign, frontSign })
                     {
                         var signalLamp = LampAt(lampRoot, lampCount++);
-                        signalLamp.Width = 7; signalLamp.Height = 6;
+                        double w = 20 * lampScale;
+                        signalLamp.Width = w; signalLamp.Height = w * 0.7;
                         signalLamp.Fill = SignalLightBrush; signalLamp.Opacity = 0.95;
-                        Canvas.SetLeft(signalLamp, endSign * (vehicle.Width / 2 + 3) - 3.5);
-                        Canvas.SetTop(signalLamp, -vehicle.Height * 0.22);
+                        double sy = endSign == frontSign ? headY : tailY;
+                        Canvas.SetLeft(signalLamp, endSign * lampHalfW * 0.92 - w / 2);
+                        Canvas.SetTop(signalLamp, sy - 2.5 * lampScale - w * 0.35);
                     }
                 }
 
                 TrimChildren(lampRoot, lampCount);
                 Canvas.SetLeft(lampRoot, vehicle.X);
-                Canvas.SetTop(lampRoot, vehicle.Y + bodyOffsetY);
+                Canvas.SetTop(lampRoot, lampCenterY);
             }
 
             // 1.6 Neon Yansımalar (Raycast Glow): LED dekorasyonlu araç geceleyin bir duvara
@@ -1444,7 +1553,7 @@ namespace AutoMotion
                 SetFill(hpBar, vehicle.HP > vehicle.MaxHP * 0.5 ? Colors.LimeGreen : Colors.Red);
 
                 Canvas.SetLeft(hpBar, vehicle.X - vehicle.Width / 2);
-                Canvas.SetTop(hpBar, vehicle.Y - vehicle.Height / 2 - 8);
+                Canvas.SetTop(hpBar, VehicleTopY(vehicle) - 8);
             }
 
             // Uçuş / Kilit / Sürüş rozetleri (seçim çerçevesi kaldırıldığı için artık her zaman gösterilir)
@@ -1454,7 +1563,7 @@ namespace AutoMotion
                 badge.Text = vehicle.IsDriven ? "🎮" : (vehicle.IsFlying ? "🛫" : "🔒");
                 badge.FontSize = 14;
                 Canvas.SetLeft(badge, vehicle.X + vehicle.Width / 2 + 3);
-                Canvas.SetTop(badge, vehicle.Y - vehicle.Height / 2 - 12);
+                Canvas.SetTop(badge, VehicleTopY(vehicle) - 12);
             }
 
             // Rota çizgilerini çiz
@@ -1473,10 +1582,8 @@ namespace AutoMotion
                 }
 
                 var targetPt = vehicle.CustomPath.Last();
-                var flag = scene.Rent<TextBlock>(ScenePool.RouteFlag);
-                flag.Text = "📍";
-                flag.FontSize = 18;
-                flag.Margin = new Thickness(-9, -18, 0, 0);
+                var flag = SceneIcons.Apply(scene.Rent<Canvas>(ScenePool.RouteFlag), SceneIcon.Pin, 20);
+                flag.Margin = new Thickness(-10, -19, 0, 0);
                 Canvas.SetLeft(flag, targetPt.X);
                 Canvas.SetTop(flag, targetPt.Y);
             }
@@ -1491,18 +1598,16 @@ namespace AutoMotion
                 // Rozet iki durumda görünür: (a) fare aracın üzerindeyken (eskiden tek yol buydu),
                 // (b) durum YENİ DEĞİŞTİYSE kısa bir süre - böylece araç yakıtsız kaldığı ya da
                 // ağır hasar aldığı AN fark edilir, ama rozet kalıcı gürültüye dönüşmez (3.4 / A-6).
-                string moodEmoji = Mood.Emoji(vehicle.CurrentMood);
+                var moodIcon = SceneIcons.ForMood(vehicle.CurrentMood);
                 bool showFromPulse = vehicle.MoodPulse > 0.01;
 
-                if (moodEmoji != null && (isMouseOverVehicle || showFromPulse))
+                if (moodIcon != null && (isMouseOverVehicle || showFromPulse))
                 {
-                    var moodTag = scene.Rent<TextBlock>(ScenePool.MoodTag);
-                    moodTag.Text = moodEmoji;
-                    moodTag.FontSize = 13;
+                    var moodTag = SceneIcons.Apply(scene.Rent<Canvas>(ScenePool.MoodTag), moodIcon.Value, 15);
                     // Fareyle bakılırken tam görünür; kendiliğinden çıkan rozet solarak kaybolur.
                     moodTag.Opacity = isMouseOverVehicle ? 1.0 : Math.Clamp(vehicle.MoodPulse * 1.5, 0, 1);
                     Canvas.SetLeft(moodTag, vehicle.X + vehicle.Width / 2 - 4);
-                    Canvas.SetTop(moodTag, vehicle.Y - vehicle.Height / 2 - 14);
+                    Canvas.SetTop(moodTag, VehicleTopY(vehicle) - 14);
                 }
             }
 
@@ -1540,13 +1645,9 @@ namespace AutoMotion
             // 5.3 Taşıdığı Kargo Görseli
             if (vehicle.HasCargo)
             {
-                var cargoBox = scene.Rent<TextBlock>(ScenePool.CargoBox);
-                cargoBox.Text = "📦";
-                cargoBox.FontSize = 14;
-                cargoBox.RenderTransformOrigin = new Point(0.5, 0.5);
-                cargoBox.RenderTransform = rotateTransform;
-                Canvas.SetLeft(cargoBox, vehicle.X - 7);
-                Canvas.SetTop(cargoBox, vehicle.Y - vehicle.Height / 2 - 20);
+                var cargoBox = SceneIcons.Apply(scene.Rent<Canvas>(ScenePool.CargoBox), SceneIcon.Cargo, 15);
+                Canvas.SetLeft(cargoBox, vehicle.X - 7.5);
+                Canvas.SetTop(cargoBox, VehicleTopY(vehicle) - 21);
             }
         }
 
