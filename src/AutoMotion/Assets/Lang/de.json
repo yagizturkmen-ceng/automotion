@@ -143,6 +143,7 @@
   "onboard.t4": "Pflege und Reparatur",
   "onboard.t5": "Verkehrsleben",
   "onboard.t6": "Nach deinem Geschmack",
+  "pet.close_ask": "Soll ich {0} schließen, Chef?",
   "pet.encounter": "Hallo, Nachbar!",
   "pet.ide.android_studio": "Wir programmieren in Android Studio, Chef!",
   "pet.ide.intellij": "Wir programmieren in IntelliJ, Chef!",
