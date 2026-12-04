@@ -66,6 +66,7 @@ namespace AutoMotion
             var menu = new System.Windows.Forms.ContextMenuStrip();
             var showHideItem = menu.Items.Add("", null, (s, e) => ToggleWindowVisibility());
             var addVehicleItem = menu.Items.Add("", null, (s, e) => { ShowWindowFromTray(); AddVehicleBtn_Click(null, null); });
+            var showFileItem = menu.Items.Add(Loc.T("tray.show_file"), null, (s, e) => ShowFileForPet());
             menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
 
             // Dil seçimi: WinForms tepsi menüsü XAML bağlaması kullanamadığından metinler

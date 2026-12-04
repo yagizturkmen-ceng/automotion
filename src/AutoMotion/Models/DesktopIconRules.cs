@@ -7,6 +7,9 @@ namespace AutoMotion.Models;
 /// Masaüstü ikonlarının üzerinden geçmeme kuralı (saf mantık, test edilebilir).
 /// Araç merkezi ve yarı genişlik/yükseklik ikon dikdörtgeniyle çakışıyorsa "üstünden geçiyor" sayılır.
 /// </summary>
+/// <summary>Masaüstündeki bir ikon: adı (dosya adı) ve ekran koordinatlarında dikdörtgeni.</summary>
+public readonly record struct DesktopIcon(string Name, Rect Bounds);
+
 public static class DesktopIconRules
 {
     public static bool Overlaps(Rect icon, double x, double y, double halfWidth, double halfHeight)
