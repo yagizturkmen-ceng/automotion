@@ -668,6 +668,7 @@ namespace AutoMotion
             public RotateTransform Rotate;
             public BlurEffect Blur;
             public double Wr;
+            public TranslateTransform Shift;
         }
 
         private sealed class CachedVehicleBody
@@ -765,7 +766,10 @@ namespace AutoMotion
                 if (wheelArt != null)
                 {
                     var ownRotate = new RotateTransform(0, wr, wr);
-                    var ownImage = new Image { Source = wheelArt, Width = wr * 2, Height = wr * 2, Stretch = Stretch.Fill, RenderTransform = ownRotate };
+                    Transform ownTransform = ownRotate;
+                    if (Math.Abs(wheel.ScaleX - 1) > 0.001)
+                        ownTransform = new TransformGroup { Children = { ownRotate, new ScaleTransform(wheel.ScaleX, 1, wr, wr) } };
+                    var ownImage = new Image { Source = wheelArt, Width = wr * 2, Height = wr * 2, Stretch = Stretch.Fill, RenderTransform = ownTransform };
                     if (pixelArtVehicles) RenderOptions.SetBitmapScalingMode(ownImage, BitmapScalingMode.NearestNeighbor);
                     var ownRoot = new Canvas { Width = wr * 2, Height = wr * 2 };
                     ownRoot.Children.Add(ownImage);
@@ -949,11 +953,16 @@ namespace AutoMotion
             // sıçrama yerine her karede hedefe akıcı şekilde kayar (bkz. Vehicle.Update) - yön
             // değişince araç aniden "ışınlanıp" ters dönmek yerine kısa/akıcı bir geçişle çevrilir.
             cache.Mirror.ScaleX = vehicle.MirrorScaleX;
-            cache.Rotate.Angle = rotateTransform.Angle;
+            cache.Rotate.Angle = rotateTransform.Angle + (vehicle.EdgeSide == 0 ? vehicle.VisualTilt : 0);
 
             double travelSpeed = Math.Sqrt(vehicle.VelocityX * vehicle.VelocityX + vehicle.VelocityY * vehicle.VelocityY);
             foreach (var cw in cache.Wheels)
+            {
                 UpdateCachedWheel(cw, vehicle.WheelTravelDistance, travelSpeed);
+                // Tekerlekler gövde çökse/zıplasa da yerde kalır, havadayken sarkar.
+                if (cw.Shift == null) { cw.Shift = new TranslateTransform(); cw.Root.RenderTransform = cw.Shift; }
+                cw.Shift.Y = vehicle.WheelShiftY(cw.Wr * 0.5);
+            }
 
             // Alt kenar, araç fizik kutusunun alt kenarına (yerle/görev çubuğuyla temas noktası)
             // hizalanır - görsel oran kayıtlı küçük Height alanından farklı olsa bile araç
@@ -1036,7 +1045,7 @@ namespace AutoMotion
             // bağlı ışıkları kaydırır; fizik konumu (vehicle.X/Y) hiç değişmez - gölge, plaka ve
             // rozet gibi "zemine/dünyaya ait" öğeler yerinde kalır, böylece hareket gerçekten
             // aracın kendi süspansiyonundan geliyormuş gibi okunur.
-            double bodyOffsetY = vehicle.IdleShakeOffset + vehicle.SuspensionOffset;
+            double bodyOffsetY = vehicle.IdleShakeOffset + vehicle.SuspensionOffset + vehicle.RoadRumbleOffset + vehicle.PressDepth;
 
             // Doğuş (spawn) animasyonu: araç aniden belirmek yerine hafifçe hedefi aşan bir
             // yaylanmayla (OutBack) ölçeklenip görünür hale gelir.
