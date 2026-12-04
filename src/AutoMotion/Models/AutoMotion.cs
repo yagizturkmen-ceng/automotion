@@ -1073,6 +1073,7 @@ namespace AutoMotion.Models
                     else
                     {
                         CustomPath.RemoveAt(0);
+                        if (CustomPath.Count == 0) FreeRoamPath = false;
                     }
                 }
                 else
@@ -1133,7 +1134,8 @@ namespace AutoMotion.Models
                 }
 
                 // Yerçekimi ve Sekme Fiziği (VPet gibi) - Uçuş modundaki araçlar yerçekiminden muaf
-                if (Type != "helicopter" && !IsFlying)
+                bool followingFreeRoam = FreeRoamPath && CustomPath.Count > 0;
+                if (Type != "helicopter" && !IsFlying && !followingFreeRoam)
                 {
                     const double gravity = 0.4;
                     // Ağır araçlar sekmede enerjiyi daha çok yutar (daha az zıplar), hafif araçlar
@@ -1727,6 +1729,9 @@ namespace AutoMotion.Models
 
         /// <summary>Masaüstü ikonlarının pencere-yerel dikdörtgenleri; rota seçimi bunların üstünden geçmez.</summary>
         public static IReadOnlyList<Rect> SharedRoamAvoid = System.Array.Empty<Rect>();
+
+        /// <summary>Serbest masaüstü rotası (gezinme/ikon/pencere/dosya): bu rotadayken yerçekimi uygulanmaz.</summary>
+        public bool FreeRoamPath { get; set; }
         private double roamCanvasWidth = 1200;
         private double roamCanvasHeight = 800;
         private void UpdateAI(List<Vehicle> otherVehicles, double dt)
@@ -1832,6 +1837,7 @@ namespace AutoMotion.Models
                     && Random.Shared.NextDouble() < RoamRules.ChancePerWanderPeriod)
                 {
                     RoamRules.FillPath(CustomPath, Random.Shared, roamCanvasWidth, roamCanvasHeight, HalfX, HalfY, SharedRoamAvoid);
+                    FreeRoamPath = CustomPath.Count > 0;
                 }
                 bool atHome = HomeWindowId != 0 && StandingOnId == HomeWindowId;
                 if (Random.Shared.NextDouble() < (atHome ? 0.45 : 0.15))
