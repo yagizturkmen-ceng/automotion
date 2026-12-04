@@ -30,4 +30,12 @@ public static class PetContextRules
             default: return "";
         }
     }
+
+    /// <summary>Boşta süresi eşiği aşınca bir kez "uyudu" duyurulur; etkinlik olunca tekrar hazır olur.</summary>
+    public const double SleepAfterIdleMinutes = 5;
+
+    public static bool ShouldAnnounceSleep(double idleMinutes, bool drivingVehicle, bool alreadyAnnounced)
+    {
+        return !drivingVehicle && !alreadyAnnounced && idleMinutes > SleepAfterIdleMinutes;
+    }
 }
