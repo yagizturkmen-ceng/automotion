@@ -192,6 +192,8 @@ namespace AutoMotion
                 return;
             }
 
+            DrawTaskbarRoad();
+
             // Fiziksel Rampa Çizimi: aktif rampa çizgilerini çiz (ömrü dolanlar UpdatePhysicsRamps'ta silinir)
             foreach (var (a, b, life) in physicsRamps)
             {

@@ -770,8 +770,24 @@
                     </TextBlock>
                     <Slider Name="SfxVolumeSlider" Style="{StaticResource ThemedSlider}" Minimum="0" Maximum="1" Value="0.85" SmallChange="0.05" LargeChange="0.1" ValueChanged="SfxVolumeSlider_ValueChanged" ToolTip="{loc:Translate ui.motor_korna_carpisma_gibi_efektler}" AutomationProperties.Name="{loc:Translate ui.efekt_sesi}"/>
 
+                    <TextBlock Text="{loc:Translate ui.gorunum}" Style="{StaticResource SettingLabel}" Margin="1,10,0,2" Foreground="#AAB"/>
                     <CheckBox Name="DirtEffectCheckBox" Content="{loc:Translate ui.kirlenme_efekti}" Foreground="#CCD" FontSize="10" Margin="0,8,0,3" Click="DirtEffectCheckBox_Click" ToolTip="{loc:Translate ui.arac_govdesinde_kirlilik_arttikca_camur_lekesi}"/>
+                    <CheckBox Name="CollisionFxCheckBox" Content="{loc:Translate ui.carpisma_efekti}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="CollisionFxCheckBox_Click" IsChecked="True"/>
+                    <CheckBox Name="TaskbarRoadCheckBox" Content="{loc:Translate ui.gorev_cubugu_yolu}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="TaskbarRoadCheckBox_Click"/>
                     <CheckBox Name="PixelArtCheckBox" Content="{loc:Translate ui.pixel_art}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="PixelArtCheckBox_Click" ToolTip="{loc:Translate ui.pixel_art_tooltip}"/>
+                    <CheckBox Name="RealWeatherCheckBox" Content="{loc:Translate ui.gercek_hava}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="RealWeatherCheckBox_Click" ToolTip="{loc:Translate ui.gercek_hava_tooltip}"/>
+                    <Grid Margin="0,2,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{loc:Translate ui.sehir}" FontSize="10" Foreground="#CCD" VerticalAlignment="Center"/>
+                        <TextBox Name="WeatherCityBox" Grid.Column="1" Width="110" FontSize="10" LostFocus="WeatherCityBox_LostFocus" AutomationProperties.Name="{loc:Translate ui.sehir}"/>
+                    </Grid>
+                    <WrapPanel Margin="0,4,0,4">
+                        <Button Content="{loc:Translate ui.rehberi_goster}" Style="{StaticResource ModernButton}" FontSize="10" Padding="8,3" Margin="0,0,6,4" Click="ShowOnboardingBtn_Click"/>
+                        <Button Content="{loc:Translate ui.hata_ozeti}" Style="{StaticResource ModernButton}" FontSize="10" Padding="8,3" Margin="0,0,6,4" Click="ErrorSummaryBtn_Click"/>
+                    </WrapPanel>
 
                     <TextBlock Style="{StaticResource SettingLabel}">
                         <Run Text="{loc:Translate ui.kirlilik_carpani}"/><Run Name="DirtMultiplierTxt" Text="1.0x"/>
