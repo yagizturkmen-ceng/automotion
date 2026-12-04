@@ -897,6 +897,8 @@ namespace AutoMotion.Models
         public void Update(int gameTime, List<Vehicle> otherVehicles, List<Obstacle> obstacles, double canvasWidth = 1200, double canvasHeight = 800, double activeWinTop = -1, double activeWinLeft = -1, double activeWinRight = -1, bool autoMoveEnabled = true, double dt = 1.0, double elapsedSeconds = 0, double dirtMultiplier = 1.0, double fuelMultiplier = 1.0, Func<double, double> floorAt = null,
             IReadOnlyList<WindowPlatform> platforms = null)
         {
+            roamCanvasWidth = canvasWidth;
+            roamCanvasHeight = canvasHeight;
             // Zemin olabilecek pencere kenarları: masaüstündeki tüm görünür pencereler (platforms) ya da
             // eski çağrılar için yalnızca tek bir aktif pencere.
             currentPlatforms = platforms
@@ -1723,6 +1725,8 @@ namespace AutoMotion.Models
             return targetSpeed;
         }
 
+        private double roamCanvasWidth = 1200;
+        private double roamCanvasHeight = 800;
         private void UpdateAI(List<Vehicle> otherVehicles, double dt)
         {
             IsBraking = false;
@@ -1822,6 +1826,11 @@ namespace AutoMotion.Models
                 // Yeni periyotta %95 "ileri", %5 geri; ayrıca %15 ihtimalle kısa bir mola.
                 wanderDir = Random.Shared.NextDouble() < 0.95 ? 1 : -1;
                 wanderTimer = 150 + Random.Shared.Next(210); // ~2.5-6 saniye (60 FPS karesi cinsinden)
+                if (EdgeSide == 0 && CustomPath.Count == 0 && !IsDriven && !IsDragged && !IsFlying
+                    && Random.Shared.NextDouble() < RoamRules.ChancePerWanderPeriod)
+                {
+                    RoamRules.FillPath(CustomPath, Random.Shared, roamCanvasWidth, roamCanvasHeight, HalfX, HalfY);
+                }
                 bool atHome = HomeWindowId != 0 && StandingOnId == HomeWindowId;
                 if (Random.Shared.NextDouble() < (atHome ? 0.45 : 0.15))
                     idleFramesLeft = (atHome ? 240 : 90) + Random.Shared.Next(150); // evinde daha uzun park eder
