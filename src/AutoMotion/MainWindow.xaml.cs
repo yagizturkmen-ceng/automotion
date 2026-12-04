@@ -1,4 +1,4 @@
-﻿using System;
+﻿﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -662,6 +662,7 @@ namespace AutoMotion
                 audioCapture.StartRecording();
             }
             catch { audioCapture = null; }
+            StartTypingPulse();
 
             // Her eklenen araç için duvar çarpışma sesi bağla
             gameCore.VehicleAdded += (s, vehicle) => vehicle.OnWallBounce += () =>
@@ -859,6 +860,7 @@ namespace AutoMotion
             try { trayIcon.Visible = false; } catch { }
             try { soundEngine?.Dispose(); } catch { }
             try { audioCapture?.StopRecording(); audioCapture?.Dispose(); } catch { }
+            StopTypingPulse();
             try { cpuCounter?.Dispose(); } catch { }
             try { _ = iotService.DisconnectAsync(); } catch { }
             try { saveManager.Save("AutoSave", gameCore.Save()); } catch { }
