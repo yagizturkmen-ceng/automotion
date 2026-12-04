@@ -81,4 +81,28 @@ public class MovementAndWindowTests
         Assert.False(AutoMotion.MainWindow.ShouldRefreshPlatforms(System.TimeSpan.FromMilliseconds(20), System.TimeSpan.FromMilliseconds(5), interval));
         Assert.True(AutoMotion.MainWindow.ShouldRefreshPlatforms(System.TimeSpan.FromMilliseconds(40), System.TimeSpan.FromMilliseconds(5), interval));
     }
+
+    [Fact]
+    public void RoadEvents_BreakdownChanceGrowsWithWear_AndRouteNeedsTwoWindows()
+    {
+        Assert.True(Vehicle.BreakdownChancePerFrame(100, 0) > Vehicle.BreakdownChancePerFrame(0, 0));
+        Assert.True(Vehicle.BreakdownChancePerFrame(1e9, 1e12) < 0.0001);
+        var one = new[] { new WindowPlatform(1, 0, 300, 100) };
+        Assert.False(AutoMotion.Expansions.MissionExpansion.PickWindowRoute(one, out _, out _));
+        var two = new[] { new WindowPlatform(1, 0, 300, 100), new WindowPlatform(2, 600, 900, 200) };
+        Assert.True(AutoMotion.Expansions.MissionExpansion.PickWindowRoute(two, out var a, out var b));
+        Assert.NotEqual(a.Id, b.Id);
+    }
+
+    [Fact]
+    public void Weather_ClassifiesWmoCodes_AndErrorLogSummaryGroups()
+    {
+        Assert.Equal(AutoMotion.Services.WeatherKind.Rain, AutoMotion.Services.WeatherService.Classify(61));
+        Assert.Equal(AutoMotion.Services.WeatherKind.Snow, AutoMotion.Services.WeatherService.Classify(73));
+        Assert.Equal(AutoMotion.Services.WeatherKind.Fog, AutoMotion.Services.WeatherService.Classify(45));
+        Assert.Equal(AutoMotion.Services.WeatherKind.Clear, AutoMotion.Services.WeatherService.Classify(0));
+        var lines = new[] { "x OverflowException - TimeSpan overflowed", "y OverflowException - TimeSpan overflowed", "z NullReferenceException: boom" };
+        string summary = AutoMotion.MainWindow.SummarizeErrorLog(lines);
+        Assert.StartsWith("    2 x  OverflowException", summary);
+    }
 }

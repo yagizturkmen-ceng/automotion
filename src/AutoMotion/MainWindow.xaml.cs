@@ -632,6 +632,13 @@ namespace AutoMotion
                 SpawnSkidMark(vehicle);
             };
 
+            // Arıza / tamir bildirimleri
+            gameCore.VehicleAdded += (s, vehicle) =>
+            {
+                vehicle.BrokeDown += v => ShowBannerVehicle(Loc.T("msg.arac_arizalandi", VehicleDisplayName(v)));
+                vehicle.Repaired += v => { ShowToast(Loc.T("msg.arac_tamir_edildi", VehicleDisplayName(v))); soundEngine.PlaySuccess(); };
+            };
+
             // Başarım kazanılınca bildirim göster
             gameCore.AchievementUnlocked += (s, achievement) =>
             {
