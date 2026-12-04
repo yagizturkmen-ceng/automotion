@@ -9,7 +9,7 @@ namespace AutoMotion.Models
     /// <summary>
     /// Vehicle - Sanal araç (VPet'deki Pet yerine)
     /// </summary>
-    public class Vehicle
+    public partial class Vehicle
     {
         // Pozisyon ve hareket
         public double X { get; set; }
@@ -326,6 +326,8 @@ namespace AutoMotion.Models
             suspensionOffsetBacking = Math.Clamp(suspensionOffsetBacking, -Height * 0.35, Height * 0.35);
             SuspensionOffset = suspensionOffsetBacking;
 
+            UpdateMotionLayer(dt, airborne, speed);
+
             // ── Dönüş sinyali yanıp sönmesi
             if (signalHoldTimer > 0)
             {
@@ -597,7 +599,8 @@ namespace AutoMotion.Models
             double newSpeed = Math.Sqrt(VelocityX * VelocityX + VelocityY * VelocityY);
             double speedDelta = newSpeed - prevSpeedForTilt;
             prevSpeedForTilt = newSpeed;
-            double diveLean = Math.Clamp(-speedDelta * 22.0, -4.5, 4.5);
+            // İşaret yöne bağlı: sola bakan araçta da frende burun aşağı iner.
+            double diveLean = Math.Clamp(-speedDelta * 26.0, -6.0, 6.0) * NoseDownSign;
             DriveTilt = diveLean + steerLean;
         }
 
@@ -1649,7 +1652,7 @@ namespace AutoMotion.Models
 
             // Gövde eğimi: sürüş modundakiyle aynı ağırlık aktarımı (bkz. ApplyDriveInput).
             double speedDelta = Math.Abs(next) - Math.Abs(current);
-            double lean = Math.Clamp(-speedDelta * 22.0, -3.5, 3.5);
+            double lean = Math.Clamp(-speedDelta * 34.0, -5.0, 5.0) * NoseDownSign;
             DriveTilt += (lean - DriveTilt) * LerpK(0.25, dt);
         }
 
