@@ -781,6 +781,12 @@ namespace AutoMotion.Models
             { "motorcycle_sport",  2.1 },
             { "motorcycle_race",   2.05 },
             { "tractor_farm",      4.5 },
+            { "car_pickup",        5.3 },   // çift kabin pikap
+            { "car_ambulance",     5.9 },   // panelvan ambulans
+            { "truck_firetruck",   9.0 },   // itfaiye aracı
+            { "truck_crane",      12.0 },   // mobil vinç
+            { "bus_camper",        7.4 },   // motokaravan
+            { "tractor_dozer",     6.5 },   // lastikli kepçe
         };
 
         /// <summary>
