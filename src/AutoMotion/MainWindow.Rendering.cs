@@ -806,7 +806,7 @@ namespace AutoMotion
             container.RenderTransform = transformGroup;
 
             var image = new Image { Source = bitmap, Width = displayWidth, Height = displayHeight, Stretch = Stretch.Fill };
-            if (pixelArtVehicles) RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.NearestNeighbor);
+            RenderOptions.SetBitmapScalingMode(image, pixelArtVehicles ? BitmapScalingMode.NearestNeighbor : BitmapScalingMode.HighQuality);
             container.Children.Add(image);
 
             for (int wi = 0; wi < wheels.Length; wi++)
@@ -829,7 +829,7 @@ namespace AutoMotion
                     if (Math.Abs(wheel.ScaleX - 1) > 0.001)
                         ownTransform = new TransformGroup { Children = { ownRotate, new ScaleTransform(wheel.ScaleX, 1, wr, wr) } };
                     var ownImage = new Image { Source = wheelArt, Width = wr * 2, Height = wr * 2, Stretch = Stretch.Fill, RenderTransform = ownTransform };
-                    if (pixelArtVehicles) RenderOptions.SetBitmapScalingMode(ownImage, BitmapScalingMode.NearestNeighbor);
+                    RenderOptions.SetBitmapScalingMode(ownImage, pixelArtVehicles ? BitmapScalingMode.NearestNeighbor : BitmapScalingMode.HighQuality);
                     var ownRoot = new Canvas { Width = wr * 2, Height = wr * 2 };
                     ownRoot.Children.Add(ownImage);
                     Canvas.SetLeft(ownRoot, wx - wr);
@@ -850,7 +850,7 @@ namespace AutoMotion
                     RenderTransformOrigin = new Point(0, 0),
                     RenderTransform = rotate
                 };
-                if (pixelArtVehicles) RenderOptions.SetBitmapScalingMode(wheelImage, BitmapScalingMode.NearestNeighbor);
+                RenderOptions.SetBitmapScalingMode(wheelImage, pixelArtVehicles ? BitmapScalingMode.NearestNeighbor : BitmapScalingMode.HighQuality);
                 Canvas.SetLeft(wheelImage, wr - wx);
                 Canvas.SetTop(wheelImage, wr - wy);
 
@@ -876,7 +876,7 @@ namespace AutoMotion
                 if (fgArt != null)
                 {
                     var fg = new Image { Source = fgArt, Width = displayWidth, Height = displayHeight, Stretch = Stretch.Fill, IsHitTestVisible = false };
-                    if (pixelArtVehicles) RenderOptions.SetBitmapScalingMode(fg, BitmapScalingMode.NearestNeighbor);
+                    RenderOptions.SetBitmapScalingMode(fg, pixelArtVehicles ? BitmapScalingMode.NearestNeighbor : BitmapScalingMode.HighQuality);
                     container.Children.Add(fg);
                 }
             }
