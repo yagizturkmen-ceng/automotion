@@ -100,6 +100,19 @@ namespace AutoMotion.Models
                 new WheelSpec(0.2636, 0.8338, 0.1413), new WheelSpec(0.7140, 0.8338, 0.1413));
             Register("bus", "midi", "Midibüs", 404.0 / 157.0,
                 new WheelSpec(0.2407, 0.8264, 0.1553), new WheelSpec(0.7283, 0.8264, 0.1553));
+            // Figma'da üretilen ek araçlar (aynı çizim tarzı, tekerlekler ayrı katman).
+            Register("car", "pickup", "Pikap", 800.0 / 281.0,
+                new WheelSpec(0.1581, 0.7580, 0.2319), new WheelSpec(0.7556, 0.7580, 0.2319));
+            Register("car", "ambulance", "Ambulans", 800.0 / 366.0,
+                new WheelSpec(0.1519, 0.8415, 0.1355), new WheelSpec(0.7894, 0.8415, 0.1355));
+            Register("truck", "firetruck", "İtfaiye", 960.0 / 393.0,
+                new WheelSpec(0.1880, 0.8155, 0.1760), new WheelSpec(0.8068, 0.8155, 0.1760));
+            Register("truck", "crane", "Mobil Vinç", 980.0 / 361.0,
+                new WheelSpec(0.3464, 0.7873, 0.2061), new WheelSpec(0.6321, 0.7873, 0.2061), new WheelSpec(0.7923, 0.7873, 0.2061));
+            Register("bus", "camper", "Karavan", 860.0 / 352.0,
+                new WheelSpec(0.1129, 0.8699, 0.1275), new WheelSpec(0.7471, 0.8699, 0.1275));
+            Register("tractor", "dozer", "Kepçe", 760.0 / 353.0,
+                new WheelSpec(0.3875, 0.7337, 0.2397), new WheelSpec(0.7717, 0.7337, 0.2397));
             Register("tractor", "farm", "Tarım Traktörü", 348.0 / 218.0,
                 new WheelSpec(0.2134, 0.7534, 0.2427), new WheelSpec(0.7608, 0.6732, 0.3273));
         }
