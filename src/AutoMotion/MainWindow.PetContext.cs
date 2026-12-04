@@ -21,6 +21,7 @@ public partial class MainWindow
     private DateTime petContextNextCheckUtc = DateTime.MinValue;
     private bool petHiddenForFullscreen;
     private string petLastIdeKey = "";
+    private bool petSleepAnnounced;
 
     /// <summary>Foreground penceresini ~1.5 sn'de bir kontrol eder: tam ekran gizleme + IDE tepkisi.</summary>
     private void UpdatePetContext()
@@ -46,6 +47,14 @@ public partial class MainWindow
                                                           GetSystemMetrics(SmCxScreen), GetSystemMetrics(SmCyScreen));
             }
             SetPetHiddenForFullscreen(fullscreen);
+
+            double idleMinutes = (DateTime.Now - lastUserActivity).TotalMinutes;
+            if (idleMinutes <= PetContextRules.SleepAfterIdleMinutes) petSleepAnnounced = false;
+            else if (PetContextRules.ShouldAnnounceSleep(idleMinutes, drivenVehicle != null, petSleepAnnounced))
+            {
+                petSleepAnnounced = true;
+                ShowToast(Loc.T("pet.sleep"));
+            }
 
             GetWindowThreadProcessId(fg, out uint pid);
             string processName = System.Diagnostics.Process.GetProcessById((int)pid).ProcessName;
