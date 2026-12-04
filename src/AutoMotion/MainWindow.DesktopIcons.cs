@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Media;
 using AutoMotion.Models;
 
 namespace AutoMotion;
@@ -41,11 +42,16 @@ public partial class MainWindow
         }
     }
 
-    private static List<DesktopIcon> ScanDesktopIcons()
+    private List<DesktopIcon> ScanDesktopIcons()
     {
         var icons = new List<DesktopIcon>();
         var listView = FindDesktopListView();
         if (listView == null) return icons;
+
+        // UI Automation fiziksel piksel verir; pencere koordinatları DIP. Pencere tarayıcısındaki
+        // (MainWindow.Desktop.cs) dönüşümün aynısı burada da uygulanır.
+        var dpi = VisualTreeHelper.GetDpi(this);
+        double sx = dpi.DpiScaleX, sy = dpi.DpiScaleY;
 
         var items = listView.FindAll(TreeScope.Children,
             new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem));
@@ -53,7 +59,8 @@ public partial class MainWindow
         {
             var b = item.Current.BoundingRectangle;
             if (b.IsEmpty || double.IsInfinity(b.Width) || b.Width <= 0) continue;
-            icons.Add(new DesktopIcon(item.Current.Name ?? "", new Rect(b.Left, b.Top, b.Width, b.Height)));
+            icons.Add(new DesktopIcon(item.Current.Name ?? "",
+                new Rect(b.Left / sx, b.Top / sy, b.Width / sx, b.Height / sy)));
         }
         return icons;
     }
