@@ -30,6 +30,7 @@ public partial class MainWindow
         UpdatePetEncounters();
         RefreshDesktopIconAvoidance();
         UpdateWindowCloseFlow();
+        UpdateOpenFileFlow();
 
         try
         {
