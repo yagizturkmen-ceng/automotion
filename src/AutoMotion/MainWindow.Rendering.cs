@@ -668,6 +668,8 @@ namespace AutoMotion
             public RotateTransform Rotate;
             public BlurEffect Blur;
             public double Wr;
+            public double BaseTop;
+            public bool OwnArt;
         }
 
         private sealed class CachedVehicleBody
@@ -772,7 +774,7 @@ namespace AutoMotion
                     Canvas.SetLeft(ownRoot, wx - wr);
                     Canvas.SetTop(ownRoot, wy - wr);
                     container.Children.Add(ownRoot);
-                    cache.Wheels.Add(new CachedWheel { Root = ownRoot, Rotate = ownRotate, Wr = wr });
+                    cache.Wheels.Add(new CachedWheel { Root = ownRoot, Rotate = ownRotate, Wr = wr, BaseTop = wy - wr, OwnArt = true });
                     continue;
                 }
 
@@ -952,8 +954,14 @@ namespace AutoMotion
             cache.Rotate.Angle = rotateTransform.Angle;
 
             double travelSpeed = Math.Sqrt(vehicle.VelocityX * vehicle.VelocityX + vehicle.VelocityY * vehicle.VelocityY);
+            // Ayrı tekerlek katmanı olan araçlarda gövde süspansiyonda oynarken tekerlekler yerde
+            // kalır, havaya kaldırılınca aşağı sarkar.
+            double wheelShift = vehicle.WheelShiftY(displayHeight * 0.07);
             foreach (var cw in cache.Wheels)
+            {
                 UpdateCachedWheel(cw, vehicle.WheelTravelDistance, travelSpeed);
+                if (cw.OwnArt) Canvas.SetTop(cw.Root, cw.BaseTop + wheelShift);
+            }
 
             // Alt kenar, araç fizik kutusunun alt kenarına (yerle/görev çubuğuyla temas noktası)
             // hizalanır - görsel oran kayıtlı küçük Height alanından farklı olsa bile araç
@@ -1024,19 +1032,29 @@ namespace AutoMotion
                 return;
             }
 
+            // Elde sallanınca başı döndü: kısa bir drift sesi.
+            if (vehicle.PendingDizzy)
+            {
+                vehicle.PendingDizzy = false;
+                soundEngine.PlayDrift();
+            }
+
             // Dönüş (Rotation) transformasyonu (sürükleme ve tıklama tepkileri için).
             // Araç bir ekran kenarına tırmanmışsa (EdgeSide), o kenar "zeminmiş" gibi
             // görünmesi için gövde ±90° ek olarak döndürülür.
             // Kenar açısı (0/90/-90/180) artık ANINDA sıçramıyor - Vehicle.Update() içinde her karede
             // hedefe doğru yumuşakça kayan WallAngleSmoothed kullanılıyor (köşe dönüşleri akıcı).
-            var rotateTransform = new RotateTransform(vehicle.Rotation + vehicle.DriveTilt + vehicle.WallAngleSmoothed);
+            var rotateTransform = new RotateTransform(vehicle.Rotation + vehicle.VisualTilt + vehicle.WallAngleSmoothed);
 
             // Görsel canlılık ofseti: rölanti titreşimi (motor çalışırken duran aracın küçük
             // titremesi) + süspansiyon çökmesi (inişte yaylanma). İkisi de yalnızca GÖVDEYİ ve ona
             // bağlı ışıkları kaydırır; fizik konumu (vehicle.X/Y) hiç değişmez - gölge, plaka ve
             // rozet gibi "zemine/dünyaya ait" öğeler yerinde kalır, böylece hareket gerçekten
             // aracın kendi süspansiyonundan geliyormuş gibi okunur.
-            double bodyOffsetY = vehicle.IdleShakeOffset + vehicle.SuspensionOffset;
+            // Yol titreşimi ve basılı tutma çökmesi de yalnızca gövdeyi oynatır; tekerlekler
+            // DrawVehicleImage içinde ters yönde kaydırılarak yerde tutulur.
+            double bodyOffsetY = vehicle.IdleShakeOffset + vehicle.SuspensionOffset
+                                 + vehicle.RoadRumbleOffset + vehicle.PressDepth;
 
             // Doğuş (spawn) animasyonu: araç aniden belirmek yerine hafifçe hedefi aşan bir
             // yaylanmayla (OutBack) ölçeklenip görünür hale gelir.

@@ -25,6 +25,11 @@ namespace AutoMotion
     // üyeler olduğu gibi (sırası ve yorumlarıyla) taşındı, davranış değişikliği yok.
     public partial class MainWindow
     {
+        /// <summary>Araca basıldığı nokta: fare bu eşiği aşmadan bırakılırsa tıklama/basma sayılır,
+        /// aşarsa araç havaya kaldırılır.</summary>
+        private Point vehiclePressStart;
+        private const double LiftThresholdPx = 6;
+
         // Mouse etkileşimi
         private void Canvas_MouseDown(object sender, MouseButtonEventArgs e)
         {
@@ -120,8 +125,18 @@ namespace AutoMotion
                             return;
                         }
 
+                        // Çift tıklama: korna çalar.
+                        if (e.ClickCount == 2)
+                        {
+                            soundEngine.PlayHorn(vehicle.Type);
+                            return;
+                        }
+
                         selectedVehicle = vehicle;
                         draggedVehicle = vehicle;
+                        vehiclePressStart = pos;
+                        vehicle.DragLifted = false;
+                        vehicle.IsPressed = true;
                         dragOffset = new Point(pos.X - vehicle.X, pos.Y - vehicle.Y);
 
                         // Sürükleme durumunu başlat
@@ -195,7 +210,9 @@ namespace AutoMotion
                 double dx = pos.X - vehicle.X;
                 double dy = pos.Y - vehicle.Y;
                 double dist = Math.Sqrt(dx * dx + dy * dy);
-                if (dist < Math.Max(vehicle.Width, vehicle.Height) * 0.9)
+                double reach = Math.Max(vehicle.Width, vehicle.Height);
+                if (dist < reach * 3.0) vehicle.NoticeCursor(dx);
+                if (dist < reach * 0.9)
                 {
                     // Önceden sadece fareyle üzerinden geçince (hiçbir tıklama/okşama olmadan) küçük
                     // bir ihtimalle araç zıplayıp sallanıyordu - kullanıcı için rahatsız edici bir
@@ -361,8 +378,15 @@ namespace AutoMotion
                 }
             }
 
-            if (draggedVehicle != null && e.LeftButton == MouseButtonState.Pressed)
+            if (draggedVehicle != null && e.LeftButton == MouseButtonState.Pressed && !draggedVehicle.DragLifted
+                && (pos - vehiclePressStart).Length < LiftThresholdPx)
             {
+                // Eşik aşılmadı: araç yerinde basılı tutuluyor (gövde yavaşça çöker).
+            }
+            else if (draggedVehicle != null && e.LeftButton == MouseButtonState.Pressed)
+            {
+                draggedVehicle.DragLifted = true;
+                draggedVehicle.IsPressed = false;
                 double targetX = pos.X - dragOffset.X;
                 double targetY = pos.Y - dragOffset.Y;
 
@@ -404,7 +428,9 @@ namespace AutoMotion
             if (draggedVehicle != null)
             {
                 draggedVehicle.IsDragged = false;
-                draggedVehicle.ResetEdgeStateAfterDrag();
+                draggedVehicle.IsPressed = false;
+                if (draggedVehicle.DragLifted) draggedVehicle.ResetEdgeStateAfterDrag();
+                draggedVehicle.DragLifted = false;
                 draggedVehicle = null;
                 RenderCanvas.Cursor = Cursors.Arrow;
             }
@@ -420,8 +446,34 @@ namespace AutoMotion
                 return;
             }
 
-            if (draggedVehicle != null)
+            if (draggedVehicle != null && !draggedVehicle.DragLifted)
             {
+                // Kaldırılmadan bırakıldı: dokunulan bölgeye göre tepki ya da basılı tutmadan sekme.
+                var poked = draggedVehicle;
+                poked.IsDragged = false;
+                bool longPress = poked.PressDepth > poked.Height * 0.12;
+                poked.ReleasePress();
+                if (longPress)
+                {
+                    poked.Happiness = Math.Min(100, poked.Happiness + 10);
+                    soundEngine.PlayRev(poked.Type);
+                    ShowPettingHeart(poked);
+                }
+                else
+                {
+                    var pokePos = e.GetPosition(RenderCanvas);
+                    double sideFrac = Math.Clamp((pokePos.X - poked.X) / Math.Max(1, poked.Width / 2), -1, 1);
+                    var zone = poked.Poke(sideFrac);
+                    if (zone == PokeZone.Rear) soundEngine.PlayRev(poked.Type);
+                    else soundEngine.PlayClick();
+                }
+                draggedVehicle = null;
+                RenderCanvas.Cursor = Cursors.Arrow;
+                RenderCanvas.ReleaseMouseCapture();
+            }
+            else if (draggedVehicle != null)
+            {
+                draggedVehicle.DragLifted = false;
                 // Sürüklemeyi sonlandır, limitli fırlatma hızı ile serbest bırak
                 draggedVehicle.IsDragged = false;
                 draggedVehicle.IsFlying = false; // bırakınca yerçekimine tabi olup düşsün
