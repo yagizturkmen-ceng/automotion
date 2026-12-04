@@ -1490,57 +1490,7 @@ namespace AutoMotion.Models
                 }
             }
 
-            // Araç-araç çarpışma fiziği: kütleye göre momentum aktarımı - hafif araç (bisiklet/motor)
-            // ağır bir araca (kamyon/otobüs/tren) çarptığında büyük ölçüde geri sekip itilir, ağır
-            // araç ise neredeyse etkilenmeden yoluna devam eder. Gerçek "ağırlık hissi" burada oluşur.
-            if (!IsDragged && !IsSideHidden)
-            {
-                foreach (var other in otherVehicles)
-                {
-                    if (other == this || other.IsDragged || other.IsSideHidden) continue;
-
-                    double dx = X - other.X;
-                    double dy = Y - other.Y;
-                    double dist = Math.Sqrt(dx * dx + dy * dy);
-                    double minDist = (Math.Max(Width, Height) + Math.Max(other.Width, other.Height)) / 2.0 * 0.7;
-
-                    if (dist > 0.0001 && dist < minDist)
-                    {
-                        double nx = dx / dist;
-                        double ny = dy / dist;
-                        double totalMass = Mass + other.Mass;
-                        double pushRatio = other.Mass / totalMass; // diğeri ne kadar ağırsa beni o kadar çok iter
-
-                        double overlap = minDist - dist;
-                        X += nx * overlap * pushRatio;
-                        Y += ny * overlap * pushRatio * 0.3; // dikeyde daha az it - zemine gömülmeyi azalt
-
-                        double relVX = VelocityX - other.VelocityX;
-                        double relVY = VelocityY - other.VelocityY;
-                        double closingSpeed = relVX * nx + relVY * ny;
-
-                        if (closingSpeed < 0) // yaklaşıyorlarsa (çarpışma anı)
-                        {
-                            double impulse = -closingSpeed * pushRatio * 0.6;
-                            VelocityX += nx * impulse;
-                            VelocityY += ny * impulse;
-
-                            if (Math.Abs(closingSpeed) > 3)
-                            {
-                                OnWallBounce?.Invoke();
-                                // Hasar her iki araca da uygulanır - hafif araç (motor/bisiklet) ağır bir
-                                // araca çarptığında kendisi çok daha fazla hasar alır (ApplyImpactDamage
-                                // kütleye bölerek ölçekler), gerçek "küçük araç ezilir" hissi verir.
-                                ApplyImpactDamage(Math.Abs(closingSpeed));
-                                other.ApplyImpactDamage(Math.Abs(closingSpeed));
-                                PendingSpark = true;
-                                SparkX = (X + other.X) / 2;
-                                SparkY = (Y + other.Y) / 2;
-                            }
-                        }
-                    }
-                }
-            }
+            // Araç-araç çarpışması kaldırıldı: araçlar birbirinin içinden geçer, hasar/itme yok.
 
             // Helikopter uçuşu ve Uçuş Modu (VPet'teki serbest süzülme salınımı - birebir)
             // Salınım fazı kare sayısı yerine gerçek geçen süreye bağlı: 60 FPS'te "kare başına 0.05
@@ -1911,18 +1861,7 @@ namespace AutoMotion.Models
                     edgeDecisionMade = false;
                 }
 
-                // Takip mesafesi: öndeki araca yaklaşınca onun hızına iner, çok yakınsa durur.
-                foreach (var other in otherVehicles)
-                {
-                    if (other == this || other.IsDestroyed || other.EdgeSide != 0) continue;
-                    double dx = other.X - X;
-                    if (Math.Sign(dx) != wanderDir || Math.Abs(other.Y - Y) > Math.Max(HalfY, other.HalfY) * 1.5) continue;
-                    double gap = Math.Abs(dx) - HalfX - other.HalfX;
-                    if (gap > 60) continue;
-                    double otherAlong = other.VelocityX * wanderDir;
-                    double allowed = gap < 12 ? 0 : Math.Max(0, Math.Min(Math.Abs(targetSpeed), otherAlong));
-                    targetSpeed = wanderDir * allowed;
-                }
+                // Takip mesafesi kaldırıldı: araçlar birbirini beklemeden içinden geçer.
             }
 
             targetSpeed = ApplyRoadRules(targetSpeed, otherVehicles);
