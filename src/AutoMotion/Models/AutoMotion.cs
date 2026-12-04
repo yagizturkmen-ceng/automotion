@@ -1692,8 +1692,6 @@ namespace AutoMotion.Models
         /// <summary>İmleç önünü kestiğinde korna (render/ses tarafı okuyup sıfırlar).</summary>
         public bool PendingHonk { get; set; }
         private double honkCooldown;
-        private bool cursorBlocking;
-        private static long lastGlobalHonk;
 
         /// <summary>Kare başına arıza olasılığı: lastik aşınması ve kilometreyle artar, üst sınırlı.</summary>
         internal static double BreakdownChancePerFrame(double tireWear, double mileage)
@@ -1770,19 +1768,7 @@ namespace AutoMotion.Models
             {
                 double ahead = (CursorX - X) * dir - HalfX;
                 bool blocked = ahead > 0 && ahead < 70 && Math.Abs(CursorY - Y) < HalfY + 20;
-                if (blocked)
-                {
-                    targetSpeed = 0;
-                    // Korna yalnızca imleç yolu YENİ kestiğinde ve seyrek çalar: imleç görev
-                    // çubuğunda dururken araçlar sürekli "dit dit" korna çalıyordu.
-                    if (!cursorBlocking && honkCooldown <= 0 && Environment.TickCount64 - lastGlobalHonk > 8000)
-                    {
-                        PendingHonk = true;
-                        honkCooldown = 900; // ~15 sn
-                        lastGlobalHonk = Environment.TickCount64;
-                    }
-                }
-                cursorBlocking = blocked;
+                if (blocked) targetSpeed = 0; // imleç önünü kesince sessizce durur (korna yok)
             }
             return targetSpeed;
         }
