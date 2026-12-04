@@ -58,6 +58,7 @@ public partial class MainWindow
             var target = OpenFileRules.DriveTarget(icon, Left, Top, vehicle.Height / 2.0);
             vehicle.CustomPath.Clear();
             vehicle.CustomPath.Add(target);
+            vehicle.FreeRoamPath = true;
             openFileVehicle = vehicle;
             return;
         }
@@ -106,6 +107,7 @@ public partial class MainWindow
 
     private void ClearOpenFileRequest()
     {
+        if (openFileVehicle != null) openFileVehicle.FreeRoamPath = false;
         openFileSkidTimer?.Stop();
         openFileSkidTimer = null;
         openFilePath = null;
