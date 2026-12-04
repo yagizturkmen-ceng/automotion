@@ -9,6 +9,7 @@ namespace AutoMotion;
 public partial class MainWindow
 {
     private DateTime desktopIconsNextScanUtc = DateTime.MinValue;
+    private List<DesktopIcon> lastDesktopIcons = new();
 
     /// <summary>
     /// Masaüstü ikonlarını UI Automation ile okur (salt okunur; başka süreçlerin belleğine yazılmaz).
@@ -22,26 +23,29 @@ public partial class MainWindow
 
         try
         {
-            var screenRects = ScanDesktopIconRects();
-            var local = new List<Rect>(screenRects.Count);
-            foreach (var r in screenRects)
+            var icons = ScanDesktopIcons();
+            var local = new List<Rect>(icons.Count);
+            foreach (var icon in icons)
             {
+                var r = icon.Bounds;
                 local.Add(new Rect(r.Left - Left, r.Top - Top, r.Width, r.Height));
             }
+            lastDesktopIcons = icons;
             Vehicle.SharedRoamAvoid = local;
         }
         catch
         {
             // UI Automation her zaman yanıt vermeyebilir; ikon yoksa araçlar serbestçe gezer.
+            lastDesktopIcons = new List<DesktopIcon>();
             Vehicle.SharedRoamAvoid = Array.Empty<Rect>();
         }
     }
 
-    private static List<Rect> ScanDesktopIconRects()
+    private static List<DesktopIcon> ScanDesktopIcons()
     {
-        var rects = new List<Rect>();
+        var icons = new List<DesktopIcon>();
         var listView = FindDesktopListView();
-        if (listView == null) return rects;
+        if (listView == null) return icons;
 
         var items = listView.FindAll(TreeScope.Children,
             new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem));
@@ -49,9 +53,9 @@ public partial class MainWindow
         {
             var b = item.Current.BoundingRectangle;
             if (b.IsEmpty || double.IsInfinity(b.Width) || b.Width <= 0) continue;
-            rects.Add(new Rect(b.Left, b.Top, b.Width, b.Height));
+            icons.Add(new DesktopIcon(item.Current.Name ?? "", new Rect(b.Left, b.Top, b.Width, b.Height)));
         }
-        return rects;
+        return icons;
     }
 
     /// <summary>Progman veya WorkerW altındaki SHELLDLL_DefView -> SysListView32 zinciri.</summary>
