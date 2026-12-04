@@ -63,9 +63,26 @@ namespace AutoMotion.Services
 
         // ------------------------------------------------------------------ efektler
 
+        // Aynı sesin art arda çalmasını sınırlar: otomatik olaylardan (korna, başarı, kasa, çarpışma)
+        // gelen seslerin sürekli "dit dit" diye tekrarlanmasını önler. Arayüz tıklaması serbest.
+        private readonly System.Collections.Generic.Dictionary<string, long> _lastPlayed = new();
+        internal static int MinIntervalMs(string key) => key switch
+        {
+            "click" => 0,
+            "crash" => 3000,
+            _ when key.StartsWith("horn_", StringComparison.Ordinal) => 15000,
+            _ => 5000
+        };
+
         private void Play(string key, Func<short[]> build)
         {
             if (IsMuted) return;
+            long now = Environment.TickCount64;
+            lock (_lastPlayed)
+            {
+                if (_lastPlayed.TryGetValue(key, out long last) && now - last < MinIntervalMs(key)) return;
+                _lastPlayed[key] = now;
+            }
 
             CachedSound sound;
             lock (_cacheGate)
