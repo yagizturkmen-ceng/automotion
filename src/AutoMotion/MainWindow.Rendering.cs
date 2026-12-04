@@ -824,7 +824,11 @@ namespace AutoMotion
                 if (wheelArt != null)
                 {
                     var ownRotate = new RotateTransform(0, wr, wr);
-                    var ownImage = new Image { Source = wheelArt, Width = wr * 2, Height = wr * 2, Stretch = Stretch.Fill, RenderTransform = ownRotate };
+                    // Eliptik görünen tekerlekler (ör. traktör) yatayda ölçeklenir.
+                    Transform ownTransform = ownRotate;
+                    if (Math.Abs(wheel.ScaleX - 1) > 0.001)
+                        ownTransform = new TransformGroup { Children = { ownRotate, new ScaleTransform(wheel.ScaleX, 1, wr, wr) } };
+                    var ownImage = new Image { Source = wheelArt, Width = wr * 2, Height = wr * 2, Stretch = Stretch.Fill, RenderTransform = ownTransform };
                     if (pixelArtVehicles) RenderOptions.SetBitmapScalingMode(ownImage, BitmapScalingMode.NearestNeighbor);
                     var ownRoot = new Canvas { Width = wr * 2, Height = wr * 2 };
                     ownRoot.Children.Add(ownImage);
@@ -1087,12 +1091,8 @@ namespace AutoMotion
                 return;
             }
 
-            // Elde sallanınca başı döndü: kısa bir drift sesi.
-            if (vehicle.PendingDizzy)
-            {
-                vehicle.PendingDizzy = false;
-                soundEngine.PlayDrift();
-            }
+            // Elde sallanınca başı döndü: sessiz, yalnızca gövde sallantısı (bkz. VisualTilt).
+            if (vehicle.PendingDizzy) vehicle.PendingDizzy = false;
 
             // Dönüş (Rotation) transformasyonu (sürükleme ve tıklama tepkileri için).
             // Araç bir ekran kenarına tırmanmışsa (EdgeSide), o kenar "zeminmiş" gibi
