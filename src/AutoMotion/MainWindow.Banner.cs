@@ -52,7 +52,6 @@ namespace AutoMotion
             var anim = new DoubleAnimation(from, to, TimeSpan.FromSeconds(Math.Clamp((from - to) / 260.0, 6, 14)));
             anim.Completed += (_, _) => { RenderCanvas.Children.Remove(row); activeBanners--; };
             row.BeginAnimation(Canvas.LeftProperty, anim);
-            soundEngine?.PlayHorn("car");
         }
     }
 }
