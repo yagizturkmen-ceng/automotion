@@ -236,6 +236,7 @@ namespace AutoMotion
         private void GameLoop_Tick(object sender, EventArgs e)
         {
             UpdateGearKnobDragPhysics();
+            UpdatePetContext();
             SyncGearShaftLine();
 
             double activeWinTop = -1;
