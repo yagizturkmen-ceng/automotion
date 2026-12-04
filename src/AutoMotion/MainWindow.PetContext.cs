@@ -10,9 +10,6 @@ namespace AutoMotion;
 public partial class MainWindow
 {
     [DllImport("user32.dll")]
-    private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
-
-    [DllImport("user32.dll")]
     private static extern int GetSystemMetrics(int nIndex);
 
     private const int SmCxScreen = 0;
