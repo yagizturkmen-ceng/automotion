@@ -72,4 +72,13 @@ public class MovementAndWindowTests
         Assert.Single(v.Decorations, d => d.StartsWith("paint"));
         Assert.NotEqual(120, Vehicle.PickPaintHue(120));
     }
+
+    [Fact]
+    public void PlatformRefresh_FirstCallDoesNotOverflow()
+    {
+        var interval = System.TimeSpan.FromMilliseconds(33);
+        Assert.True(AutoMotion.MainWindow.ShouldRefreshPlatforms(System.TimeSpan.FromMilliseconds(5), null, interval));
+        Assert.False(AutoMotion.MainWindow.ShouldRefreshPlatforms(System.TimeSpan.FromMilliseconds(20), System.TimeSpan.FromMilliseconds(5), interval));
+        Assert.True(AutoMotion.MainWindow.ShouldRefreshPlatforms(System.TimeSpan.FromMilliseconds(40), System.TimeSpan.FromMilliseconds(5), interval));
+    }
 }
