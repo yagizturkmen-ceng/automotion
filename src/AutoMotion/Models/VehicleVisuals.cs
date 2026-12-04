@@ -79,42 +79,42 @@ namespace AutoMotion.Models
             // dışa aktarılır ve ayrı katman olarak döner; tekerleğin önünde kalan parçalar (motosiklet
             // egzozu, çatal, traktör çamurluğu) "<görsel>_fg.png" ön katmanında sabit durur.
             Register("car", "sedan", "Sedan", 380.0 / 134.0,
-                new WheelSpec(0.1914, 0.7313, 0.2481), new WheelSpec(0.7849, 0.7313, 0.2481));
+                new WheelSpec(0.1897, 0.7618, 0.2295), new WheelSpec(0.7840, 0.7618, 0.2295));
             Register("car", "sport", "Spor Sedan", 401.0 / 141.0,
-                new WheelSpec(0.1714, 0.7340, 0.2431), new WheelSpec(0.7737, 0.7340, 0.2431));
+                new WheelSpec(0.1723, 0.7486, 0.2395), new WheelSpec(0.7746, 0.7486, 0.2395));
             Register("car", "luxury", "Lüks Sedan", 394.0 / 145.0,
-                new WheelSpec(0.1770, 0.7241, 0.2259), new WheelSpec(0.7760, 0.7241, 0.2259));
+                new WheelSpec(0.1762, 0.7512, 0.2327), new WheelSpec(0.7752, 0.7512, 0.2327));
             Register("truck", "hauler", "Uzun Yol Çekicisi", 365.0 / 248.0,
-                new WheelSpec(0.2486, 0.8508, 0.1323), new WheelSpec(0.8445, 0.8508, 0.1323));
+                new WheelSpec(0.2468, 0.8594, 0.1303), new WheelSpec(0.8391, 0.8594, 0.1303));
             Register("truck", "rig", "Ağır Vasıta Çekici", 347.0 / 246.0,
-                new WheelSpec(0.2543, 0.8618, 0.1256), new WheelSpec(0.8566, 0.8618, 0.1256));
+                new WheelSpec(0.2534, 0.8562, 0.1388), new WheelSpec(0.8462, 0.8562, 0.1388));
             Register("truck", "freight", "Yük Çekicisi", 343.0 / 250.0,
-                new WheelSpec(0.2500, 0.8420, 0.1370), new WheelSpec(0.8520, 0.8420, 0.1370));
+                new WheelSpec(0.2429, 0.8384, 0.1575), new WheelSpec(0.8600, 0.8384, 0.1575));
             Register("motorcycle", "sport", "Spor Motosiklet", 314.0 / 247.0,
-                new WheelSpec(0.1521, 0.7976, 0.1868), new WheelSpec(0.8209, 0.7976, 0.1868));
+                new WheelSpec(0.1523, 0.8031, 0.1924), new WheelSpec(0.8238, 0.8031, 0.1924));
             Register("motorcycle", "race", "Yarış Motosikleti", 326.0 / 257.0,
-                new WheelSpec(0.1526, 0.7879, 0.1914), new WheelSpec(0.8290, 0.7879, 0.1914));
+                new WheelSpec(0.1513, 0.7973, 0.1971), new WheelSpec(0.8381, 0.7973, 0.1971));
             Register("bus", "coach", "Tur Otobüsü", 410.0 / 179.0,
-                new WheelSpec(0.2970, 0.8310, 0.1385), new WheelSpec(0.7262, 0.8310, 0.1385));
+                new WheelSpec(0.2964, 0.8462, 0.1406), new WheelSpec(0.7238, 0.8462, 0.1406));
             Register("bus", "intercity", "Şehirlerarası Otobüs", 403.0 / 170.0,
-                new WheelSpec(0.2636, 0.8338, 0.1413), new WheelSpec(0.7140, 0.8338, 0.1413));
+                new WheelSpec(0.2648, 0.8329, 0.1455), new WheelSpec(0.7134, 0.8329, 0.1455));
             Register("bus", "midi", "Midibüs", 404.0 / 157.0,
-                new WheelSpec(0.2407, 0.8264, 0.1553), new WheelSpec(0.7283, 0.8264, 0.1553));
+                new WheelSpec(0.2395, 0.8264, 0.1576), new WheelSpec(0.7247, 0.8264, 0.1576));
             // Figma'da üretilen ek araçlar (aynı çizim tarzı, tekerlekler ayrı katman).
             Register("car", "pickup", "Pikap", 800.0 / 281.0,
-                new WheelSpec(0.1581, 0.7580, 0.2319), new WheelSpec(0.7556, 0.7580, 0.2319));
+                new WheelSpec(0.1589, 0.7820, 0.2215), new WheelSpec(0.7547, 0.7820, 0.2215));
             Register("car", "ambulance", "Ambulans", 800.0 / 366.0,
-                new WheelSpec(0.1519, 0.8415, 0.1355), new WheelSpec(0.7894, 0.8415, 0.1355));
+                new WheelSpec(0.1519, 0.8565, 0.1396), new WheelSpec(0.7882, 0.8565, 0.1396));
             Register("truck", "firetruck", "İtfaiye", 960.0 / 393.0,
-                new WheelSpec(0.1880, 0.8155, 0.1760), new WheelSpec(0.8068, 0.8155, 0.1760));
+                new WheelSpec(0.1838, 0.8330, 0.1654), new WheelSpec(0.7996, 0.8330, 0.1654));
             Register("truck", "crane", "Mobil Vinç", 980.0 / 361.0,
-                new WheelSpec(0.3464, 0.7873, 0.2061), new WheelSpec(0.6321, 0.7873, 0.2061), new WheelSpec(0.7923, 0.7873, 0.2061));
+                new WheelSpec(0.3449, 0.7894, 0.2061), new WheelSpec(0.6321, 0.7894, 0.2061), new WheelSpec(0.7877, 0.7894, 0.2061));
             Register("bus", "camper", "Karavan", 860.0 / 352.0,
-                new WheelSpec(0.1129, 0.8699, 0.1275), new WheelSpec(0.7471, 0.8699, 0.1275));
+                new WheelSpec(0.1103, 0.8705, 0.1275), new WheelSpec(0.7440, 0.8705, 0.1275));
             Register("tractor", "dozer", "Kepçe", 760.0 / 353.0,
-                new WheelSpec(0.3875, 0.7337, 0.2397), new WheelSpec(0.7717, 0.7337, 0.2397));
+                new WheelSpec(0.3908, 0.7241, 0.2505), new WheelSpec(0.7628, 0.7217, 0.2577));
             Register("tractor", "farm", "Tarım Traktörü", 348.0 / 218.0,
-                new WheelSpec(0.2134, 0.7534, 0.2427), new WheelSpec(0.7608, 0.6732, 0.3273));
+                new WheelSpec(0.2210, 0.7485, 0.2500), new WheelSpec(0.7546, 0.6536, 0.3371));
         }
 
         /// <summary>
@@ -211,14 +211,14 @@ namespace AutoMotion.Models
         {
             // Dorse tekerlekleri de görsellerden otomatik ölçülür (bkz. araç tablosu).
             Register("flatbed", "/Assets/Vehicles/trailer/trailer_flatbed.png", 579.0 / 180.0,
-                new WheelSpec(0.6317, 0.8394, 0.1744), new WheelSpec(0.7414, 0.8394, 0.1744), new WheelSpec(0.8346, 0.8394, 0.1744));
+                new WheelSpec(0.6311, 0.8429, 0.1430), new WheelSpec(0.7372, 0.8429, 0.1430), new WheelSpec(0.8406, 0.8429, 0.1430));
             Register("tanker", "/Assets/Vehicles/trailer/trailer_tanker.png", 583.0 / 203.0,
-                new WheelSpec(0.6145, 0.8362, 0.1482), new WheelSpec(0.7294, 0.8362, 0.1482), new WheelSpec(0.8443, 0.8362, 0.1482));
+                new WheelSpec(0.6134, 0.8464, 0.1415), new WheelSpec(0.7294, 0.8464, 0.1415), new WheelSpec(0.8432, 0.8464, 0.1415));
             Register("equipment", "/Assets/Vehicles/trailer/trailer_equipment.png", 497.0 / 174.0,
-                new WheelSpec(0.6162, 0.7816, 0.1908), new WheelSpec(0.7721, 0.7816, 0.1908));
+                new WheelSpec(0.6162, 0.8016, 0.1908), new WheelSpec(0.7694, 0.8016, 0.1908));
             // wagon: kaynak görsel yatayda çevrilmiş, çeki oku SAĞ tarafta (hitchOnRight).
             Register("wagon", "/Assets/Vehicles/trailer/trailer_wagon.png", 479.0 / 228.0,
-                new[] { new WheelSpec(0.1801, 0.7928, 0.2011), new WheelSpec(0.3961, 0.7928, 0.2011) }, hitchOnRight: true);
+                new[] { new WheelSpec(0.1830, 0.8019, 0.1921), new WheelSpec(0.3952, 0.8019, 0.1921) }, hitchOnRight: true);
         }
 
         private static void Register(string trailerType, string imagePath, double aspectRatio, params WheelSpec[] wheels)
