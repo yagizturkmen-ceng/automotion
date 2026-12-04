@@ -60,6 +60,11 @@ namespace AutoMotion
         /// <summary>Siren ışığı, arıza rozeti/dumanı, çarpışma kıvılcımı ve korna.</summary>
         private void DrawRoadEventEffects(Vehicle vehicle)
         {
+            if (vehicle.PendingDizzy)
+            {
+                vehicle.PendingDizzy = false; // baş dönmesi: sallantı görsel olarak VisualTilt'te
+            }
+
             if (vehicle.PendingHonk)
             {
                 vehicle.PendingHonk = false;
