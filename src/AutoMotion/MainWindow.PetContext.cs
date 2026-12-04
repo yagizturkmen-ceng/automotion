@@ -27,6 +27,8 @@ public partial class MainWindow
         if (now < petContextNextCheckUtc) return;
         petContextNextCheckUtc = now.AddMilliseconds(1500);
 
+        UpdatePetEncounters();
+
         try
         {
             IntPtr fg = GetForegroundWindow();
