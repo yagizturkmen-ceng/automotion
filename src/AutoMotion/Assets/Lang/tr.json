@@ -143,6 +143,7 @@
   "onboard.t4": "Bakım ve tamir",
   "onboard.t5": "Trafik hayatı",
   "onboard.t6": "Kendine göre ayarla",
+  "pet.close_ask": "{0} penceresini kapatayım mı, patron?",
   "pet.encounter": "Selam, komşu!",
   "pet.ide.android_studio": "Android Studio'da kodluyoruz, patron!",
   "pet.ide.intellij": "IntelliJ'de kodluyoruz, patron!",
