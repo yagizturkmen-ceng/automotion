@@ -1822,6 +1822,11 @@ namespace AutoMotion.Models
                 // Yeni periyotta %95 "ileri", %5 geri; ayrıca %15 ihtimalle kısa bir mola.
                 wanderDir = Random.Shared.NextDouble() < 0.95 ? 1 : -1;
                 wanderTimer = 150 + Random.Shared.Next(210); // ~2.5-6 saniye (60 FPS karesi cinsinden)
+                if (EdgeSide == 0 && CustomPath.Count == 0 && !IsDriven && !IsDragged && !IsFlying
+                    && Random.Shared.NextDouble() < RoamRules.ChancePerWanderPeriod)
+                {
+                    RoamRules.FillPath(CustomPath, Random.Shared, canvasWidth, canvasHeight, HalfX, HalfY);
+                }
                 bool atHome = HomeWindowId != 0 && StandingOnId == HomeWindowId;
                 if (Random.Shared.NextDouble() < (atHome ? 0.45 : 0.15))
                     idleFramesLeft = (atHome ? 240 : 90) + Random.Shared.Next(150); // evinde daha uzun park eder
