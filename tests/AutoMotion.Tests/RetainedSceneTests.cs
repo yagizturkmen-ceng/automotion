@@ -260,8 +260,10 @@ public class RetainedSceneTests
     [Fact]
     public void EveryScenePool_IsUsedExactlyOnceInTheRenderCode()
     {
-        string source = System.IO.File.ReadAllText(
-            System.IO.Path.Combine(TestPaths.AppDir, "MainWindow.Rendering.cs"));
+        // Çizim kodu birden çok MainWindow parçasına yayılmış durumda (Rendering, Effects...).
+        string source = string.Concat(System.IO.Directory
+            .GetFiles(TestPaths.AppDir, "MainWindow.*.cs")
+            .Select(System.IO.File.ReadAllText));
 
         var offenders = Enum.GetNames<ScenePool>()
             .Select(name => (name, count: System.Text.RegularExpressions.Regex

@@ -37,7 +37,13 @@ namespace AutoMotion
         private static readonly TimeSpan PlatformRefreshInterval = TimeSpan.FromMilliseconds(33);
 
         private readonly Stopwatch platformClock = Stopwatch.StartNew();
-        private TimeSpan lastPlatformRefresh = TimeSpan.MinValue;
+        // Boş = henüz hiç taranmadı. (Eskiden TimeSpan.MinValue ile başlıyordu; "şimdi - MinValue"
+        // TimeSpan sınırını aşıp her karede OverflowException atıyordu.)
+        private TimeSpan? lastPlatformRefresh;
+
+        /// <summary>Pencere listesi yeniden taranmalı mı? İlk çağrıda her zaman evet.</summary>
+        internal static bool ShouldRefreshPlatforms(TimeSpan now, TimeSpan? last, TimeSpan interval) =>
+            last is not TimeSpan previous || now - previous >= interval || now < previous;
         private List<WindowPlatform> cachedPlatforms = new();
         private readonly Dictionary<long, (double Left, double Top)> previousWindowPos = new();
         private readonly int ownProcessId = Environment.ProcessId;
@@ -57,7 +63,7 @@ namespace AutoMotion
         private IReadOnlyList<WindowPlatform> GetWindowPlatformsForFrame()
         {
             var now = platformClock.Elapsed;
-            if (now - lastPlatformRefresh < PlatformRefreshInterval)
+            if (!ShouldRefreshPlatforms(now, lastPlatformRefresh, PlatformRefreshInterval))
             {
                 for (int i = 0; i < cachedPlatforms.Count; i++)
                     if (cachedPlatforms[i].DeltaX != 0 || cachedPlatforms[i].DeltaY != 0)

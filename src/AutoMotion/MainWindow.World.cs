@@ -653,7 +653,7 @@ namespace AutoMotion
             int truckCount = gameCore.AutoMotions.Count(v => v.Type == "truck");
             int bonus = 50 + truckCount * 25;
             gameCore.AddMoney(bonus);
-            ShowToast(Loc.T("msg.focus_session_done", bonus));
+            ShowBannerVehicle(Loc.T("msg.focus_session_done", bonus));
             soundEngine.PlayCash();
         }
         private MiniHudWindow miniHud;

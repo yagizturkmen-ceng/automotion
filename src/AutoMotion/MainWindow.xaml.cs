@@ -220,6 +220,7 @@ namespace AutoMotion
         private int lastAchievementUnlockedCount = -1;
         public class AchievementRow
         {
+            public string Icon { get; set; }
             public string Label { get; set; }
             public bool Unlocked { get; set; }
         }
@@ -629,6 +630,13 @@ namespace AutoMotion
             {
                 soundEngine.PlayCrash();
                 SpawnSkidMark(vehicle);
+            };
+
+            // Arıza / tamir bildirimleri
+            gameCore.VehicleAdded += (s, vehicle) =>
+            {
+                vehicle.BrokeDown += v => ShowBannerVehicle(Loc.T("msg.arac_arizalandi", VehicleDisplayName(v)));
+                vehicle.Repaired += v => { ShowToast(Loc.T("msg.arac_tamir_edildi", VehicleDisplayName(v))); soundEngine.PlaySuccess(); };
             };
 
             // Başarım kazanılınca bildirim göster
