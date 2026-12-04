@@ -58,6 +58,19 @@ namespace AutoMotion.Services
         /// <summary>Araçları piksel sanat görünümünde çiz (arayüzün piksel yazı tipiyle uyumlu).</summary>
         public bool PixelArtVehicles { get; set; }
 
+        /// <summary>Çarpışmada kıvılcım efekti.</summary>
+        public bool CollisionEffects { get; set; } = true;
+
+        /// <summary>Görev çubuğu üstünde şerit çizgili yol.</summary>
+        public bool TaskbarRoad { get; set; }
+
+        /// <summary>Hava durumunu şehre göre gerçek veriden al (Open-Meteo).</summary>
+        public bool RealWeather { get; set; }
+        public string WeatherCity { get; set; } = "";
+
+        /// <summary>İlk açılış rehberi gösterildi mi?</summary>
+        public bool OnboardingDone { get; set; }
+
         /// <summary>Otomatik kayıt aralığı (saniye). Ayarlar panelindeki listeyle aynı değerler.</summary>
         public int AutoSaveIntervalSeconds { get; set; } = 60;
 

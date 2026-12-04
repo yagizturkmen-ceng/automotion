@@ -39,6 +39,25 @@ namespace AutoMotion.Expansions
             }
         }
 
+        /// <summary>Birbirinden en az 150 px uzak, yeterince geniş iki pencere üstü seçer.</summary>
+        internal static bool PickWindowRoute(System.Collections.Generic.IReadOnlyList<WindowPlatform> platforms, out WindowPlatform from, out WindowPlatform to)
+        {
+            from = to = default;
+            if (platforms == null) return false;
+            var wide = platforms.Where(p => p.Right - p.Left >= 80).ToList();
+            if (wide.Count < 2) return false;
+            for (int attempt = 0; attempt < 8; attempt++)
+            {
+                var a = wide[Random.Shared.Next(wide.Count)];
+                var b = wide[Random.Shared.Next(wide.Count)];
+                if (a.Id == b.Id) continue;
+                if (Math.Abs((a.Left + a.Right) / 2 - (b.Left + b.Right) / 2) < 150) continue;
+                from = a; to = b;
+                return true;
+            }
+            return false;
+        }
+
         /// <summary>Yeni bir kargo görevi (rastgele paket + teslimat noktası) başlatır. Hem dışarıdan
         /// (kullanıcı butonu) hem de bir teslimat tamamlandığında otomatik olarak çağrılır.</summary>
         public void StartNewMission(GameCore gameCore, double canvasWidth, double canvasHeight)
@@ -52,6 +71,14 @@ namespace AutoMotion.Expansions
             double py = Random.Shared.Next(60, (int)canvasHeight - 60);
             double dx = Random.Shared.Next(60, (int)canvasWidth - 60);
             double dy = Random.Shared.Next(60, (int)canvasHeight - 60);
+
+            // Masaüstünde en az iki pencere varsa paket bir pencerenin üstünde, teslimat noktası
+            // başka bir pencerenin üstünde belirir: araçlar pencereler arası taşımacılık yapar.
+            if (PickWindowRoute(gameCore.LastPlatforms, out var from, out var to))
+            {
+                px = (from.Left + from.Right) / 2; py = from.Top - 14;
+                dx = (to.Left + to.Right) / 2; dy = to.Top - 14;
+            }
 
             gameCore.Obstacles.Add(new Obstacle(px, py, "cargo_package"));
             gameCore.Obstacles.Add(new Obstacle(dx, dy, "delivery_point"));

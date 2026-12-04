@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using AutoMotion.Models;
 
 namespace AutoMotion.Tests;
@@ -117,5 +118,25 @@ public class VehicleVisualsTests
         // Görünen ad artık dile göre çözülüyor; burada önemli olan eski anahtarın DOĞRU varyanta
         // (dolayısıyla onun adına) çözülmesi - metnin kendisi dil testlerinde doğrulanıyor.
         Assert.Equal(VehicleVisuals.Get("truck", "rig").Label, vehicle.DisplayModel);
+    }
+
+    [Theory]
+    [InlineData("car", "sedan")]
+    [InlineData("truck", "rig")]
+    [InlineData("bus", "midi")]
+    [InlineData("motorcycle", "race")]
+    [InlineData("tractor", "farm")]
+    public void Variant_HasImageAndSeparateWheelImages(string type, string variant)
+    {
+        var visual = VehicleVisuals.Get(type, variant);
+        Assert.NotNull(visual);
+        Assert.Equal(visual.Wheels.Length, visual.WheelImages.Length);
+        var paths = new[] { visual.ImagePath }.Concat(visual.WheelImages);
+        if (!string.IsNullOrEmpty(visual.ForegroundImage)) paths = paths.Append(visual.ForegroundImage);
+        foreach (var path in paths)
+        {
+            string file = System.IO.Path.Combine(TestPaths.AppDir, path.TrimStart('/').Replace('/', System.IO.Path.DirectorySeparatorChar));
+            Assert.True(System.IO.File.Exists(file), $"eksik görsel: {path}");
+        }
     }
 }

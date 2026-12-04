@@ -99,12 +99,14 @@
             <Setter.Value>
                 <ControlTemplate TargetType="TabItem">
                     <Border x:Name="tabBd" Background="#0A1626" BorderBrush="{StaticResource TextBlackBrush}" BorderThickness="2,2,2,0" Padding="{TemplateBinding Padding}">
-                        <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center" TextBlock.Foreground="#C9D6E8"/>
+                        <ContentPresenter x:Name="tabHeader" ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center" TextBlock.Foreground="#C9D6E8"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="tabBd" Property="Background" Value="{StaticResource BeykentYellowBrush}"/>
-                            <Setter TargetName="tabBd" Property="TextBlock.Foreground" Value="#000000"/>
+                            <!-- Yazı rengi ContentPresenter'da yerel değer olarak verildiği için Border'a yazılan
+                                 renk ona ulaşmıyordu: seçili sekmede açık gri yazı sarı zeminde okunmuyordu. -->
+                            <Setter TargetName="tabHeader" Property="TextBlock.Foreground" Value="#000000"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

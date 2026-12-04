@@ -1524,6 +1524,9 @@ namespace AutoMotion.Models
                                 // kütleye bölerek ölçekler), gerçek "küçük araç ezilir" hissi verir.
                                 ApplyImpactDamage(Math.Abs(closingSpeed));
                                 other.ApplyImpactDamage(Math.Abs(closingSpeed));
+                                PendingSpark = true;
+                                SparkX = (X + other.X) / 2;
+                                SparkY = (Y + other.Y) / 2;
                             }
                         }
                     }
@@ -1653,9 +1656,121 @@ namespace AutoMotion.Models
         private int idleFramesLeft;       // boşta bekleme (rölantide durma) süresi
         private bool edgeDecisionMade;    // pencere kenarına yaklaşınca dön/atla kararı bir kez verilir
 
+        // ------------------------------------------------------------------ yol olayları
+        /// <summary>Siren takılı araçlar (ambulans, itfaiye, polis).</summary>
+        public bool HasSiren => Brand is "ambulance" or "firetruck" or "police";
+        /// <summary>Siren açık: araç hızlanır, önündeki araçlar yavaşlayıp yol verir.</summary>
+        public bool SirenOn { get; set; }
+        private double sirenTimer = 600 + Random.Shared.Next(1200);
+
+        /// <summary>Arızalı: araç durur, kaputtan duman çıkar. Tıklanınca ya da ~20 sn sonra onarılır.</summary>
+        public bool IsBrokenDown { get; private set; }
+        private double brokenFrames;
+        public event Action<Vehicle> BrokeDown;
+        public event Action<Vehicle> Repaired;
+
+        /// <summary>Çarpışma anında kıvılcım efekti için (render tarafı okuyup sıfırlar).</summary>
+        public bool PendingSpark { get; set; }
+        public double SparkX { get; set; }
+        public double SparkY { get; set; }
+
+        /// <summary>Uzun süre üstünde durduğu pencere aracın "evi" olur; orada daha uzun park eder.</summary>
+        public long HomeWindowId { get; set; }
+        private double sameWindowFrames;
+
+        /// <summary>İmleç konumu (GameCore her karede günceller; -1 = bilinmiyor).</summary>
+        public static double CursorX = -1, CursorY = -1;
+        /// <summary>İmleç önünü kestiğinde korna (render/ses tarafı okuyup sıfırlar).</summary>
+        public bool PendingHonk { get; set; }
+        private double honkCooldown;
+
+        /// <summary>Kare başına arıza olasılığı: lastik aşınması ve kilometreyle artar, üst sınırlı.</summary>
+        internal static double BreakdownChancePerFrame(double tireWear, double mileage)
+        {
+            double wear = Math.Clamp(tireWear / 100.0, 0, 1);
+            double km = Math.Clamp(mileage / 50000.0, 0, 1);
+            return 0.000004 + wear * 0.00004 + km * 0.00002; // ~60 FPS'te en kötü durumda birkaç dakikada bir
+        }
+
+        public void Repair()
+        {
+            if (!IsBrokenDown) return;
+            IsBrokenDown = false;
+            brokenFrames = 0;
+            Repaired?.Invoke(this);
+        }
+
+        private void UpdateRoadEvents(double dt)
+        {
+            if (honkCooldown > 0) honkCooldown -= dt;
+
+            if (HasSiren)
+            {
+                sirenTimer -= dt;
+                if (sirenTimer <= 0)
+                {
+                    SirenOn = !SirenOn;
+                    sirenTimer = SirenOn ? 480 + Random.Shared.Next(420) : 1200 + Random.Shared.Next(2400);
+                }
+            }
+
+            if (IsBrokenDown)
+            {
+                brokenFrames += dt;
+                if (brokenFrames > 1200) Repair(); // ~20 sn sonra kendiliğinden toparlanır
+            }
+            else if (EdgeSide == 0 && Math.Abs(VelocityX) > 0.3
+                     && Random.Shared.NextDouble() < BreakdownChancePerFrame(TireWear, Mileage) * dt)
+            {
+                IsBrokenDown = true;
+                SirenOn = false;
+                BrokeDown?.Invoke(this);
+            }
+
+            if (StandingOnId != 0)
+            {
+                sameWindowFrames += dt;
+                if (sameWindowFrames > 1800 && HomeWindowId != StandingOnId) HomeWindowId = StandingOnId; // ~30 sn
+            }
+            else sameWindowFrames = 0;
+        }
+
+        /// <summary>Arıza, siren/yol verme ve imleç kurallarını hedef hıza uygular.</summary>
+        private double ApplyRoadRules(double targetSpeed, List<Vehicle> otherVehicles)
+        {
+            if (IsBrokenDown) return 0;
+            int dir = Math.Sign(targetSpeed);
+            if (SirenOn) targetSpeed *= 1.5;
+            else if (dir != 0)
+            {
+                foreach (var other in otherVehicles)
+                {
+                    if (other == this || !other.SirenOn || other.IsDestroyed) continue;
+                    double behind = (X - other.X) * dir; // pozitif: siren arkada
+                    if (behind > 0 && behind < 260 && Math.Abs(other.Y - Y) < Math.Max(HalfY, other.HalfY) * 1.5)
+                    {
+                        targetSpeed *= 0.25; // yol ver
+                        break;
+                    }
+                }
+            }
+
+            if (dir != 0 && CursorX >= 0)
+            {
+                double ahead = (CursorX - X) * dir - HalfX;
+                if (ahead > 0 && ahead < 70 && Math.Abs(CursorY - Y) < HalfY + 20)
+                {
+                    targetSpeed = 0;
+                    if (honkCooldown <= 0) { PendingHonk = true; honkCooldown = 180; }
+                }
+            }
+            return targetSpeed;
+        }
+
         private void UpdateAI(List<Vehicle> otherVehicles, double dt)
         {
             IsBraking = false;
+            UpdateRoadEvents(dt);
 
             if (ChaseTarget != null && !ChaseTarget.IsDestroyed)
             {
@@ -1751,8 +1866,9 @@ namespace AutoMotion.Models
                 // Yeni periyotta %95 "ileri", %5 geri; ayrıca %15 ihtimalle kısa bir mola.
                 wanderDir = Random.Shared.NextDouble() < 0.95 ? 1 : -1;
                 wanderTimer = 150 + Random.Shared.Next(210); // ~2.5-6 saniye (60 FPS karesi cinsinden)
-                if (Random.Shared.NextDouble() < 0.15)
-                    idleFramesLeft = 90 + Random.Shared.Next(150); // ~1.5-4 sn
+                bool atHome = HomeWindowId != 0 && StandingOnId == HomeWindowId;
+                if (Random.Shared.NextDouble() < (atHome ? 0.45 : 0.15))
+                    idleFramesLeft = (atHome ? 240 : 90) + Random.Shared.Next(150); // evinde daha uzun park eder
 
                 if (wanderDir != previousDir && EdgeSide == 0)
                     TriggerSignal(wanderDir);
@@ -1803,6 +1919,7 @@ namespace AutoMotion.Models
                 }
             }
 
+            targetSpeed = ApplyRoadRules(targetSpeed, otherVehicles);
             DriveAlongSurface(targetSpeed, dt);
         }
 
@@ -1889,6 +2006,7 @@ namespace AutoMotion.Models
 
         public void ReactToClick()
         {
+            if (IsBrokenDown) Repair(); // arızalı araca tıklamak onu tamir eder
             IsClicked = true;
             ClickTime = 0;
             Happiness = Math.Min(100, Happiness + 20);

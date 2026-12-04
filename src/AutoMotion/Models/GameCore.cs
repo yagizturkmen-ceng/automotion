@@ -155,6 +155,9 @@ namespace AutoMotion.Models
         /// <summary>Kare hızından bağımsız, saniye cinsinden biriken oyun zamanı (salınım/animasyon fazları için).</summary>
         public double ElapsedSeconds { get; private set; }
 
+        /// <summary>Son karedeki pencere platformları (kargo görevleri pencere üstlerine yerleşir).</summary>
+        public IReadOnlyList<WindowPlatform> LastPlatforms { get; private set; } = Array.Empty<WindowPlatform>();
+
         public void Update(double canvasWidth = 1200, double canvasHeight = 800, double activeWinTop = -1, double activeWinLeft = -1, double activeWinRight = -1, Func<double, double> floorAt = null,
             IReadOnlyList<WindowPlatform> platforms = null)
         {
@@ -167,6 +170,7 @@ namespace AutoMotion.Models
 
             if (IsPaused) return;
 
+            LastPlatforms = platforms ?? (IReadOnlyList<WindowPlatform>)Array.Empty<WindowPlatform>();
             ElapsedSeconds += DeltaFrames / 60.0;
 
             // GameTime artık "gerçek kare" değil, "60 FPS eşdeğeri kare" sayar. Böylece ona bağlı

@@ -262,6 +262,22 @@ namespace AutoMotion
             PlayUiClick();
         }
 
+        private void CollisionFxCheckBox_Click(object sender, RoutedEventArgs e)
+        {
+            collisionEffectsEnabled = CollisionFxCheckBox.IsChecked == true;
+            settings.Current.CollisionEffects = collisionEffectsEnabled;
+            settings.Save();
+            PlayUiClick();
+        }
+
+        private void TaskbarRoadCheckBox_Click(object sender, RoutedEventArgs e)
+        {
+            taskbarRoadEnabled = TaskbarRoadCheckBox.IsChecked == true;
+            settings.Current.TaskbarRoad = taskbarRoadEnabled;
+            settings.Save();
+            PlayUiClick();
+        }
+
         private void PixelArtCheckBox_Click(object sender, RoutedEventArgs e)
         {
             SetPixelArtVehicles(PixelArtCheckBox.IsChecked == true);
@@ -338,6 +354,12 @@ namespace AutoMotion
             // ── Düşük efekt (performans) modu.
             if (prefs.LowEffectsMode) SetLowEffectsMode(true);
             if (prefs.PixelArtVehicles) SetPixelArtVehicles(true);
+            collisionEffectsEnabled = prefs.CollisionEffects;
+            taskbarRoadEnabled = prefs.TaskbarRoad;
+            InitRealWeather(prefs.RealWeather, prefs.WeatherCity);
+            Dispatcher.BeginInvoke(new Action(ShowOnboardingIfNeeded), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            if (CollisionFxCheckBox != null) CollisionFxCheckBox.IsChecked = collisionEffectsEnabled;
+            if (TaskbarRoadCheckBox != null) TaskbarRoadCheckBox.IsChecked = taskbarRoadEnabled;
 
             // ── Otomatik kayıt aralığı. Liste seçimi olay işleyicisi ÇIKARILARAK yapılır: aksi halde
             //    açılışta SelectionChanged tetiklenip tıklama sesi çalar ve ayar dosyası boş yere

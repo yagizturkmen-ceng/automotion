@@ -178,6 +178,9 @@ namespace AutoMotion
             }
 
             Point pt = new Point(clientPt.X / cachedDpiScaleX, clientPt.Y / cachedDpiScaleY);
+            // Araçlar imleç önünü kestiğinde durup korna çalar (bkz. Vehicle.ApplyRoadRules).
+            Vehicle.CursorX = pt.X;
+            Vehicle.CursorY = pt.Y;
 
             bool overInteractive = IsPointOverVehicleOrObstacle(pt) || IsPointOverVisiblePanel(pt);
             SetClickThrough(!overInteractive);

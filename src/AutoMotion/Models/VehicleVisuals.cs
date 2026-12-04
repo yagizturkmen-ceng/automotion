@@ -42,6 +42,23 @@ namespace AutoMotion.Models
         /// sola değil soldan sağa) alınmış olabilir - bu durumda çeki oku görselin SAĞ tarafına
         /// düşer; bu bayrak MainWindow'daki aynalama yönünü buna göre tersine çevirir.</summary>
         public bool HitchOnRight { get; init; }
+
+        /// <summary>Her tekerleğin ayrı dışa aktarılmış görseli (Wheels ile aynı sırada). Boşsa ya da
+        /// dosya yüklenemezse tekerlek eski yöntemle gövde görselinden kesilerek çizilir.</summary>
+        public string[] WheelImages { get; init; } = System.Array.Empty<string>();
+
+        /// <summary>Tekerleklerin üstüne çizilen sabit ön katman (boşsa yok).</summary>
+        public string ForegroundImage { get; init; } = "";
+
+        public static string[] WheelImagesFor(string imagePath, int count)
+        {
+            if (string.IsNullOrEmpty(imagePath) || !imagePath.EndsWith(".png", System.StringComparison.OrdinalIgnoreCase))
+                return System.Array.Empty<string>();
+            string stem = imagePath[..^4];
+            var result = new string[count];
+            for (int i = 0; i < count; i++) result[i] = $"{stem}_w{i}.png";
+            return result;
+        }
     }
 
     /// <summary>
@@ -55,52 +72,36 @@ namespace AutoMotion.Models
 
         static VehicleVisuals()
         {
-            // Tekerlek konumları görsellerden ölçülerek doğrulandı. Temel kısıt: HER tekerlek yere
-            // basar, yani merkezinin dikey konumu her zaman "görselin zemin çizgisi - yarıçap"tır
-            // (CyFrac = zeminKesri - RFrac). Önceden bazı araçlarda bu tutmuyordu (ör. yarış
-            // motosikletinin ARKA tekerleği ön tekerlekten ~36px yukarıda tanımlıydı) - tekerlek
-            // görselin gerçek lastiğinin üstüne oturmayınca dönerken yamuk/kaymış görünüyordu.
-            // NOT: Her araçta ÖN/ARKA tekerlek aynı çapta ve aynı zemin hizasında olmalı (gerçekte
-            // ikisi de aynı boyutta lastik ve aynı zemine basar) - tek tek ölçülen Cy/R değerleri
-            // arasındaki küçük farklar (tekerlek gölgesi/çamurluk gölgesi gibi ölçüm gürültüsünden)
-            // dönerken aracın "yamuk" durur gibi görünmesine sebep oluyordu. Bu yüzden çift başına
-            // R = iki ölçümün ortalaması, Cy = ortak zemin çizgisinden (Cy+R ortalaması) geri
-            // hesaplanır. İSTİSNA: traktörün ön/arka tekerlekleri GERÇEKTE de farklı
-            // boyuttadır (traktör lastiği), bu yüzden orada radius kasıtlı olarak farklı bırakıldı.
-            Register("car", "sedan", "Sedan", 380.0 / 134.0,                        // zemin 0.970
-                new WheelSpec(0.190, 0.752, 0.212), new WheelSpec(0.785, 0.752, 0.212));
-            Register("car", "sport", "Spor Sedan", 401.0 / 141.0,                   // zemin 0.972
-                new WheelSpec(0.173, 0.757, 0.209), new WheelSpec(0.774, 0.757, 0.209));
-            Register("car", "luxury", "Lüks Sedan", 394.0 / 145.0,                  // zemin 0.972
-                new WheelSpec(0.176, 0.753, 0.210), new WheelSpec(0.777, 0.753, 0.210));
-
-            // Kamyonlar (zemin 0.984)
+            // Görseller özgün çizimlerin vektörleştirilmiş, 2 kat çözünürlüklü sürümleridir (bkz.
+            // tools/vehicle-art). Tekerlek konumları görsellerdeki lastik çemberinden otomatik ölçülür;
+            // aynı aks çiftinde ortak yarıçap ve ortak zemin çizgisi uygulanır (traktör hariç: ön/arka
+            // lastik gerçekte farklı boyutta). Her tekerlek ayrıca "<görsel>_w<i>.png" olarak ayrı
+            // dışa aktarılır ve ayrı katman olarak döner; tekerleğin önünde kalan parçalar (motosiklet
+            // egzozu, çatal, traktör çamurluğu) "<görsel>_fg.png" ön katmanında sabit durur.
+            Register("car", "sedan", "Sedan", 380.0 / 134.0,
+                new WheelSpec(0.1914, 0.7313, 0.2481), new WheelSpec(0.7849, 0.7313, 0.2481));
+            Register("car", "sport", "Spor Sedan", 401.0 / 141.0,
+                new WheelSpec(0.1714, 0.7340, 0.2431), new WheelSpec(0.7737, 0.7340, 0.2431));
+            Register("car", "luxury", "Lüks Sedan", 394.0 / 145.0,
+                new WheelSpec(0.1770, 0.7241, 0.2259), new WheelSpec(0.7760, 0.7241, 0.2259));
             Register("truck", "hauler", "Uzun Yol Çekicisi", 365.0 / 248.0,
-                new WheelSpec(0.247, 0.849, 0.129), new WheelSpec(0.842, 0.849, 0.129));
+                new WheelSpec(0.2486, 0.8508, 0.1323), new WheelSpec(0.8445, 0.8508, 0.1323));
             Register("truck", "rig", "Ağır Vasıta Çekici", 347.0 / 246.0,
-                new WheelSpec(0.254, 0.858, 0.129), new WheelSpec(0.856, 0.858, 0.129));
+                new WheelSpec(0.2543, 0.8618, 0.1256), new WheelSpec(0.8566, 0.8618, 0.1256));
             Register("truck", "freight", "Yük Çekicisi", 343.0 / 250.0,
-                new WheelSpec(0.243, 0.856, 0.126), new WheelSpec(0.852, 0.856, 0.126));
-
-            // Motosikletler (zemin 0.984 - iki tekerlek de aynı zemin çizgisinde)
+                new WheelSpec(0.2500, 0.8420, 0.1370), new WheelSpec(0.8520, 0.8420, 0.1370));
             Register("motorcycle", "sport", "Spor Motosiklet", 314.0 / 247.0,
-                new WheelSpec(0.154, 0.788, 0.188), new WheelSpec(0.825, 0.788, 0.188));
+                new WheelSpec(0.1521, 0.7976, 0.1868), new WheelSpec(0.8209, 0.7976, 0.1868));
             Register("motorcycle", "race", "Yarış Motosikleti", 326.0 / 257.0,
-                new WheelSpec(0.151, 0.793, 0.197), new WheelSpec(0.835, 0.793, 0.197));
-
-            // Otobüsler
-            Register("bus", "coach", "Tur Otobüsü", 410.0 / 179.0,                  // zemin 0.978
-                new WheelSpec(0.298, 0.841, 0.131), new WheelSpec(0.725, 0.841, 0.131));
-            Register("bus", "intercity", "Şehirlerarası Otobüs", 403.0 / 170.0,     // zemin 0.976
-                new WheelSpec(0.278, 0.845, 0.129), new WheelSpec(0.728, 0.845, 0.129));
-            Register("bus", "midi", "Midibüs", 404.0 / 157.0,                       // zemin 0.975
-                new WheelSpec(0.241, 0.825, 0.131), new WheelSpec(0.726, 0.825, 0.131));
-
-            // Traktör (zemin 0.982): ön tekerlek küçük, arka dev - GERÇEKTE de farklı boyutta
-            // (traktörlerde standart), bu yüzden istisnai olarak radius eşitlenmedi; sadece ortak
-            // zemin çizgisi (Cy+R) korunuyor.
+                new WheelSpec(0.1526, 0.7879, 0.1914), new WheelSpec(0.8290, 0.7879, 0.1914));
+            Register("bus", "coach", "Tur Otobüsü", 410.0 / 179.0,
+                new WheelSpec(0.2970, 0.8310, 0.1385), new WheelSpec(0.7262, 0.8310, 0.1385));
+            Register("bus", "intercity", "Şehirlerarası Otobüs", 403.0 / 170.0,
+                new WheelSpec(0.2636, 0.8338, 0.1413), new WheelSpec(0.7140, 0.8338, 0.1413));
+            Register("bus", "midi", "Midibüs", 404.0 / 157.0,
+                new WheelSpec(0.2407, 0.8264, 0.1553), new WheelSpec(0.7283, 0.8264, 0.1553));
             Register("tractor", "farm", "Tarım Traktörü", 348.0 / 218.0,
-                new WheelSpec(0.222, 0.760, 0.229), new WheelSpec(0.762, 0.695, 0.298));
+                new WheelSpec(0.2134, 0.7534, 0.2427), new WheelSpec(0.7608, 0.6732, 0.3273));
         }
 
         /// <summary>
@@ -140,7 +141,7 @@ namespace AutoMotion.Models
             return LegacyBrandKeys.TryGetValue(Key(type, brand), out var migrated) ? migrated : brand;
         }
 
-        private static void Register(string type, string brand, string label, double aspectRatio, WheelSpec wheel1, WheelSpec wheel2)
+        private static void Register(string type, string brand, string label, double aspectRatio, params WheelSpec[] wheels)
         {
             var visual = new VehicleVisual
             {
@@ -150,7 +151,9 @@ namespace AutoMotion.Models
                 LabelKey = $"vehicle.model.{type}.{brand}",
                 ImagePath = $"/Assets/Vehicles/{type}/{type}_{brand}.png",
                 AspectRatio = aspectRatio,
-                Wheels = new[] { wheel1, wheel2 }
+                Wheels = wheels,
+                WheelImages = VehicleVisual.WheelImagesFor($"/Assets/Vehicles/{type}/{type}_{brand}.png", wheels.Length),
+                ForegroundImage = ForegroundKeys.Contains(Key(type, brand)) ? $"/Assets/Vehicles/{type}/{type}_{brand}_fg.png" : ""
             };
 
             _catalog[Key(type, brand)] = visual;
@@ -164,6 +167,9 @@ namespace AutoMotion.Models
         }
 
         private static string Key(string type, string brand) => $"{type}:{brand}";
+
+        /// <summary>Tekerleğinin önünde sabit parça (egzoz, çatal, çamurluk) olan varyantlar.</summary>
+        private static readonly HashSet<string> ForegroundKeys = new() { "motorcycle:sport", "motorcycle:race", "tractor:farm" };
 
         public static VehicleVisual Get(string type, string brand)
         {
@@ -190,23 +196,16 @@ namespace AutoMotion.Models
 
         static TrailerVisuals()
         {
-            // Dorse tekerlekleri de görsellerden ölçüldü. Önceki değerler belirgin şekilde kaymıştı:
-            // flatbed'in 3 dingilli bojisi 0.63-0.83 arasındayken tanımlar 0.68/0.88'i (yani birinin
-            // arası ve bojinin tamamen dışı) gösteriyordu; equipment/wagon'da ise yarıçap gerçek
-            // lastiğin yaklaşık yarısı kadar (0.11-0.12 yerine ~0.17) tanımlıydı.
-            // flatbed/tanker: 3 dingilli boji - üçüncü tekerlek görselden ölçülerek eklendi (aynı
-            // eksende, ilk ikisiyle aynı Y/yarıçapta, dingil aralığına göre X uzatıldı).
-            Register("flatbed", "/Assets/Vehicles/trailer/trailer_flatbed.png", 579.0 / 180.0,   // zemin 0.978
-                new WheelSpec(0.631, 0.798, 0.205), new WheelSpec(0.737, 0.798, 0.205), new WheelSpec(0.841, 0.798, 0.205));
-            Register("tanker", "/Assets/Vehicles/trailer/trailer_tanker.png", 583.0 / 203.0,     // zemin 0.980
-                new WheelSpec(0.614, 0.840, 0.138), new WheelSpec(0.728, 0.840, 0.138), new WheelSpec(0.842, 0.840, 0.138));
-            Register("equipment", "/Assets/Vehicles/trailer/trailer_equipment.png", 497.0 / 174.0, // zemin 0.977
-                new WheelSpec(0.616, 0.791, 0.181), new WheelSpec(0.769, 0.791, 0.181));
-            // wagon: kaynak fotoğrafın yazıları okunaklı kalması için görsel yatayda çevrilmiş
-            // (bkz. Assets/Vehicles/trailer/trailer_wagon.png) - bu yüzden çeki oku SAĞ tarafta ve
-            // tekerlek X kesirleri de aynalanmış (1-x) durumda; hitchOnRight=true bunu telafi eder.
-            Register("wagon", "/Assets/Vehicles/trailer/trailer_wagon.png", 479.0 / 228.0,       // zemin 0.982
-                new[] { new WheelSpec(0.182, 0.794, 0.193), new WheelSpec(0.395, 0.794, 0.193) }, hitchOnRight: true);
+            // Dorse tekerlekleri de görsellerden otomatik ölçülür (bkz. araç tablosu).
+            Register("flatbed", "/Assets/Vehicles/trailer/trailer_flatbed.png", 579.0 / 180.0,
+                new WheelSpec(0.6317, 0.8394, 0.1744), new WheelSpec(0.7414, 0.8394, 0.1744), new WheelSpec(0.8346, 0.8394, 0.1744));
+            Register("tanker", "/Assets/Vehicles/trailer/trailer_tanker.png", 583.0 / 203.0,
+                new WheelSpec(0.6145, 0.8362, 0.1482), new WheelSpec(0.7294, 0.8362, 0.1482), new WheelSpec(0.8443, 0.8362, 0.1482));
+            Register("equipment", "/Assets/Vehicles/trailer/trailer_equipment.png", 497.0 / 174.0,
+                new WheelSpec(0.6162, 0.7816, 0.1908), new WheelSpec(0.7721, 0.7816, 0.1908));
+            // wagon: kaynak görsel yatayda çevrilmiş, çeki oku SAĞ tarafta (hitchOnRight).
+            Register("wagon", "/Assets/Vehicles/trailer/trailer_wagon.png", 479.0 / 228.0,
+                new[] { new WheelSpec(0.1801, 0.7928, 0.2011), new WheelSpec(0.3961, 0.7928, 0.2011) }, hitchOnRight: true);
         }
 
         private static void Register(string trailerType, string imagePath, double aspectRatio, params WheelSpec[] wheels)
@@ -224,6 +223,7 @@ namespace AutoMotion.Models
                 ImagePath = imagePath,
                 AspectRatio = aspectRatio,
                 Wheels = wheels,
+                WheelImages = VehicleVisual.WheelImagesFor(imagePath, wheels.Length),
                 HitchOnRight = hitchOnRight
             };
         }

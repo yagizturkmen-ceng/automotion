@@ -1,6 +1,11 @@
 using System;
+using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Shapes;
 using AutoMotion.Models;
+using AutoMotion.Services;
+using AutoMotion.Utilities;
 
 namespace AutoMotion
 {
@@ -16,8 +21,109 @@ namespace AutoMotion
         /// tekerlek arkasından su sıçraması. Mevcut parçacık sistemini (önbellekli parıltı, üst
         /// sınır) kullanır; düşük efekt modunda kapalıdır.
         /// </summary>
+        private static readonly Color SparkColor = Color.FromRgb(255, 190, 60);
+        private static readonly Color BrokenSmokeColor = Color.FromRgb(90, 90, 96);
+        private static readonly Brush SirenRed = Freeze(new SolidColorBrush(Color.FromArgb(230, 255, 40, 40)));
+        private static readonly Brush SirenBlue = Freeze(new SolidColorBrush(Color.FromArgb(230, 40, 110, 255)));
+        private static Brush Freeze(Brush b) { b.Freeze(); return b; }
+
+        private bool collisionEffectsEnabled = true;
+        private bool taskbarRoadEnabled;
+        private static readonly Brush RoadLineBrush = Freeze(new SolidColorBrush(Color.FromArgb(200, 255, 214, 64)));
+        private static readonly DoubleCollection RoadDash = FreezeDash();
+        private static DoubleCollection FreezeDash() { var d = new DoubleCollection { 4, 3 }; d.Freeze(); return d; }
+
+        /// <summary>Görev çubuğunun üst kenarına sarı kesik şerit çizgisi: araçların yolu.</summary>
+        private void DrawTaskbarRoad()
+        {
+            if (!taskbarRoadEnabled) return;
+            if (monitorFloors.Count == 0)
+            {
+                DrawRoadSegment(0, RenderCanvas.ActualWidth, RenderCanvas.ActualHeight);
+                return;
+            }
+            foreach (var (left, right, floorY) in monitorFloors)
+                DrawRoadSegment(left, right, floorY);
+        }
+
+        private void DrawRoadSegment(double left, double right, double floorY)
+        {
+            var line = scene.Rent<Line>(ScenePool.RoadLine);
+            line.X1 = left; line.X2 = right;
+            line.Y1 = line.Y2 = floorY - 2;
+            line.Stroke = RoadLineBrush;
+            line.StrokeThickness = 2;
+            line.StrokeDashArray = RoadDash;
+            line.IsHitTestVisible = false;
+        }
+
+        /// <summary>Siren ışığı, arıza rozeti/dumanı, çarpışma kıvılcımı ve korna.</summary>
+        private void DrawRoadEventEffects(Vehicle vehicle)
+        {
+            if (vehicle.PendingHonk)
+            {
+                vehicle.PendingHonk = false;
+                soundEngine?.PlayHorn(vehicle.Type);
+            }
+
+            if (vehicle.SirenOn)
+            {
+                bool phase = (Environment.TickCount64 / 180) % 2 == 0;
+                var light = scene.Rent<Ellipse>(ScenePool.SirenLight);
+                light.Width = 14; light.Height = 8;
+                light.Fill = phase ? SirenRed : SirenBlue;
+                light.Effect = null;
+                Canvas.SetLeft(light, vehicle.X - 7 + (phase ? -6 : 6));
+                Canvas.SetTop(light, vehicle.Y - vehicle.Height / 2 - 6);
+            }
+
+            if (vehicle.IsBrokenDown)
+            {
+                var badge = scene.Rent<TextBlock>(ScenePool.BrokenBadge);
+                badge.Text = "🔧";
+                badge.FontSize = 14;
+                badge.ToolTip = Loc.T("ui.ariza_tamir_icin_tikla");
+                Canvas.SetLeft(badge, vehicle.X - 8);
+                Canvas.SetTop(badge, vehicle.Y - vehicle.Height / 2 - 22);
+                if (!lowEffectsMode && Random.Shared.NextDouble() < 0.25)
+                {
+                    double front = vehicle.FacingLeft ? -1 : 1;
+                    particles.Add(new VehicleParticle
+                    {
+                        X = vehicle.X + front * vehicle.Width * 0.35,
+                        Y = vehicle.Y - vehicle.Height * 0.2,
+                        VelocityX = (Random.Shared.NextDouble() - 0.5) * 0.4,
+                        VelocityY = -(0.5 + Random.Shared.NextDouble() * 0.6),
+                        Size = Random.Shared.Next(6, 12),
+                        Opacity = 0.6,
+                        Color = BrokenSmokeColor
+                    });
+                }
+            }
+
+            if (vehicle.PendingSpark)
+            {
+                vehicle.PendingSpark = false;
+                if (!lowEffectsMode && collisionEffectsEnabled)
+                {
+                    for (int i = 0; i < 14; i++)
+                    {
+                        double a = Random.Shared.NextDouble() * Math.PI * 2;
+                        double v = 1.5 + Random.Shared.NextDouble() * 3;
+                        particles.Add(new VehicleParticle
+                        {
+                            X = vehicle.SparkX, Y = vehicle.SparkY,
+                            VelocityX = Math.Cos(a) * v, VelocityY = Math.Sin(a) * v - 1,
+                            Size = Random.Shared.Next(2, 5), Opacity = 1, Color = SparkColor
+                        });
+                    }
+                }
+            }
+        }
+
         private void SpawnSurfaceEffects(Vehicle vehicle, double speed)
         {
+            DrawRoadEventEffects(vehicle);
             if (lowEffectsMode)
             {
                 vehicle.PendingLandingDust = 0;
