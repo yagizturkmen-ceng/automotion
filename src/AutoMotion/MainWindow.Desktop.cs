@@ -119,6 +119,7 @@ namespace AutoMotion
                 return cachedPlatforms;
             }
 
+            lastDesktopWindowRects = windows;
             var fresh = WindowPlatforms.Compute(windows);
 
             // Pencere başına kayma miktarı (yalnızca makul sürüklemeler: büyütme/geri alma gibi ani
