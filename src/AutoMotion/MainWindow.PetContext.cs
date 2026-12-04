@@ -28,6 +28,7 @@ public partial class MainWindow
         petContextNextCheckUtc = now.AddMilliseconds(1500);
 
         UpdatePetEncounters();
+        RefreshDesktopIconAvoidance();
 
         try
         {

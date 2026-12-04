@@ -1725,6 +1725,8 @@ namespace AutoMotion.Models
             return targetSpeed;
         }
 
+        /// <summary>Masaüstü ikonlarının pencere-yerel dikdörtgenleri; rota seçimi bunların üstünden geçmez.</summary>
+        public static IReadOnlyList<Rect> SharedRoamAvoid = System.Array.Empty<Rect>();
         private double roamCanvasWidth = 1200;
         private double roamCanvasHeight = 800;
         private void UpdateAI(List<Vehicle> otherVehicles, double dt)
@@ -1829,7 +1831,7 @@ namespace AutoMotion.Models
                 if (EdgeSide == 0 && CustomPath.Count == 0 && !IsDriven && !IsDragged && !IsFlying
                     && Random.Shared.NextDouble() < RoamRules.ChancePerWanderPeriod)
                 {
-                    RoamRules.FillPath(CustomPath, Random.Shared, roamCanvasWidth, roamCanvasHeight, HalfX, HalfY);
+                    RoamRules.FillPath(CustomPath, Random.Shared, roamCanvasWidth, roamCanvasHeight, HalfX, HalfY, SharedRoamAvoid);
                 }
                 bool atHome = HomeWindowId != 0 && StandingOnId == HomeWindowId;
                 if (Random.Shared.NextDouble() < (atHome ? 0.45 : 0.15))
