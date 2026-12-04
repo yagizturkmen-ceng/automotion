@@ -45,6 +45,7 @@ public partial class MainWindow
                 var window = lastDesktopWindowRects[Random.Shared.Next(lastDesktopWindowRects.Count)];
                 vehicle.CustomPath.Clear();
                 vehicle.CustomPath.Add(WindowCloseRules.CloseButtonPoint(window));
+                vehicle.FreeRoamPath = true;
                 closeRequestVehicle = vehicle;
                 closeRequestWindow = window;
             }
@@ -93,8 +94,11 @@ public partial class MainWindow
 
     private void ClearCloseRequest()
     {
-        if (closeRequestVehicle != null && closeRequestVehicle.CustomPath.Count > 0)
-            closeRequestVehicle.CustomPath.Clear();
+        if (closeRequestVehicle != null)
+        {
+            closeRequestVehicle.FreeRoamPath = false;
+            if (closeRequestVehicle.CustomPath.Count > 0) closeRequestVehicle.CustomPath.Clear();
+        }
         closeRequestVehicle = null;
     }
 }
