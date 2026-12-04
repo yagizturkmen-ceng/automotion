@@ -259,8 +259,7 @@ namespace AutoMotion
 
             if (flips >= 3)
             {
-                vehicle.ReactToClick();
-                vehicle.Happiness = Math.Min(100, vehicle.Happiness + 15);
+                vehicle.Pet();
                 soundEngine.PlayRev(vehicle.Type);
                 ShowPettingHeart(vehicle);
                 flips = 0;
@@ -272,9 +271,9 @@ namespace AutoMotion
 
         private void ShowPettingHeart(Vehicle vehicle)
         {
-            var heart = new TextBlock { Text = "💖", FontSize = 16 };
-            Canvas.SetLeft(heart, vehicle.X - 8);
-            Canvas.SetTop(heart, vehicle.Y - vehicle.Height / 2 - 26);
+            var heart = SceneIcons.Apply(new Canvas(), SceneIcon.Heart, 18);
+            Canvas.SetLeft(heart, vehicle.X - 9);
+            Canvas.SetTop(heart, VehicleTopY(vehicle) - 26);
             RenderCanvas.Children.Add(heart);
 
             var floatUp = new DoubleAnimation { From = 0, To = -20, Duration = TimeSpan.FromMilliseconds(700) };

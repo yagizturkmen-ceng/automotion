@@ -74,17 +74,17 @@ namespace AutoMotion
                 light.Fill = phase ? SirenRed : SirenBlue;
                 light.Effect = null;
                 Canvas.SetLeft(light, vehicle.X - 7 + (phase ? -6 : 6));
-                Canvas.SetTop(light, vehicle.Y - vehicle.Height / 2 - 6);
+                Canvas.SetTop(light, VehicleTopY(vehicle) - 6);
             }
 
             if (vehicle.IsBrokenDown)
             {
-                var badge = scene.Rent<TextBlock>(ScenePool.BrokenBadge);
-                badge.Text = "🔧";
-                badge.FontSize = 14;
+                var badge = SceneIcons.Apply(scene.Rent<Canvas>(ScenePool.BrokenBadge), SceneIcon.Warning, 16);
+                badge.IsHitTestVisible = true;
+                badge.Background = Brushes.Transparent;
                 badge.ToolTip = Loc.T("ui.ariza_tamir_icin_tikla");
                 Canvas.SetLeft(badge, vehicle.X - 8);
-                Canvas.SetTop(badge, vehicle.Y - vehicle.Height / 2 - 22);
+                Canvas.SetTop(badge, VehicleTopY(vehicle) - 22);
                 if (!lowEffectsMode && Random.Shared.NextDouble() < 0.25)
                 {
                     double front = vehicle.FacingLeft ? -1 : 1;
@@ -157,7 +157,11 @@ namespace AutoMotion
             {
                 vehicle.PendingPullAway = false;
                 bool heavy = vehicle.Type is "truck" or "bus" or "tractor" or "train";
-                if (heavy && vehicle.EdgeSide == 0)
+                if (!heavy && vehicle.HasEngine && vehicle.EdgeSide == 0)
+                {
+                    for (int k = 0; k < 3; k++) EmitExhaust(vehicle, 0.5, 1.4);
+                }
+                else if (heavy && vehicle.EdgeSide == 0)
                 {
                     // Egzoz aracın arkasında: gideceği yönün tersi.
                     double backSign = vehicle.VelocityX >= 0 ? -1 : 1;

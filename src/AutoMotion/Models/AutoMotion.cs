@@ -1949,27 +1949,6 @@ namespace AutoMotion.Models
             HP = Math.Max(0, HP - damage);
         }
 
-        public void ReactToClick()
-        {
-            if (IsBrokenDown) Repair(); // arızalı araca tıklamak onu tamir eder
-            IsClicked = true;
-            ClickTime = 0;
-            Happiness = Math.Min(100, Happiness + 20);
-
-            var reactions = new[] { "jump", "spin", "boost" };
-            string reaction = reactions[Random.Shared.Next(reactions.Length)];
-
-            if (reaction == "jump")
-                VelocityY -= 5;
-            else if (reaction == "spin")
-                Rotation = 360;
-            else if (reaction == "boost")
-            {
-                VelocityX *= 1.5;
-                VelocityY *= 1.5;
-            }
-        }
-
         public bool IsPointInside(double px, double py)
         {
             double dx = px - X;
