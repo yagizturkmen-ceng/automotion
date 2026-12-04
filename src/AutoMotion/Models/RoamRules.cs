@@ -17,8 +17,11 @@ public static class RoamRules
     public const double EdgeMarginPx = 10;
     public const double TaskbarReservePx = 60;
 
+    /// <summary>Bir noktayı ikonlara çarpmadan seçmek için en fazla bu kadar deneme yapılır.</summary>
+    public const int MaxPlacementTries = 12;
+
     public static void FillPath(List<Point> path, Random random, double canvasWidth, double canvasHeight,
-                                double halfWidth, double halfHeight)
+                                double halfWidth, double halfHeight, IReadOnlyList<Rect> avoid = null)
     {
         path.Clear();
         if (canvasWidth <= 0 || canvasHeight <= 0) return;
@@ -32,8 +35,13 @@ public static class RoamRules
         int count = 2 + random.Next(2);
         for (int i = 0; i < count; i++)
         {
-            double x = minX + random.NextDouble() * (maxX - minX);
-            double y = minY + random.NextDouble() * (maxY - minY);
+            double x = 0, y = 0;
+            for (int attempt = 0; attempt < MaxPlacementTries; attempt++)
+            {
+                x = minX + random.NextDouble() * (maxX - minX);
+                y = minY + random.NextDouble() * (maxY - minY);
+                if (!DesktopIconRules.OverlapsAny(avoid, x, y, halfWidth, halfHeight)) break;
+            }
             path.Add(new Point(x, y));
         }
     }
