@@ -29,6 +29,7 @@ public partial class MainWindow
 
         UpdatePetEncounters();
         RefreshDesktopIconAvoidance();
+        UpdateWindowCloseFlow();
 
         try
         {
