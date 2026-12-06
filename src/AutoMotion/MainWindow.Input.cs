@@ -361,18 +361,9 @@ namespace AutoMotion
                     double dist = Math.Sqrt((vehicle.X - pos.X) * (vehicle.X - pos.X) + (vehicle.Y - pos.Y) * (vehicle.Y - pos.Y));
                     if (dist < 55) // Mouse imleci yeterince yakınsa saklanma durumunu boz
                     {
+                        // Işınlamak yerine içeri doğru yumuşakça itilir: fizik kendi hareketini yapar.
                         vehicle.IsSideHidden = false;
-                        if (vehicle.HiddenDirection == "left")
-                        {
-                            vehicle.X = vehicle.Width + 15;
-                            vehicle.VelocityX = 4.0;
-                        }
-                        else
-                        {
-                            vehicle.X = RenderCanvas.ActualWidth - vehicle.Width - 15;
-                            vehicle.VelocityX = -4.0;
-                        }
-                        soundEngine.PlaySuccess();
+                        vehicle.VelocityX = vehicle.HiddenDirection == "left" ? 2.5 : -2.5;
                     }
                 }
             }
