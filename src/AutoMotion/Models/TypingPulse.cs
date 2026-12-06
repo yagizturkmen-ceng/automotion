@@ -11,7 +11,7 @@ public class TypingPulse
 {
     public const double FastWpm = 80;
     public static readonly TimeSpan Window = TimeSpan.FromSeconds(10);
-    public static readonly TimeSpan Cooldown = TimeSpan.FromMinutes(3);
+    public static readonly TimeSpan Cooldown = TimeSpan.FromSeconds(60);
 
     private readonly Queue<DateTime> keystrokeTimes = new();
     private DateTime lastAnnounceAt = DateTime.MinValue;

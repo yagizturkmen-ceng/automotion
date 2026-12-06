@@ -17,18 +17,6 @@ public static class OpenFileRules
         ".scr", ".lnk", ".reg", ".jar", ".hta", ".cpl", ".msc", ".url"
     };
 
-    /// <summary>
-    /// Windows bilinen uzantıları ikon adında gizleyebilir ("rapor.docx" yerine "rapor"),
-    /// bu yüzden hem tam dosya adı hem de uzantısız hali kabul edilir.
-    /// </summary>
-    public static bool MatchesIconName(string iconName, string fileName)
-    {
-        if (string.IsNullOrEmpty(iconName) || string.IsNullOrEmpty(fileName)) return false;
-        if (string.Equals(iconName, fileName, StringComparison.OrdinalIgnoreCase)) return true;
-        string withoutExt = Path.GetFileNameWithoutExtension(fileName);
-        return string.Equals(iconName, withoutExt, StringComparison.OrdinalIgnoreCase);
-    }
-
     public static bool IsSafeToOpen(string path)
     {
         if (string.IsNullOrWhiteSpace(path)) return false;
