@@ -30,7 +30,7 @@
         DragEnter="Window_DragEnter"
         Drop="Window_Drop">
 
-    <Grid UseLayoutRounding="True" SnapsToDevicePixels="True" TextElement.FontFamily="{StaticResource PixelFont}">
+    <Grid UseLayoutRounding="True" SnapsToDevicePixels="True" TextElement.FontFamily="{StaticResource PixelFont}" TextOptions.TextRenderingMode="Aliased">
         <!-- Arka plan ızgarası: eskiden her karede ~60 ayrı Line nesnesi olarak yeniden çiziliyordu
              (144 FPS'te saniyede ~8600 nesne!). Izgara aslında sabit olduğundan artık tek bir
              döşemeli (tiled) fırçayla tek bir dikdörtgen olarak çiziliyor - tema değişmedikçe hiç
