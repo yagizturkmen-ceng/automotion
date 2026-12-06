@@ -408,6 +408,9 @@ namespace AutoMotion.Models
         // Vites (Gear): -1=R (geri), 0=N (boşta, güçsüz), 1-4=D (ileri viteslar, düşük vites güçlü
         // ivme/düşük tepe hız, yüksek vites zayıf ivme/yüksek tepe hız - gerçek şanzıman hissi).
         public bool IsDriven { get; set; }
+
+        /// <summary>Sürüşte kayma oldu; çizim/ses tarafı okuyup sıfırlar.</summary>
+        public bool PendingSkid { get; set; }
         public int Gear { get; set; } = 1;
 
         /// <summary>Bu araç tipinin gerçek şanzımanındaki ileri vites sayısı (otomobil 6, motosiklet
@@ -584,6 +587,20 @@ namespace AutoMotion.Models
                     // Direksiyon belirgin şekilde çevrildiyse dönüş sinyali yanar.
                     if (Math.Abs(strafe) > 0.35)
                         TriggerSignal(strafe > 0 ? 1 : -1);
+
+                    // Kayma: hızlıyken direksiyon çevrilince tutuş azalır. Hız sıyrılır, gövde
+                    // yana yatar ve yüksek hızda lastik cıyaklama sesi çalınır (PendingSkid).
+                    if (gearMaxSpeed > 0 && Math.Abs(strafe) > 0.2)
+                    {
+                        double speedFrac = Math.Clamp(Math.Abs(VelocityX) / gearMaxSpeed, 0, 1);
+                        double slip = Math.Abs(strafe) * speedFrac;
+                        if (slip > 0.05)
+                        {
+                            VelocityX *= Damp(1.0 - 0.05 * slip, dt);
+                            steerLean *= 1.0 + slip;
+                        }
+                        if (slip > 0.5) PendingSkid = true;
+                    }
                 }
             }
 

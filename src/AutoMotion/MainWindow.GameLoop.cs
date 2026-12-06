@@ -307,6 +307,11 @@ namespace AutoMotion
                 smoothedSteerInput += (horizontal - smoothedSteerInput) * (1 - Math.Pow(1 - 0.26, inputDt));
 
                 drivenVehicle.ApplyDriveInput(smoothedThrottle, smoothedSteerInput, inputDt);
+                if (drivenVehicle.PendingSkid)
+                {
+                    drivenVehicle.PendingSkid = false;
+                    soundEngine.PlayDrift();
+                }
 
                 // Direksiyon göstergesi: gerçek bir direksiyon simidi gibi A/D ile döner (±75°)
                 SteeringWheelRotate.Angle = smoothedSteerInput * 75.0;
