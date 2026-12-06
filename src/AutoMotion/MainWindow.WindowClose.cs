@@ -24,7 +24,6 @@ public partial class MainWindow
     private DesktopWindowRect closeRequestWindow;
     private DateTime lastCloseAskUtc = DateTime.MinValue;
     private bool closeDialogOpen;
-    private long lastCloseTargetId;
 
     /// <summary>
     /// Nadiren bir araç pencerenin kapatma düğmesine gider. Varış olunca kullanıcıya sorulur;
@@ -43,11 +42,7 @@ public partial class MainWindow
                 !v.IsDragged && !v.IsFlying && !v.IsDriven && v.EdgeSide == 0 && v.CustomPath.Count == 0);
             if (vehicle != null)
             {
-                // Aynı pencereyi üst üste seçmemek için son hedef dışarıda tutulur (tek pencere varsa mecbur).
-                var candidates = lastDesktopWindowRects.Where(w => w.Id != lastCloseTargetId).ToList();
-                if (candidates.Count == 0) candidates = lastDesktopWindowRects;
-                var window = candidates[Random.Shared.Next(candidates.Count)];
-                lastCloseTargetId = window.Id;
+                var window = lastDesktopWindowRects[Random.Shared.Next(lastDesktopWindowRects.Count)];
                 vehicle.CustomPath.Clear();
                 vehicle.CustomPath.Add(WindowCloseRules.CloseButtonPoint(window));
                 vehicle.FreeRoamPath = true;
@@ -63,19 +58,6 @@ public partial class MainWindow
             ClearCloseRequest();
             return;
         }
-
-        // Pencere kapandıysa ya da listeden çıktıysa istek iptal edilir.
-        var current = lastDesktopWindowRects.FirstOrDefault(w => w.Id == closeRequestWindow.Id);
-        if (current.Id == 0)
-        {
-            ClearCloseRequest();
-            return;
-        }
-
-        // Pencere taşındıysa hedef güncel düğme konumuna göre yenilenir.
-        closeRequestWindow = current;
-        if (closeRequestVehicle.CustomPath.Count > 0)
-            closeRequestVehicle.CustomPath[0] = WindowCloseRules.CloseButtonPoint(current);
 
         if (closeRequestVehicle.CustomPath.Count == 0)
         {

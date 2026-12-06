@@ -42,7 +42,8 @@ public partial class MainWindow
 
         if (openFileVehicle == null)
         {
-            var icon = lastDesktopIcons.FirstOrDefault(i => OpenFileRules.MatchesIconName(i.Name, openFileName));
+            var icon = lastDesktopIcons.FirstOrDefault(i =>
+                string.Equals(i.Name, openFileName, StringComparison.OrdinalIgnoreCase));
             if (icon.Name == null)
             {
                 ShowToast(Loc.T("pet.open_file_not_on_desktop", openFileName));
@@ -83,8 +84,6 @@ public partial class MainWindow
         openFileSkidTimer.Tick += (s, e) =>
         {
             SpawnSkidMark(vehicle);
-            // Patinajda araç yanlara savrulur: kısa, hafif bir yan itme.
-            vehicle.VelocityX += (Random.Shared.NextDouble() - 0.5) * 0.8;
             ticks++;
             if (ticks < 15) return;
 

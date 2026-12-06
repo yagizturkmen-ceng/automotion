@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -1113,8 +1113,8 @@ namespace AutoMotion
 
             // Doğuş (spawn) animasyonu: araç aniden belirmek yerine hafifçe hedefi aşan bir
             // yaylanmayla (OutBack) ölçeklenip görünür hale gelir.
-            double spawnT = Easing.OutBack(vehicle.SpawnProgress);
-            double spawnScale = 0.35 + 0.65 * spawnT;
+            // Boyut doğuşta gerçek ölçüde olmalı (metre tablosuyla birebir); sadece görünürlük yumuşak gelir.
+            double spawnScale = 1.0;
             double spawnOpacity = Easing.Clamp01(vehicle.SpawnProgress * 2.2);
 
             // 1. Neon Alt Işık / Gölge (Glow) - kullanıcı isteği: artık varsayılan olarak KAPALI,
@@ -1567,7 +1567,7 @@ namespace AutoMotion
             }
 
             // Rota çizgilerini çiz
-            if (vehicle == selectedVehicle && vehicle.CustomPath.Count > 0)
+            if (vehicle == selectedVehicle && vehicle.RoutePinVisible && vehicle.CustomPath.Count > 0)
             {
                 var routeLine = scene.Rent<Polyline>(ScenePool.RouteLine);
                 SetStroke(routeLine, Color.FromArgb(160, 255, 0, 127));

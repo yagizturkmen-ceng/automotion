@@ -9,12 +9,9 @@ namespace AutoMotion.Models;
 /// </summary>
 public static class WindowCloseRules
 {
-    /// <summary>
-    /// Kapatma düğmesinin merkezi, pencere sağ üst köşesine göre. Windows başlık çubuğu
-    /// düğmeleri DIP cinsinden yaklaşık 46x30 boyutundadır; merkez düğmenin yarısına denk gelir.
-    /// </summary>
-    public const double CloseButtonInsetX = 23;
-    public const double CloseButtonInsetY = 15;
+    /// <summary>Kapatma düğmesinin pencere sağ üst köşesine göre yaklaşık yeri.</summary>
+    public const double CloseButtonInsetX = 22;
+    public const double CloseButtonInsetY = 12;
 
     public const double ArrivalPx = 40;
     public const double PickChancePerTick = 0.03;

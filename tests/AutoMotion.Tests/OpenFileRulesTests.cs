@@ -26,13 +26,4 @@ public class OpenFileRulesTests
         Assert.Equal(500 - 100 + 32, target.X, 3);
         Assert.Equal(300 - 50 - 20 - 6, target.Y, 3);
     }
-
-    [Fact]
-    public void Icon_name_matches_with_or_without_extension()
-    {
-        Assert.True(OpenFileRules.MatchesIconName("rapor", "rapor.docx"));
-        Assert.True(OpenFileRules.MatchesIconName("rapor.docx", "rapor.docx"));
-        Assert.True(OpenFileRules.MatchesIconName("RAPOR", "rapor.docx"));
-        Assert.False(OpenFileRules.MatchesIconName("rapor2", "rapor.docx"));
-    }
 }

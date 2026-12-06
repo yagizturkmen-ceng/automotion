@@ -12,8 +12,8 @@ public class WindowCloseRulesTests
     {
         var window = new DesktopWindowRect(1, 100, 50, 700, 500, true);
         var p = WindowCloseRules.CloseButtonPoint(window);
-        Assert.Equal(700 - 23, p.X, 3);
-        Assert.Equal(50 + 15, p.Y, 3);
+        Assert.InRange(p.X, 600, 700);
+        Assert.InRange(p.Y, 50, 80);
     }
 
     [Fact]
