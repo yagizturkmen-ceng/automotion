@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO.Compression;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using Microsoft.Win32;
 
 // AutoMotion otomatik kurulum aracı.
 // En son GitHub sürümünü bulur, paketi indirir, %LocalAppData%\Programs\AutoMotion
@@ -10,10 +11,18 @@ using System.Text.Json;
 const string Repo = "yagizturkmen-ceng/automotion";
 const string PaketAdi = "AutoMotion-win-x64.zip";
 const string UygulamaAdi = "AutoMotion";
+const string KayitYolu = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\AutoMotion";
 
 var kurulumKlasoru = Path.Combine(
     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
     "Programs", UygulamaAdi);
+
+// Kaldırma: kurulu klasördeki bu exe "--kaldir" ile çağrılır (Ayarlar > Uygulamalar)
+if (args.Contains("--kaldir"))
+{
+    Kaldir();
+    return;
+}
 
 try
 {
@@ -66,6 +75,11 @@ try
     KisayolOlustur(Path.Combine(masaustu, $"{UygulamaAdi}.lnk"), calistirilabilir);
     KisayolOlustur(Path.Combine(baslatMenusu, $"{UygulamaAdi}.lnk"), calistirilabilir);
     Console.WriteLine("Masaüstü ve Başlat menüsü kısayolları oluşturuldu.");
+
+    // 7) Kaldırıcıyı kur ve Ayarlar > Uygulamalar listesine kaydet
+    var kaldirici = Path.Combine(kurulumKlasoru, "AutoMotionKurulum.exe");
+    File.Copy(Environment.ProcessPath!, kaldirici, overwrite: true);
+    KayitYaz(kurulumKlasoru, calistirilabilir, kaldirici);
 
     Console.WriteLine();
     Console.WriteLine("Kurulum tamamlandı, patron.");
@@ -129,6 +143,56 @@ static async Task IndirAsync(HttpClient http, string adres, string hedef)
         }
     }
     Console.WriteLine($"İndirme tamamlandı ({okunan / 1024 / 1024} MB).");
+}
+
+static void KayitYaz(string klasor, string exe, string kaldirici)
+{
+    using var anahtar = Registry.CurrentUser.CreateSubKey(KayitYolu);
+    anahtar.SetValue("DisplayName", "AutoMotion");
+    anahtar.SetValue("DisplayVersion", "1.0.0");
+    anahtar.SetValue("Publisher", "Yağız");
+    anahtar.SetValue("InstallLocation", klasor);
+    anahtar.SetValue("DisplayIcon", exe);
+    anahtar.SetValue("UninstallString", $"\"{kaldirici}\" --kaldir");
+    anahtar.SetValue("NoModify", 1, RegistryValueKind.DWord);
+    anahtar.SetValue("NoRepair", 1, RegistryValueKind.DWord);
+}
+
+static void Kaldir()
+{
+    Console.WriteLine("=== AutoMotion Kaldırma ===");
+
+    foreach (var surec in Process.GetProcessesByName(UygulamaAdi))
+    {
+        try { surec.Kill(entireProcessTree: true); surec.WaitForExit(5000); } catch { }
+    }
+
+    var masaustu = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+    var baslatMenusu = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.StartMenu), "Programs");
+    TryDelete(Path.Combine(masaustu, $"{UygulamaAdi}.lnk"));
+    TryDelete(Path.Combine(baslatMenusu, $"{UygulamaAdi}.lnk"));
+
+    try { Registry.CurrentUser.DeleteSubKeyTree(KayitYolu, throwOnMissingSubKey: false); } catch { }
+
+    // Bu exe kendini silemez; kapandıktan birkaç saniye sonra klasörü cmd siler.
+    // Kullanıcı verileri (%AppData%\AutoMotion) korunur.
+    Console.WriteLine("AutoMotion kaldırıldı, patron.");
+    Console.WriteLine("Kayıtlı verileriniz (%AppData%\\AutoMotion) korunur; isterseniz elle silebilirsiniz.");
+    Console.WriteLine();
+    Console.WriteLine("Kapatmak için Enter tuşuna basın...");
+    Console.ReadLine();
+
+    // Exe kapandıktan sonra klasörü sil
+    var klasor = Path.GetDirectoryName(Environment.ProcessPath!)!;
+    Process.Start(new ProcessStartInfo("cmd.exe",
+        $"/c ping 127.0.0.1 -n 4 >nul & rmdir /s /q \"{klasor}\"")
+    { UseShellExecute = false, CreateNoWindow = true });
+}
+
+static void TryDelete(string yol)
+{
+    try { if (File.Exists(yol)) File.Delete(yol); } catch { }
 }
 
 static void KisayolOlustur(string kisayolYolu, string hedefExe)
