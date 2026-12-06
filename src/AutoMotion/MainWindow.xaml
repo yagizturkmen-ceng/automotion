@@ -115,7 +115,7 @@
                     </EventTrigger>
                 </Border.Triggers>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="🚗" FontSize="15" VerticalAlignment="Center" Margin="8,0,6,0" IsHitTestVisible="False"/>
+                    <TextBlock Text="🚗" FontSize="16" VerticalAlignment="Center" Margin="8,0,6,0" IsHitTestVisible="False"/>
 
                     <!-- Katlanabilir ikon grubu -->
                     <StackPanel Name="DockIcons" Orientation="Horizontal" Visibility="Collapsed">
@@ -178,15 +178,15 @@
                          düğmelerin altına taşıyordu. DockPanel'de başlık kalan alanı doldurur ve gerekirse "…" ile kısalır. -->
                     <DockPanel LastChildFill="True" Name="StatsPanelHeader" Background="Transparent" Cursor="SizeAll" Tag="{Binding ElementName=StatsPanel}"
                                 MouseLeftButtonDown="PanelHeader_MouseLeftButtonDown" MouseMove="PanelHeader_MouseMove" MouseLeftButtonUp="PanelHeader_MouseLeftButtonUp">
-                        <TextBlock Text="⠿" FontSize="10" Foreground="#3DA9FC" Margin="0,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        <TextBlock Text="⠿" FontSize="8" Foreground="#3DA9FC" Margin="0,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
                         <TextBlock Text="{loc:Translate ui.istatistikler}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
                     </DockPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Name="StatsCollapseBtn" Content="⏷" Click="PanelBody_Toggle" Tag="{Binding ElementName=StatsPanelBody}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.kucult_buyut}" AutomationProperties.Name="{loc:Translate ui.kucult_buyut}"/>
-                        <Button Name="StatsScaleDownBtn" Content="➖" Click="PanelScaleDown_Click" Tag="{Binding ElementName=StatsPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.paneli_kucult}" AutomationProperties.Name="{loc:Translate ui.paneli_kucult}"/>
-                        <Button Name="StatsScaleUpBtn" Content="➕" Click="PanelScaleUp_Click" Tag="{Binding ElementName=StatsPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.paneli_buyut}" AutomationProperties.Name="{loc:Translate ui.paneli_buyut}"/>
-                        <Button Name="StatsPinBtn" Content="📌" Click="PanelPin_Click" Tag="{Binding ElementName=StatsPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.sabitle}" AutomationProperties.Name="{loc:Translate ui.sabitle}"/>
-                        <Button Name="StatsDetachBtn" Content="↗️" Click="PanelDetach_Click" Tag="{Binding ElementName=StatsPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.panelden_ayir_bagimsiz_pencereye_cikar}" AutomationProperties.Name="{loc:Translate ui.panelden_ayir}"/>
+                        <Button Name="StatsCollapseBtn" Content="⏷" Click="PanelBody_Toggle" Tag="{Binding ElementName=StatsPanelBody}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.kucult_buyut}" AutomationProperties.Name="{loc:Translate ui.kucult_buyut}"/>
+                        <Button Name="StatsScaleDownBtn" Content="➖" Click="PanelScaleDown_Click" Tag="{Binding ElementName=StatsPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.paneli_kucult}" AutomationProperties.Name="{loc:Translate ui.paneli_kucult}"/>
+                        <Button Name="StatsScaleUpBtn" Content="➕" Click="PanelScaleUp_Click" Tag="{Binding ElementName=StatsPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.paneli_buyut}" AutomationProperties.Name="{loc:Translate ui.paneli_buyut}"/>
+                        <Button Name="StatsPinBtn" Content="📌" Click="PanelPin_Click" Tag="{Binding ElementName=StatsPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.sabitle}" AutomationProperties.Name="{loc:Translate ui.sabitle}"/>
+                        <Button Name="StatsDetachBtn" Content="↗️" Click="PanelDetach_Click" Tag="{Binding ElementName=StatsPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.panelden_ayir_bagimsiz_pencereye_cikar}" AutomationProperties.Name="{loc:Translate ui.panelden_ayir}"/>
                     </StackPanel>
                 </Grid>
 
@@ -248,7 +248,7 @@
 
                 <Separator Margin="0,15" Background="#403DA9FC" Height="1"/>
 
-                <TextBlock Text="{loc:Translate ui.basarimlar}" FontSize="10" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,0,0,8"/>
+                <TextBlock Text="{loc:Translate ui.basarimlar}" FontSize="8" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,0,0,8"/>
                 <TextBlock Name="AchievementsSummaryTxt" Text="{loc:Translate ui.0_0_kazanildi}" Foreground="#C9D6E8" FontSize="8" Margin="0,0,0,6"/>
                 <ItemsControl Name="AchievementsListControl">
                     <ItemsControl.ItemTemplate>
@@ -260,7 +260,7 @@
                                 </Grid.ColumnDefinitions>
                                 <!-- Simge ayrı sütunda: uzun ad iki satıra kayınca ikinci satır simgenin altına
                                      değil metnin hizasına iner (asılı girinti). -->
-                                <TextBlock Text="{Binding Icon}" FontSize="9" VerticalAlignment="Top">
+                                <TextBlock Text="{Binding Icon}" FontSize="8" VerticalAlignment="Top">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock" BasedOn="{StaticResource GuaranteedLineHeight}">
                                             <Style.Triggers>
@@ -295,7 +295,7 @@
 
                 <Separator Margin="0,15" Background="#403DA9FC" Height="1"/>
 
-                <TextBlock Text="{loc:Translate ui.kontroller}" FontSize="10" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,15,0,10"/>
+                <TextBlock Text="{loc:Translate ui.kontroller}" FontSize="8" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,15,0,10"/>
                 <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.surukle_arac_tasi_firlat}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
                 <TextBlock Text="{loc:Translate ui.tik_arac_sec}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
                 <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.sag_tik_esya_kullan_menu}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
@@ -339,15 +339,15 @@
                     </Grid.ColumnDefinitions>
                     <DockPanel LastChildFill="True" Name="VehicleInfoPanelHeader" Background="Transparent" Cursor="SizeAll" Tag="{Binding ElementName=VehicleInfoPanel}"
                                 MouseLeftButtonDown="PanelHeader_MouseLeftButtonDown" MouseMove="PanelHeader_MouseMove" MouseLeftButtonUp="PanelHeader_MouseLeftButtonUp">
-                        <TextBlock Text="⠿" FontSize="10" Foreground="#3DA9FC" Margin="0,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        <TextBlock Text="⠿" FontSize="8" Foreground="#3DA9FC" Margin="0,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
                         <TextBlock Text="{loc:Translate ui.secili_arac}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
                     </DockPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Name="VehicleInfoCollapseBtn" Content="⏷" Click="PanelBody_Toggle" Tag="{Binding ElementName=VehicleInfoPanelBody}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.kucult_buyut}" AutomationProperties.Name="{loc:Translate ui.kucult_buyut}"/>
-                        <Button Name="VehicleInfoScaleDownBtn" Content="➖" Click="PanelScaleDown_Click" Tag="{Binding ElementName=VehicleInfoPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.paneli_kucult}" AutomationProperties.Name="{loc:Translate ui.paneli_kucult}"/>
-                        <Button Name="VehicleInfoScaleUpBtn" Content="➕" Click="PanelScaleUp_Click" Tag="{Binding ElementName=VehicleInfoPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.paneli_buyut}" AutomationProperties.Name="{loc:Translate ui.paneli_buyut}"/>
-                        <Button Name="VehicleInfoPinBtn" Content="📌" Click="PanelPin_Click" Tag="{Binding ElementName=VehicleInfoPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.sabitle}" AutomationProperties.Name="{loc:Translate ui.sabitle}"/>
-                        <Button Name="VehicleInfoDetachBtn" Content="↗️" Click="PanelDetach_Click" Tag="{Binding ElementName=VehicleInfoPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.panelden_ayir_bagimsiz_pencereye_cikar}" AutomationProperties.Name="{loc:Translate ui.panelden_ayir}"/>
+                        <Button Name="VehicleInfoCollapseBtn" Content="⏷" Click="PanelBody_Toggle" Tag="{Binding ElementName=VehicleInfoPanelBody}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.kucult_buyut}" AutomationProperties.Name="{loc:Translate ui.kucult_buyut}"/>
+                        <Button Name="VehicleInfoScaleDownBtn" Content="➖" Click="PanelScaleDown_Click" Tag="{Binding ElementName=VehicleInfoPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.paneli_kucult}" AutomationProperties.Name="{loc:Translate ui.paneli_kucult}"/>
+                        <Button Name="VehicleInfoScaleUpBtn" Content="➕" Click="PanelScaleUp_Click" Tag="{Binding ElementName=VehicleInfoPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.paneli_buyut}" AutomationProperties.Name="{loc:Translate ui.paneli_buyut}"/>
+                        <Button Name="VehicleInfoPinBtn" Content="📌" Click="PanelPin_Click" Tag="{Binding ElementName=VehicleInfoPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.sabitle}" AutomationProperties.Name="{loc:Translate ui.sabitle}"/>
+                        <Button Name="VehicleInfoDetachBtn" Content="↗️" Click="PanelDetach_Click" Tag="{Binding ElementName=VehicleInfoPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.panelden_ayir_bagimsiz_pencereye_cikar}" AutomationProperties.Name="{loc:Translate ui.panelden_ayir}"/>
                     </StackPanel>
                 </Grid>
 
@@ -367,7 +367,7 @@
                         </Grid.RowDefinitions>
 
                         <StackPanel Grid.Row="0">
-                            <TextBlock Name="VehicleTypeTxt" Text="{loc:Translate ui.araba}" FontFamily="{StaticResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="#3DA9FC"/>
+                            <TextBlock Name="VehicleTypeTxt" Text="{loc:Translate ui.araba}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#3DA9FC"/>
                             <TextBox Name="VehicleNameBox" Style="{StaticResource ModernTextBox}" Text="{loc:Translate ui.isimsiz}" Margin="0,5,0,0" TextChanged="VehicleNameBox_TextChanged"/>
                         </StackPanel>
 
@@ -395,35 +395,35 @@
                     </Grid>
                 </Border>
 
-                <TextBlock Text="{loc:Translate ui.mutluluk}" FontSize="9" Foreground="#C9D6E8" Margin="0,0,0,5"/>
+                <TextBlock Text="{loc:Translate ui.mutluluk}" FontSize="8" Foreground="#C9D6E8" Margin="0,0,0,5"/>
                 <ProgressBar Name="HappinessBar" Height="12" Foreground="#95E1D3" Value="100" Maximum="100" Margin="0,0,0,15" Style="{StaticResource RoundedProgressBar}"/>
 
-                <TextBlock Text="{loc:Translate ui.lastik_asinmasi}" FontSize="9" Foreground="#C9D6E8" Margin="0,0,0,5"/>
+                <TextBlock Text="{loc:Translate ui.lastik_asinmasi}" FontSize="8" Foreground="#C9D6E8" Margin="0,0,0,5"/>
                 <ProgressBar Name="TireWearBar" Height="12" Foreground="#FF8C42" Value="0" Maximum="100" Margin="0,0,0,15" Style="{StaticResource RoundedProgressBar}"/>
 
                 <StackPanel Name="UpgradesPanel">
-                    <TextBlock Text="{loc:Translate ui.upgradlar}" FontSize="9" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,0,0,8"/>
+                    <TextBlock Text="{loc:Translate ui.upgradlar}" FontSize="8" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,0,0,8"/>
                     <TextBlock Name="UpgradesTxt" Text="{loc:Translate ui.yok}" Foreground="#C9D6E8" FontSize="8" Margin="0,0,0,10"/>
                 </StackPanel>
 
-                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.neon_alt_isik_rengi}" FontSize="9" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,5,0,5"/>
+                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.neon_alt_isik_rengi}" FontSize="8" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,5,0,5"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,5">
-                    <Button Content="●" FontSize="18" Foreground="#00E5FF" Click="NeonColorBtn_Click" Tag="#00E5FF" Width="32" Height="32" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.turkuaz}" AutomationProperties.Name="{loc:Translate ui.turkuaz}"/>
-                    <Button Content="●" FontSize="18" Foreground="#FF007F" Click="NeonColorBtn_Click" Tag="#FF007F" Width="32" Height="32" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.neon_pembe}" AutomationProperties.Name="{loc:Translate ui.neon_pembe}"/>
-                    <Button Content="●" FontSize="18" Foreground="#FFD700" Click="NeonColorBtn_Click" Tag="#FFD700" Width="32" Height="32" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.altin_sari}" AutomationProperties.Name="{loc:Translate ui.altin_sari}"/>
-                    <Button Content="●" FontSize="18" Foreground="#7F00FF" Click="NeonColorBtn_Click" Tag="#7F00FF" Width="32" Height="32" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.mor}" AutomationProperties.Name="{loc:Translate ui.mor}"/>
-                    <Button Content="●" FontSize="18" Foreground="#39FF14" Click="NeonColorBtn_Click" Tag="#39FF14" Width="32" Height="32" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.neon_yesil}" AutomationProperties.Name="{loc:Translate ui.neon_yesil}"/>
+                    <Button Content="●" FontSize="16" Foreground="#00E5FF" Click="NeonColorBtn_Click" Tag="#00E5FF" Width="32" Height="32" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.turkuaz}" AutomationProperties.Name="{loc:Translate ui.turkuaz}"/>
+                    <Button Content="●" FontSize="16" Foreground="#FF007F" Click="NeonColorBtn_Click" Tag="#FF007F" Width="32" Height="32" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.neon_pembe}" AutomationProperties.Name="{loc:Translate ui.neon_pembe}"/>
+                    <Button Content="●" FontSize="16" Foreground="#FFD700" Click="NeonColorBtn_Click" Tag="#FFD700" Width="32" Height="32" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.altin_sari}" AutomationProperties.Name="{loc:Translate ui.altin_sari}"/>
+                    <Button Content="●" FontSize="16" Foreground="#7F00FF" Click="NeonColorBtn_Click" Tag="#7F00FF" Width="32" Height="32" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.mor}" AutomationProperties.Name="{loc:Translate ui.mor}"/>
+                    <Button Content="●" FontSize="16" Foreground="#39FF14" Click="NeonColorBtn_Click" Tag="#39FF14" Width="32" Height="32" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.neon_yesil}" AutomationProperties.Name="{loc:Translate ui.neon_yesil}"/>
                 </StackPanel>
 
-                <TextBlock Text="{loc:Translate ui.boyut}" FontSize="9" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,10,0,5"/>
+                <TextBlock Text="{loc:Translate ui.boyut}" FontSize="8" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,10,0,5"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,5">
                     <Button Name="ShrinkVehicleBtn" Content="➖" Click="ShrinkVehicleBtn_Click" Width="34" Height="30" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.kucult}" AutomationProperties.Name="{loc:Translate ui.kucult}"/>
-                    <TextBlock Name="VehicleScaleTxt" Text="100%" FontFamily="{StaticResource PixelFont}" FontSize="10" Foreground="#FFFFFF" VerticalAlignment="Center" Width="48" TextAlignment="Center"/>
+                    <TextBlock Name="VehicleScaleTxt" Text="100%" FontFamily="{StaticResource PixelFont}" FontSize="8" Foreground="#FFFFFF" VerticalAlignment="Center" Width="48" TextAlignment="Center"/>
                     <Button Name="GrowVehicleBtn" Content="➕" Click="GrowVehicleBtn_Click" Width="34" Height="30" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.buyut}" AutomationProperties.Name="{loc:Translate ui.buyut}"/>
                     <Button Name="ResetVehicleScaleBtn" Content="↺" Click="ResetVehicleScaleBtn_Click" Width="30" Height="30" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.sifirla}" AutomationProperties.Name="{loc:Translate ui.sifirla}"/>
                 </StackPanel>
 
-                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.hizli_islemler}" FontSize="9" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,10,0,5"/>
+                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.hizli_islemler}" FontSize="8" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,10,0,5"/>
                 <!-- WrapPanel (eski Orientation="Horizontal" StackPanel yerine): 7 buton artık panelin
                      dar genişliğine (280px) sığmıyor - StackPanel taşan butonları kırpmadan panel
                      sınırının dışına, görünmez/erişilemez şekilde taşırıyordu (bkz. kullanıcı raporu:
@@ -440,19 +440,19 @@
                 </WrapPanel>
 
                 <StackPanel Name="TrailerPanel" Visibility="Collapsed">
-                    <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.dorse_ekipman}" FontSize="9" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,10,0,5"/>
+                    <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.dorse_ekipman}" FontSize="8" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,10,0,5"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,5">
-                        <Button Name="TrailerFlatbedBtn" Content="{loc:Translate ui.acik_kasa}" Tag="flatbed" Click="AttachTrailer_Click" Style="{StaticResource ModernButton}" FontSize="9" Padding="6,6" Margin="2"/>
-                        <Button Name="TrailerTankerBtn" Content="{loc:Translate ui.tanker}" Tag="tanker" Click="AttachTrailer_Click" Style="{StaticResource ModernButton}" FontSize="9" Padding="6,6" Margin="2"/>
-                        <Button Name="TrailerEquipmentBtn" Content="{loc:Translate ui.romork_1}" Tag="equipment" Click="AttachTrailer_Click" Style="{StaticResource ModernButton}" FontSize="9" Padding="6,6" Margin="2"/>
-                        <Button Name="TrailerWagonBtn" Content="{loc:Translate ui.romork_2}" Tag="wagon" Click="AttachTrailer_Click" Style="{StaticResource ModernButton}" FontSize="9" Padding="6,6" Margin="2"/>
+                        <Button Name="TrailerFlatbedBtn" Content="{loc:Translate ui.acik_kasa}" Tag="flatbed" Click="AttachTrailer_Click" Style="{StaticResource ModernButton}" FontSize="8" Padding="6,6" Margin="2"/>
+                        <Button Name="TrailerTankerBtn" Content="{loc:Translate ui.tanker}" Tag="tanker" Click="AttachTrailer_Click" Style="{StaticResource ModernButton}" FontSize="8" Padding="6,6" Margin="2"/>
+                        <Button Name="TrailerEquipmentBtn" Content="{loc:Translate ui.romork_1}" Tag="equipment" Click="AttachTrailer_Click" Style="{StaticResource ModernButton}" FontSize="8" Padding="6,6" Margin="2"/>
+                        <Button Name="TrailerWagonBtn" Content="{loc:Translate ui.romork_2}" Tag="wagon" Click="AttachTrailer_Click" Style="{StaticResource ModernButton}" FontSize="8" Padding="6,6" Margin="2"/>
                         <Button Content="✕" Tag="" Click="AttachTrailer_Click" Style="{StaticResource IconButtonClose}" Width="26" Height="26" Margin="2" ToolTip="{loc:Translate ui.dorseyi_cikar}" AutomationProperties.Name="{loc:Translate ui.dorseyi_cikar}"/>
                     </StackPanel>
                 </StackPanel>
 
                 <Rectangle Height="1.2" Fill="#333DA9FC" Margin="0,12"/>
 
-                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.aktif_araclar}" FontSize="9" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,0,0,6"/>
+                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.aktif_araclar}" FontSize="8" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,0,0,6"/>
                 <ListBox Name="VehicleListBox" Height="140" Background="#200F1A2C" BorderBrush="#333DA9FC" Foreground="#FFFFFF" SelectionChanged="VehicleListBox_SelectionChanged">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
@@ -466,7 +466,7 @@
                                     <TextBlock Text="{Binding Emoji}" FontSize="16" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                     <StackPanel VerticalAlignment="Center">
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="{Binding Name}" FontSize="9" Foreground="#FFFFFF" VerticalAlignment="Center" FontWeight="SemiBold" FontFamily="Oswald, Segoe UI"/>
+                                            <TextBlock Text="{Binding Name}" FontSize="8" Foreground="#FFFFFF" VerticalAlignment="Center" FontWeight="SemiBold" FontFamily="Oswald, Segoe UI"/>
                                             <TextBlock Text="🛫" FontSize="8" Margin="6,0,0,0" VerticalAlignment="Center" Visibility="{Binding IsFlying, Converter={StaticResource BoolToVis}}"/>
                                             <TextBlock Text="🔒" FontSize="8" Margin="4,0,0,0" VerticalAlignment="Center" Visibility="{Binding IsLocked, Converter={StaticResource BoolToVis}}"/>
                                         </StackPanel>
@@ -476,7 +476,7 @@
                                         <TextBlock Text="{Binding DisplayModel}" FontSize="8" Foreground="#8A96A3" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </StackPanel>
-                                <Button Grid.Column="2" Content="🗑" Tag="{Binding}" Click="DeleteVehicleRow_Click" Style="{StaticResource IconButtonClose}" Width="22" Height="22" FontSize="11" ToolTip="{loc:Translate ui.bu_araci_sil}" AutomationProperties.Name="{loc:Translate ui.bu_araci_sil}"/>
+                                <Button Grid.Column="2" Content="🗑" Tag="{Binding}" Click="DeleteVehicleRow_Click" Style="{StaticResource IconButtonClose}" Width="22" Height="22" FontSize="8" ToolTip="{loc:Translate ui.bu_araci_sil}" AutomationProperties.Name="{loc:Translate ui.bu_araci_sil}"/>
                             </Grid>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
@@ -499,20 +499,20 @@
                     </Grid.ColumnDefinitions>
                     <DockPanel LastChildFill="True" Name="GearPanelHeader" Background="Transparent" Cursor="SizeAll" Tag="{Binding ElementName=GearPanel}"
                                 MouseLeftButtonDown="PanelHeader_MouseLeftButtonDown" MouseMove="PanelHeader_MouseMove" MouseLeftButtonUp="PanelHeader_MouseLeftButtonUp">
-                        <TextBlock Text="⠿" FontSize="10" Foreground="#3DA9FC" Margin="0,0,6,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        <TextBlock Text="⠿" FontSize="8" Foreground="#3DA9FC" Margin="0,0,6,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
                         <TextBlock Text="{loc:Translate ui.vites}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
                     </DockPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Name="GearCollapseBtn" Content="⏷" Click="PanelBody_Toggle" Tag="{Binding ElementName=GearPanelBody}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.kucult_buyut}" AutomationProperties.Name="{loc:Translate ui.kucult_buyut}"/>
-                        <Button Name="GearScaleDownBtn" Content="➖" Click="PanelScaleDown_Click" Tag="{Binding ElementName=GearPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.paneli_kucult}" AutomationProperties.Name="{loc:Translate ui.paneli_kucult}"/>
-                        <Button Name="GearScaleUpBtn" Content="➕" Click="PanelScaleUp_Click" Tag="{Binding ElementName=GearPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.paneli_buyut}" AutomationProperties.Name="{loc:Translate ui.paneli_buyut}"/>
-                        <Button Name="GearPinBtn" Content="📌" Click="PanelPin_Click" Tag="{Binding ElementName=GearPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.sabitle}" AutomationProperties.Name="{loc:Translate ui.sabitle}"/>
-                        <Button Name="GearDetachBtn" Content="↗️" Click="PanelDetach_Click" Tag="{Binding ElementName=GearPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.panelden_ayir_bagimsiz_pencereye_cikar}" AutomationProperties.Name="{loc:Translate ui.panelden_ayir}"/>
+                        <Button Name="GearCollapseBtn" Content="⏷" Click="PanelBody_Toggle" Tag="{Binding ElementName=GearPanelBody}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.kucult_buyut}" AutomationProperties.Name="{loc:Translate ui.kucult_buyut}"/>
+                        <Button Name="GearScaleDownBtn" Content="➖" Click="PanelScaleDown_Click" Tag="{Binding ElementName=GearPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.paneli_kucult}" AutomationProperties.Name="{loc:Translate ui.paneli_kucult}"/>
+                        <Button Name="GearScaleUpBtn" Content="➕" Click="PanelScaleUp_Click" Tag="{Binding ElementName=GearPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.paneli_buyut}" AutomationProperties.Name="{loc:Translate ui.paneli_buyut}"/>
+                        <Button Name="GearPinBtn" Content="📌" Click="PanelPin_Click" Tag="{Binding ElementName=GearPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.sabitle}" AutomationProperties.Name="{loc:Translate ui.sabitle}"/>
+                        <Button Name="GearDetachBtn" Content="↗️" Click="PanelDetach_Click" Tag="{Binding ElementName=GearPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.panelden_ayir_bagimsiz_pencereye_cikar}" AutomationProperties.Name="{loc:Translate ui.panelden_ayir}"/>
                     </StackPanel>
                 </Grid>
 
                 <StackPanel Name="GearPanelBody">
-                <TextBlock Name="GearVehicleNameTxt" Text="{loc:Translate ui.arac}" FontSize="10" Foreground="#C9D6E8" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                <TextBlock Name="GearVehicleNameTxt" Text="{loc:Translate ui.arac}" FontSize="8" Foreground="#C9D6E8" HorizontalAlignment="Center" Margin="0,0,0,6"/>
 
                 <Border Background="#000000" BorderThickness="2" BorderBrush="#3DA9FC" Padding="6,4" Margin="0,0,0,6" HorizontalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
@@ -606,15 +606,15 @@
                     </Canvas>
                 </Border>
 
-                <TextBlock Name="GearCurrentTxt" Text="{loc:Translate ui.vites_1}" FontSize="9" Foreground="#FFE66D" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,10,0,4"
+                <TextBlock Name="GearCurrentTxt" Text="{loc:Translate ui.vites_1}" FontSize="8" Foreground="#FFE66D" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,10,0,4"
                            RenderTransformOrigin="0.5,0.5">
                     <TextBlock.RenderTransform>
                         <ScaleTransform x:Name="GearCurrentTxtScale" ScaleX="1" ScaleY="1"/>
                     </TextBlock.RenderTransform>
                 </TextBlock>
-                <TextBlock Text="{loc:Translate ui.wasd_ok_sur}" FontSize="7" Foreground="#C9D6E8" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,4,0,0"/>
-                <TextBlock Text="{loc:Translate ui.h_korna_tab_degistir}" FontSize="7" Foreground="#C9D6E8" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center"/>
-                <TextBlock Text="{loc:Translate ui.bosluk_cik}" FontSize="7" Foreground="#C9D6E8" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center"/>
+                <TextBlock Text="{loc:Translate ui.wasd_ok_sur}" FontSize="8" Foreground="#C9D6E8" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                <TextBlock Text="{loc:Translate ui.h_korna_tab_degistir}" FontSize="8" Foreground="#C9D6E8" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center"/>
+                <TextBlock Text="{loc:Translate ui.bosluk_cik}" FontSize="8" Foreground="#C9D6E8" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center"/>
                 </StackPanel>
             </StackPanel>
         </Border>
@@ -629,15 +629,15 @@
                     </Grid.ColumnDefinitions>
                     <DockPanel LastChildFill="True" Name="ItemShopPanelHeader" Background="Transparent" Cursor="SizeAll" Tag="{Binding ElementName=ItemShopPanel}"
                                 MouseLeftButtonDown="PanelHeader_MouseLeftButtonDown" MouseMove="PanelHeader_MouseMove" MouseLeftButtonUp="PanelHeader_MouseLeftButtonUp">
-                        <TextBlock Text="⠿" FontSize="10" Foreground="#3DA9FC" Margin="0,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        <TextBlock Text="⠿" FontSize="8" Foreground="#3DA9FC" Margin="0,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
                         <TextBlock Text="{loc:Translate ui.esyalar_2}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
                     </DockPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Name="ItemShopCollapseBtn" Content="⏵" Click="PanelBody_Toggle" Tag="{Binding ElementName=ItemShopPanelBody}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.kucult_buyut}" AutomationProperties.Name="{loc:Translate ui.kucult_buyut}"/>
-                        <Button Name="ItemShopScaleDownBtn" Content="➖" Click="PanelScaleDown_Click" Tag="{Binding ElementName=ItemShopPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.paneli_kucult}" AutomationProperties.Name="{loc:Translate ui.paneli_kucult}"/>
-                        <Button Name="ItemShopScaleUpBtn" Content="➕" Click="PanelScaleUp_Click" Tag="{Binding ElementName=ItemShopPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.paneli_buyut}" AutomationProperties.Name="{loc:Translate ui.paneli_buyut}"/>
-                        <Button Name="ItemShopPinBtn" Content="📌" Click="PanelPin_Click" Tag="{Binding ElementName=ItemShopPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.sabitle}" AutomationProperties.Name="{loc:Translate ui.sabitle}"/>
-                        <Button Name="ItemShopDetachBtn" Content="↗️" Click="PanelDetach_Click" Tag="{Binding ElementName=ItemShopPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.panelden_ayir_bagimsiz_pencereye_cikar}" AutomationProperties.Name="{loc:Translate ui.panelden_ayir}"/>
+                        <Button Name="ItemShopCollapseBtn" Content="⏵" Click="PanelBody_Toggle" Tag="{Binding ElementName=ItemShopPanelBody}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.kucult_buyut}" AutomationProperties.Name="{loc:Translate ui.kucult_buyut}"/>
+                        <Button Name="ItemShopScaleDownBtn" Content="➖" Click="PanelScaleDown_Click" Tag="{Binding ElementName=ItemShopPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.paneli_kucult}" AutomationProperties.Name="{loc:Translate ui.paneli_kucult}"/>
+                        <Button Name="ItemShopScaleUpBtn" Content="➕" Click="PanelScaleUp_Click" Tag="{Binding ElementName=ItemShopPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.paneli_buyut}" AutomationProperties.Name="{loc:Translate ui.paneli_buyut}"/>
+                        <Button Name="ItemShopPinBtn" Content="📌" Click="PanelPin_Click" Tag="{Binding ElementName=ItemShopPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.sabitle}" AutomationProperties.Name="{loc:Translate ui.sabitle}"/>
+                        <Button Name="ItemShopDetachBtn" Content="↗️" Click="PanelDetach_Click" Tag="{Binding ElementName=ItemShopPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.panelden_ayir_bagimsiz_pencereye_cikar}" AutomationProperties.Name="{loc:Translate ui.panelden_ayir}"/>
                     </StackPanel>
                 </Grid>
 
@@ -652,8 +652,8 @@
                                     <StackPanel>
                                         <TextBlock Text="{Binding Icon}" FontSize="24" HorizontalAlignment="Center"/>
                                         <TextBlock Text="{Binding Name}" FontSize="8" Foreground="#FFFFFF" TextWrapping="Wrap" Margin="0,5,0,0"/>
-                                        <TextBlock Text="{Binding Description}" FontSize="9" Foreground="#C9D6E8" Margin="0,3,0,0"/>
-                                        <Button Content="{loc:Translate ui.kullan}" Tag="{Binding}" Click="UseItemBtn_Click" Style="{StaticResource ModernButton}" FontSize="9" Padding="4,4" Margin="0,6,0,0"/>
+                                        <TextBlock Text="{Binding Description}" FontSize="8" Foreground="#C9D6E8" Margin="0,3,0,0"/>
+                                        <Button Content="{loc:Translate ui.kullan}" Tag="{Binding}" Click="UseItemBtn_Click" Style="{StaticResource ModernButton}" FontSize="8" Padding="4,4" Margin="0,6,0,0"/>
                                     </StackPanel>
                                 </Border>
                             </DataTemplate>
@@ -679,15 +679,15 @@
                     </Grid.ColumnDefinitions>
                     <DockPanel LastChildFill="True" Name="QuickActionsPanelHeader" Background="Transparent" Cursor="SizeAll" Tag="{Binding ElementName=QuickActionsPanel}"
                                 MouseLeftButtonDown="PanelHeader_MouseLeftButtonDown" MouseMove="PanelHeader_MouseMove" MouseLeftButtonUp="PanelHeader_MouseLeftButtonUp">
-                        <TextBlock Text="⠿" FontSize="10" Foreground="#3DA9FC" Margin="0,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        <TextBlock Text="⠿" FontSize="8" Foreground="#3DA9FC" Margin="0,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
                         <TextBlock Text="{loc:Translate ui.hizli_islemler_2}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
                     </DockPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Name="QuickActionsCollapseBtn" Content="⏵" Click="PanelBody_Toggle" Tag="{Binding ElementName=QuickActionsScrollViewer}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.kucult_buyut}" AutomationProperties.Name="{loc:Translate ui.kucult_buyut}"/>
-                        <Button Name="QuickActionsScaleDownBtn" Content="➖" Click="PanelScaleDown_Click" Tag="{Binding ElementName=QuickActionsPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.paneli_kucult}" AutomationProperties.Name="{loc:Translate ui.paneli_kucult}"/>
-                        <Button Name="QuickActionsScaleUpBtn" Content="➕" Click="PanelScaleUp_Click" Tag="{Binding ElementName=QuickActionsPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.paneli_buyut}" AutomationProperties.Name="{loc:Translate ui.paneli_buyut}"/>
-                        <Button Name="QuickActionsPinBtn" Content="📌" Click="PanelPin_Click" Tag="{Binding ElementName=QuickActionsPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.sabitle}" AutomationProperties.Name="{loc:Translate ui.sabitle}"/>
-                        <Button Name="QuickActionsDetachBtn" Content="↗️" Click="PanelDetach_Click" Tag="{Binding ElementName=QuickActionsPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.panelden_ayir_bagimsiz_pencereye_cikar}" AutomationProperties.Name="{loc:Translate ui.panelden_ayir}"/>
+                        <Button Name="QuickActionsCollapseBtn" Content="⏵" Click="PanelBody_Toggle" Tag="{Binding ElementName=QuickActionsScrollViewer}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.kucult_buyut}" AutomationProperties.Name="{loc:Translate ui.kucult_buyut}"/>
+                        <Button Name="QuickActionsScaleDownBtn" Content="➖" Click="PanelScaleDown_Click" Tag="{Binding ElementName=QuickActionsPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.paneli_kucult}" AutomationProperties.Name="{loc:Translate ui.paneli_kucult}"/>
+                        <Button Name="QuickActionsScaleUpBtn" Content="➕" Click="PanelScaleUp_Click" Tag="{Binding ElementName=QuickActionsPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.paneli_buyut}" AutomationProperties.Name="{loc:Translate ui.paneli_buyut}"/>
+                        <Button Name="QuickActionsPinBtn" Content="📌" Click="PanelPin_Click" Tag="{Binding ElementName=QuickActionsPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.sabitle}" AutomationProperties.Name="{loc:Translate ui.sabitle}"/>
+                        <Button Name="QuickActionsDetachBtn" Content="↗️" Click="PanelDetach_Click" Tag="{Binding ElementName=QuickActionsPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.panelden_ayir_bagimsiz_pencereye_cikar}" AutomationProperties.Name="{loc:Translate ui.panelden_ayir}"/>
                     </StackPanel>
                 </Grid>
 
@@ -699,7 +699,7 @@
 
                 <Rectangle Height="1.2" Fill="#333DA9FC" Margin="0,7"/>
 
-                <TextBlock Text="{loc:Translate ui.magaza}" FontFamily="{StaticResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="#fbca1f" Margin="0,0,0,5"/>
+                <TextBlock Text="{loc:Translate ui.magaza}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#fbca1f" Margin="0,0,0,5"/>
                 <Grid Margin="0,2">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -708,14 +708,14 @@
                     <Button Name="AddFuelBtn" Content="{loc:Translate ui.yakit_10}" Click="AddFuelBtn_Click" Style="{StaticResource ModernButton}" FontSize="8" Padding="4,7" Margin="0,0,3,0"/>
                     <Button Name="AddRepairBtn" Content="{loc:Translate ui.onarim_30}" Click="AddRepairBtn_Click" Style="{StaticResource ModernButton}" FontSize="8" Padding="4,7" Grid.Column="1" Margin="3,0,0,0"/>
                 </Grid>
-                <TextBlock Text="{loc:Translate ui.yukseltmeler}" FontSize="9" Foreground="#889" Margin="1,4,0,2"/>
+                <TextBlock Text="{loc:Translate ui.yukseltmeler}" FontSize="8" Foreground="#889" Margin="1,4,0,2"/>
                 <UniformGrid Columns="2" Margin="0,0,0,3">
                     <Button Content="🚀 $100" Click="BuyUpgradeBtn_Click" Tag="speed" Style="{StaticResource ModernButton}" FontSize="8" BorderThickness="2" Padding="2,5" Margin="1" ToolTip="{loc:Translate ui.hiz_upgradi_20}"/>
                     <Button Content="⚡ $80" Click="BuyUpgradeBtn_Click" Tag="acceleration" Style="{StaticResource ModernButton}" FontSize="8" BorderThickness="2" Padding="2,5" Margin="1" ToolTip="{loc:Translate ui.hizlanma_upgradi_15}"/>
                     <Button Content="💚 $60" Click="BuyUpgradeBtn_Click" Tag="efficiency" Style="{StaticResource ModernButton}" FontSize="8" BorderThickness="2" Padding="2,5" Margin="1" ToolTip="{loc:Translate ui.verimlilik_upgradi_25}"/>
                     <Button Content="💪 $90" Click="BuyUpgradeBtn_Click" Tag="durability" Style="{StaticResource ModernButton}" FontSize="8" BorderThickness="2" Padding="2,5" Margin="1" ToolTip="{loc:Translate ui.dayaniklilik_upgradi_30}"/>
                 </UniformGrid>
-                <TextBlock Text="{loc:Translate ui.dekorasyonlar}" FontSize="9" Foreground="#889" Margin="1,4,0,2"/>
+                <TextBlock Text="{loc:Translate ui.dekorasyonlar}" FontSize="8" Foreground="#889" Margin="1,4,0,2"/>
                 <UniformGrid Columns="2" Margin="0,0,0,3">
                     <Button Content="🎨 $20" Click="BuyDecorationBtn_Click" Tag="paint" Style="{StaticResource ModernButton}" FontSize="8" BorderThickness="2" Padding="2,5" Margin="1" ToolTip="{loc:Translate ui.boya}"/>
                     <Button Content="✨ $15" Click="BuyDecorationBtn_Click" Tag="sticker" Style="{StaticResource ModernButton}" FontSize="8" BorderThickness="2" Padding="2,5" Margin="1" ToolTip="{loc:Translate ui.sticker_rozet}"/>
@@ -727,7 +727,7 @@
 
                 <!-- Ayarlar: kirlenme/yakıt gibi genel oyun çarpanları - varsayılan olarak katlı. -->
                 <Grid Margin="0,0,0,4">
-                    <TextBlock Text="{loc:Translate ui.ayarlar}" FontFamily="{StaticResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="#fbca1f"/>
+                    <TextBlock Text="{loc:Translate ui.ayarlar}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#fbca1f"/>
                     <Button Name="SettingsToggleBtn" Content="⏵" Click="PanelBody_Toggle" Tag="{Binding ElementName=SettingsBody}" Style="{StaticResource IconButton}" Width="22" Height="22" HorizontalAlignment="Right" ToolTip="{loc:Translate ui.ac_kapa}" AutomationProperties.Name="{loc:Translate ui.ac_kapa}"/>
                 </Grid>
                 <StackPanel Name="SettingsBody" Visibility="Collapsed">
@@ -751,7 +751,7 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="{loc:Translate ui.dil}" FontSize="10" Foreground="#CCD" VerticalAlignment="Center"/>
+                        <TextBlock Text="{loc:Translate ui.dil}" FontSize="8" Foreground="#CCD" VerticalAlignment="Center"/>
                         <ComboBox Name="LanguageCombo" Grid.Column="1" Width="110" SelectionChanged="LanguageCombo_SelectionChanged"
                                   ToolTip="{loc:Translate ui.arayuz_dilini_degistir}" AutomationProperties.Name="{loc:Translate ui.dil}"/>
                     </Grid>
@@ -771,22 +771,22 @@
                     <Slider Name="SfxVolumeSlider" Style="{StaticResource ThemedSlider}" Minimum="0" Maximum="1" Value="0.85" SmallChange="0.05" LargeChange="0.1" ValueChanged="SfxVolumeSlider_ValueChanged" ToolTip="{loc:Translate ui.motor_korna_carpisma_gibi_efektler}" AutomationProperties.Name="{loc:Translate ui.efekt_sesi}"/>
 
                     <TextBlock Text="{loc:Translate ui.gorunum}" Style="{StaticResource SettingLabel}" Margin="1,10,0,2" Foreground="#AAB"/>
-                    <CheckBox Name="DirtEffectCheckBox" Content="{loc:Translate ui.kirlenme_efekti}" Foreground="#CCD" FontSize="10" Margin="0,8,0,3" Click="DirtEffectCheckBox_Click" ToolTip="{loc:Translate ui.arac_govdesinde_kirlilik_arttikca_camur_lekesi}"/>
-                    <CheckBox Name="CollisionFxCheckBox" Content="{loc:Translate ui.carpisma_efekti}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="CollisionFxCheckBox_Click" IsChecked="True"/>
-                    <CheckBox Name="TaskbarRoadCheckBox" Content="{loc:Translate ui.gorev_cubugu_yolu}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="TaskbarRoadCheckBox_Click"/>
-                    <CheckBox Name="PixelArtCheckBox" Content="{loc:Translate ui.pixel_art}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="PixelArtCheckBox_Click" ToolTip="{loc:Translate ui.pixel_art_tooltip}"/>
-                    <CheckBox Name="RealWeatherCheckBox" Content="{loc:Translate ui.gercek_hava}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="RealWeatherCheckBox_Click" ToolTip="{loc:Translate ui.gercek_hava_tooltip}"/>
+                    <CheckBox Name="DirtEffectCheckBox" Content="{loc:Translate ui.kirlenme_efekti}" Foreground="#CCD" FontSize="8" Margin="0,8,0,3" Click="DirtEffectCheckBox_Click" ToolTip="{loc:Translate ui.arac_govdesinde_kirlilik_arttikca_camur_lekesi}"/>
+                    <CheckBox Name="CollisionFxCheckBox" Content="{loc:Translate ui.carpisma_efekti}" Foreground="#CCD" FontSize="8" Margin="0,3,0,3" Click="CollisionFxCheckBox_Click" IsChecked="True"/>
+                    <CheckBox Name="TaskbarRoadCheckBox" Content="{loc:Translate ui.gorev_cubugu_yolu}" Foreground="#CCD" FontSize="8" Margin="0,3,0,3" Click="TaskbarRoadCheckBox_Click"/>
+                    <CheckBox Name="PixelArtCheckBox" Content="{loc:Translate ui.pixel_art}" Foreground="#CCD" FontSize="8" Margin="0,3,0,3" Click="PixelArtCheckBox_Click" ToolTip="{loc:Translate ui.pixel_art_tooltip}"/>
+                    <CheckBox Name="RealWeatherCheckBox" Content="{loc:Translate ui.gercek_hava}" Foreground="#CCD" FontSize="8" Margin="0,3,0,3" Click="RealWeatherCheckBox_Click" ToolTip="{loc:Translate ui.gercek_hava_tooltip}"/>
                     <Grid Margin="0,2,0,4">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="{loc:Translate ui.sehir}" FontSize="10" Foreground="#CCD" VerticalAlignment="Center"/>
-                        <TextBox Name="WeatherCityBox" Grid.Column="1" Width="110" FontSize="10" LostFocus="WeatherCityBox_LostFocus" AutomationProperties.Name="{loc:Translate ui.sehir}"/>
+                        <TextBlock Text="{loc:Translate ui.sehir}" FontSize="8" Foreground="#CCD" VerticalAlignment="Center"/>
+                        <TextBox Name="WeatherCityBox" Grid.Column="1" Width="110" FontSize="8" LostFocus="WeatherCityBox_LostFocus" AutomationProperties.Name="{loc:Translate ui.sehir}"/>
                     </Grid>
                     <WrapPanel Margin="0,4,0,4">
-                        <Button Content="{loc:Translate ui.rehberi_goster}" Style="{StaticResource ModernButton}" FontSize="10" Padding="8,3" Margin="0,0,6,4" Click="ShowOnboardingBtn_Click"/>
-                        <Button Content="{loc:Translate ui.hata_ozeti}" Style="{StaticResource ModernButton}" FontSize="10" Padding="8,3" Margin="0,0,6,4" Click="ErrorSummaryBtn_Click"/>
+                        <Button Content="{loc:Translate ui.rehberi_goster}" Style="{StaticResource ModernButton}" FontSize="8" Padding="8,3" Margin="0,0,6,4" Click="ShowOnboardingBtn_Click"/>
+                        <Button Content="{loc:Translate ui.hata_ozeti}" Style="{StaticResource ModernButton}" FontSize="8" Padding="8,3" Margin="0,0,6,4" Click="ErrorSummaryBtn_Click"/>
                     </WrapPanel>
 
                     <TextBlock Style="{StaticResource SettingLabel}">
@@ -805,7 +805,7 @@
                 <!-- Ortam/olay butonları (8 tane) varsayılan olarak katlı - panel her zaman uzun
                      ve dağınık durmasın diye. İhtiyaç oldukça tek tıkla açılabiliyor. -->
                 <Grid Margin="0,0,0,4">
-                    <TextBlock Text="{loc:Translate ui.ortam_amp_olaylar}" FontFamily="{StaticResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="#fbca1f"/>
+                    <TextBlock Text="{loc:Translate ui.ortam_amp_olaylar}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#fbca1f"/>
                     <Button Name="EnvironmentEventsToggleBtn" Content="⏵" Click="PanelBody_Toggle" Tag="{Binding ElementName=EnvironmentEventsBody}" Style="{StaticResource IconButton}" Width="22" Height="22" HorizontalAlignment="Right" ToolTip="{loc:Translate ui.ac_kapa}" AutomationProperties.Name="{loc:Translate ui.ac_kapa}"/>
                 </Grid>
                 <StackPanel Name="EnvironmentEventsBody" Visibility="Collapsed">
@@ -841,18 +841,18 @@
                     </Grid.ColumnDefinitions>
                     <DockPanel LastChildFill="True" Name="ExpansionsPanelHeader" Background="Transparent" Cursor="SizeAll" Tag="{Binding ElementName=ExpansionsPanel}"
                                 MouseLeftButtonDown="PanelHeader_MouseLeftButtonDown" MouseMove="PanelHeader_MouseMove" MouseLeftButtonUp="PanelHeader_MouseLeftButtonUp">
-                        <TextBlock Text="⠿" FontSize="10" Foreground="#3DA9FC" Margin="0,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        <TextBlock Text="⠿" FontSize="8" Foreground="#3DA9FC" Margin="0,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
                         <TextBlock Text="{loc:Translate ui.eklentiler}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
                     </DockPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Name="ExpansionsScaleDownBtn" Content="➖" Click="PanelScaleDown_Click" Tag="{Binding ElementName=ExpansionsPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.paneli_kucult}" AutomationProperties.Name="{loc:Translate ui.paneli_kucult}"/>
-                        <Button Name="ExpansionsScaleUpBtn" Content="➕" Click="PanelScaleUp_Click" Tag="{Binding ElementName=ExpansionsPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.paneli_buyut}" AutomationProperties.Name="{loc:Translate ui.paneli_buyut}"/>
-                        <Button Name="ExpansionsPinBtn" Content="📌" Click="PanelPin_Click" Tag="{Binding ElementName=ExpansionsPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.sabitle}" AutomationProperties.Name="{loc:Translate ui.sabitle}"/>
-                        <Button Name="ExpansionsDetachBtn" Content="↗️" Click="PanelDetach_Click" Tag="{Binding ElementName=ExpansionsPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.panelden_ayir_bagimsiz_pencereye_cikar}" AutomationProperties.Name="{loc:Translate ui.panelden_ayir}"/>
+                        <Button Name="ExpansionsScaleDownBtn" Content="➖" Click="PanelScaleDown_Click" Tag="{Binding ElementName=ExpansionsPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.paneli_kucult}" AutomationProperties.Name="{loc:Translate ui.paneli_kucult}"/>
+                        <Button Name="ExpansionsScaleUpBtn" Content="➕" Click="PanelScaleUp_Click" Tag="{Binding ElementName=ExpansionsPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.paneli_buyut}" AutomationProperties.Name="{loc:Translate ui.paneli_buyut}"/>
+                        <Button Name="ExpansionsPinBtn" Content="📌" Click="PanelPin_Click" Tag="{Binding ElementName=ExpansionsPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.sabitle}" AutomationProperties.Name="{loc:Translate ui.sabitle}"/>
+                        <Button Name="ExpansionsDetachBtn" Content="↗️" Click="PanelDetach_Click" Tag="{Binding ElementName=ExpansionsPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.panelden_ayir_bagimsiz_pencereye_cikar}" AutomationProperties.Name="{loc:Translate ui.panelden_ayir}"/>
                     </StackPanel>
                 </Grid>
 
-                <TextBlock Text="{loc:Translate ui.araclara_ekstra_davranislar_ozellikler_ekler_sonradan}" FontSize="10" Foreground="#C9D6E8" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                <TextBlock Text="{loc:Translate ui.araclara_ekstra_davranislar_ozellikler_ekler_sonradan}" FontSize="8" Foreground="#C9D6E8" TextWrapping="Wrap" Margin="0,0,0,10"/>
 
                 <ItemsControl Name="ExpansionsListControl">
                     <ItemsControl.ItemTemplate>
@@ -873,9 +873,9 @@
                                          burada, satır yüksekliği garantisi ise uygulama genelindeki
                                          tek kuralda (bkz. Styles.xaml GuaranteedLineHeight). -->
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Name}" FontSize="10" FontWeight="Bold" Foreground="#FFFFFF"
+                                        <TextBlock Text="{Binding Name}" FontSize="8" FontWeight="Bold" Foreground="#FFFFFF"
                                                    TextWrapping="Wrap"/>
-                                        <TextBlock Text="{Binding Description}" FontSize="10" Foreground="#C9D6E8" TextWrapping="Wrap"
+                                        <TextBlock Text="{Binding Description}" FontSize="8" Foreground="#C9D6E8" TextWrapping="Wrap"
                                                    Margin="0,4,0,0"/>
                                     </StackPanel>
 
@@ -894,11 +894,11 @@
                      Gerçek bir donanım/broker gerektirdiğinden ve bu ortamda test edilecek fiziksel
                      bir broker bulunmadığından, bağlantı/yayın hataları sessizce ele alınır (bkz.
                      Services/IoTTelemetryService.cs) - başarısızlık oyunun geri kalanını etkilemez. -->
-                <TextBlock Text="{loc:Translate ui.iot_mqtt_telemetri_deneysel}" FontSize="10" FontWeight="Bold" Foreground="#3DA9FC" TextWrapping="Wrap" Margin="0,0,0,8"/>
-                <TextBlock Text="{loc:Translate ui.filo_verisini_arac_sayisi_para_mesafe}" FontSize="9" Foreground="#C9D6E8" TextWrapping="Wrap" Margin="0,0,0,10"/>
-                <TextBox Name="IoTBrokerBox" Text="{loc:Translate ui.localhost_1883}" Style="{StaticResource ModernTextBox}" FontSize="10" Margin="0,0,0,6"
+                <TextBlock Text="{loc:Translate ui.iot_mqtt_telemetri_deneysel}" FontSize="8" FontWeight="Bold" Foreground="#3DA9FC" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                <TextBlock Text="{loc:Translate ui.filo_verisini_arac_sayisi_para_mesafe}" FontSize="8" Foreground="#C9D6E8" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                <TextBox Name="IoTBrokerBox" Text="{loc:Translate ui.localhost_1883}" Style="{StaticResource ModernTextBox}" FontSize="8" Margin="0,0,0,6"
                          ToolTip="{loc:Translate ui.iot_broker_ipucu}"/>
-                <TextBox Name="IoTTopicBox" Text="{loc:Translate ui.automotion_telemetry}" Style="{StaticResource ModernTextBox}" FontSize="10" Margin="0,0,0,6"/>
+                <TextBox Name="IoTTopicBox" Text="{loc:Translate ui.automotion_telemetry}" Style="{StaticResource ModernTextBox}" FontSize="8" Margin="0,0,0,6"/>
 
                 <!-- Güvenlik (P1-6): bağlantı eskiden HER ZAMAN şifresiz ve kimlik doğrulamasızdı.
                      MQTT'de kullanıcı adı/parola CONNECT paketinde açık metin taşındığından, kimlik
@@ -912,16 +912,16 @@
                 <!-- Kimlik bilgileri isteğe bağlı: boş bırakılırsa anonim bağlanılır (broker izin
                      veriyorsa). Parola diske YAZILMAZ - her oturumda yeniden girilir; adres, konu,
                      kullanıcı adı ve TLS tercihleri settings.json'da saklanır. -->
-                <TextBlock Text="{loc:Translate ui.iot_kullanici_adi}" FontSize="9" Foreground="#889" Margin="1,2,0,2"/>
-                <TextBox Name="IoTUsernameBox" Style="{StaticResource ModernTextBox}" FontSize="10" Margin="0,0,0,6"
+                <TextBlock Text="{loc:Translate ui.iot_kullanici_adi}" FontSize="8" Foreground="#889" Margin="1,2,0,2"/>
+                <TextBox Name="IoTUsernameBox" Style="{StaticResource ModernTextBox}" FontSize="8" Margin="0,0,0,6"
                          ToolTip="{loc:Translate ui.iot_kullanici_adi_ipucu}" AutomationProperties.Name="{loc:Translate ui.iot_kullanici_adi}"/>
 
-                <TextBlock Text="{loc:Translate ui.iot_parola}" FontSize="9" Foreground="#889" Margin="1,0,0,2"/>
-                <PasswordBox Name="IoTPasswordBox" Style="{StaticResource ModernPasswordBox}" FontSize="10" Margin="0,0,0,6"
+                <TextBlock Text="{loc:Translate ui.iot_parola}" FontSize="8" Foreground="#889" Margin="1,0,0,2"/>
+                <PasswordBox Name="IoTPasswordBox" Style="{StaticResource ModernPasswordBox}" FontSize="8" Margin="0,0,0,6"
                              ToolTip="{loc:Translate ui.iot_parola_ipucu}" AutomationProperties.Name="{loc:Translate ui.iot_parola}"/>
 
                 <Button Name="IoTConnectBtn" Content="{loc:Translate ui.baglan}" Click="IoTConnectBtn_Click" Style="{StaticResource ModernButton}" HorizontalAlignment="Stretch" Margin="0,0,0,6"/>
-                <TextBlock Name="IoTStatusTxt" Text="{loc:Translate ui.bagli_degil}" FontSize="9" Foreground="#C9D6E8" TextWrapping="Wrap"/>
+                <TextBlock Name="IoTStatusTxt" Text="{loc:Translate ui.bagli_degil}" FontSize="8" Foreground="#C9D6E8" TextWrapping="Wrap"/>
             </StackPanel>
         </Border>
 
@@ -940,13 +940,13 @@
                     </Grid.ColumnDefinitions>
                     <DockPanel LastChildFill="True" Name="MasterPanelHeader" Background="Transparent" Cursor="SizeAll" Tag="{Binding ElementName=MasterPanel}"
                                 MouseLeftButtonDown="PanelHeader_MouseLeftButtonDown" MouseMove="PanelHeader_MouseMove" MouseLeftButtonUp="PanelHeader_MouseLeftButtonUp">
-                        <TextBlock Text="⠿" FontSize="10" Foreground="#3DA9FC" Margin="0,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        <TextBlock Text="⠿" FontSize="8" Foreground="#3DA9FC" Margin="0,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
                         <TextBlock Text="{loc:Translate ui.paneller}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
                     </DockPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Name="MasterScaleDownBtn" Content="➖" Click="PanelScaleDown_Click" Tag="{Binding ElementName=MasterPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.paneli_kucult}" AutomationProperties.Name="{loc:Translate ui.paneli_kucult}"/>
-                        <Button Name="MasterScaleUpBtn" Content="➕" Click="PanelScaleUp_Click" Tag="{Binding ElementName=MasterPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.paneli_buyut}" AutomationProperties.Name="{loc:Translate ui.paneli_buyut}"/>
-                        <Button Name="MasterPinBtn" Content="📌" Click="PanelPin_Click" Tag="{Binding ElementName=MasterPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.sabitle}" AutomationProperties.Name="{loc:Translate ui.sabitle}"/>
+                        <Button Name="MasterScaleDownBtn" Content="➖" Click="PanelScaleDown_Click" Tag="{Binding ElementName=MasterPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.paneli_kucult}" AutomationProperties.Name="{loc:Translate ui.paneli_kucult}"/>
+                        <Button Name="MasterScaleUpBtn" Content="➕" Click="PanelScaleUp_Click" Tag="{Binding ElementName=MasterPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.paneli_buyut}" AutomationProperties.Name="{loc:Translate ui.paneli_buyut}"/>
+                        <Button Name="MasterPinBtn" Content="📌" Click="PanelPin_Click" Tag="{Binding ElementName=MasterPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="8" ToolTip="{loc:Translate ui.sabitle}" AutomationProperties.Name="{loc:Translate ui.sabitle}"/>
                     </StackPanel>
                 </Grid>
 
@@ -970,7 +970,7 @@
             <Border.Effect>
                 <DropShadowEffect Color="#000000" BlurRadius="0" ShadowDepth="4" Opacity="0.6"/>
             </Border.Effect>
-            <TextBlock Name="ToastText" Text="" FontFamily="{StaticResource PixelFont}" FontSize="9" FontWeight="Bold" Foreground="#fbca1f" TextWrapping="Wrap"/>
+            <TextBlock Name="ToastText" Text="" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#fbca1f" TextWrapping="Wrap"/>
         </Border>
 
         <!-- Araç Seçme ve Ekleme Modali (Vehicle Spawn Modal) - Galeri Düzeni -->
@@ -988,7 +988,7 @@
 
                     <!-- Header -->
                     <Grid Grid.Row="0" Margin="0,0,0,12">
-                        <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.arac_paketi_ve_ekipman_galerisi}" FontFamily="{StaticResource PixelFont}" FontSize="9" FontWeight="Black" Foreground="#000000" HorizontalAlignment="Center"/>
+                        <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.arac_paketi_ve_ekipman_galerisi}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Black" Foreground="#000000" HorizontalAlignment="Center"/>
                         <Button Content="✕" Click="CloseSpawnModal_Click" Style="{StaticResource IconButton}" Width="26" Height="26" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                     </Grid>
 
@@ -1009,77 +1009,77 @@
                                 <ScrollViewer VerticalScrollBarVisibility="Auto" Style="{StaticResource BeytriumScrollViewer}">
                                     <StackPanel Margin="10">
 
-                                        <TextBlock Text="{loc:Translate ui.otomobiller}" FontFamily="{StaticResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="#001F5B" Margin="2,4,0,4"/>
+                                        <TextBlock Text="{loc:Translate ui.otomobiller}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#001F5B" Margin="2,4,0,4"/>
                                         <WrapPanel>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="car|sedan">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/car/car_sedan.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.sedan}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/car/car_sedan.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.sedan}" FontSize="8" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="car|sport">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/car/car_sport.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.spor_sedan}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/car/car_sport.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.spor_sedan}" FontSize="8" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="car|luxury">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/car/car_luxury.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.luks_sedan}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/car/car_luxury.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.luks_sedan}" FontSize="8" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="car|pickup">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/car/car_pickup.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.pikap}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/car/car_pickup.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.pikap}" FontSize="8" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="car|ambulance">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/car/car_ambulance.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.ambulans}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/car/car_ambulance.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.ambulans}" FontSize="8" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                         </WrapPanel>
 
-                                        <TextBlock Text="{loc:Translate ui.agir_vasita_cekiciler}" FontFamily="{StaticResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="#001F5B" Margin="2,10,0,4"/>
+                                        <TextBlock Text="{loc:Translate ui.agir_vasita_cekiciler}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#001F5B" Margin="2,10,0,4"/>
                                         <WrapPanel>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="truck|hauler">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/truck/truck_hauler.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.uzun_yol_cekicisi}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/truck/truck_hauler.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.uzun_yol_cekicisi}" FontSize="8" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="truck|rig">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/truck/truck_rig.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.agir_vasita_cekici}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/truck/truck_rig.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.agir_vasita_cekici}" FontSize="8" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="truck|freight">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/truck/truck_freight.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.yuk_cekicisi}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/truck/truck_freight.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.yuk_cekicisi}" FontSize="8" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="truck|firetruck">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/truck/truck_firetruck.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.itfaiye}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/truck/truck_firetruck.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.itfaiye}" FontSize="8" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="truck|crane">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/truck/truck_crane.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.mobil_vinc}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/truck/truck_crane.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.mobil_vinc}" FontSize="8" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                         </WrapPanel>
 
-                                        <TextBlock Text="{loc:Translate ui.motosiklet_ve_bisiklet}" FontFamily="{StaticResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="#001F5B" Margin="2,10,0,4"/>
+                                        <TextBlock Text="{loc:Translate ui.motosiklet_ve_bisiklet}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#001F5B" Margin="2,10,0,4"/>
                                         <WrapPanel>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="motorcycle|sport">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/motorcycle/motorcycle_sport.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.spor_motosiklet}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/motorcycle/motorcycle_sport.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.spor_motosiklet}" FontSize="8" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="motorcycle|race">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/motorcycle/motorcycle_race.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.yaris_motosikleti}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/motorcycle/motorcycle_race.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.yaris_motosikleti}" FontSize="8" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                         </WrapPanel>
 
-                                        <TextBlock Text="{loc:Translate ui.otobusler}" FontFamily="{StaticResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="#001F5B" Margin="2,10,0,4"/>
+                                        <TextBlock Text="{loc:Translate ui.otobusler}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#001F5B" Margin="2,10,0,4"/>
                                         <WrapPanel>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="bus|coach">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/bus/bus_coach.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.tur_otobusu}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/bus/bus_coach.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.tur_otobusu}" FontSize="8" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="bus|intercity">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/bus/bus_intercity.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.sehirlerarasi_otobus}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/bus/bus_intercity.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.sehirlerarasi_otobus}" FontSize="8" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="bus|midi">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/bus/bus_midi.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.midibus}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/bus/bus_midi.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.midibus}" FontSize="8" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="bus|camper">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/bus/bus_camper.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.karavan}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/bus/bus_camper.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.karavan}" FontSize="8" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                         </WrapPanel>
 
-                                        <TextBlock Text="{loc:Translate ui.traktorler}" FontFamily="{StaticResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="#001F5B" Margin="2,10,0,4"/>
+                                        <TextBlock Text="{loc:Translate ui.traktorler}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#001F5B" Margin="2,10,0,4"/>
                                         <WrapPanel>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="tractor|farm">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/tractor/tractor_farm.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.tarim_traktoru}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/tractor/tractor_farm.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.tarim_traktoru}" FontSize="8" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="tractor|dozer">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/tractor/tractor_dozer.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.kepce}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/tractor/tractor_dozer.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.kepce}" FontSize="8" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                         </WrapPanel>
 
@@ -1092,36 +1092,36 @@
                         <Border Grid.Column="2" Background="#EDEDF5" BorderThickness="3" BorderBrush="#000000">
                             <DockPanel>
                                 <Border DockPanel.Dock="Top" Background="#001F5B" BorderThickness="0,0,0,3" BorderBrush="#000000" Padding="10,8">
-                                    <TextBlock Text="{loc:Translate ui.ekipman_ve_dorse_galerisi}" FontFamily="{StaticResource PixelFont}" FontSize="10" FontWeight="Black" Foreground="#1ABCAA" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
+                                    <TextBlock Text="{loc:Translate ui.ekipman_ve_dorse_galerisi}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Black" Foreground="#1ABCAA" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
                                 </Border>
                                 <StackPanel Margin="10">
-                                    <TextBlock Text="{loc:Translate ui.bir_araci_ekledikten_sonra_secili_arac}" FontSize="10" Foreground="#333333" TextWrapping="Wrap" Margin="2,0,2,10"/>
+                                    <TextBlock Text="{loc:Translate ui.bir_araci_ekledikten_sonra_secili_arac}" FontSize="8" Foreground="#333333" TextWrapping="Wrap" Margin="2,0,2,10"/>
 
                                     <Border Background="#FFFFFF" BorderThickness="2" BorderBrush="#000000" Padding="8" Margin="0,0,0,8">
                                         <StackPanel HorizontalAlignment="Center">
                                             <Image Source="pack://siteoforigin:,,,/Assets/Vehicles/trailer/trailer_flatbed.png" Stretch="Uniform" Height="36"/>
-                                            <TextBlock Text="{loc:Translate ui.tir_dorse_1_duz_yatak}" FontSize="10" FontWeight="Black" HorizontalAlignment="Center" Margin="0,4,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
+                                            <TextBlock Text="{loc:Translate ui.tir_dorse_1_duz_yatak}" FontSize="8" FontWeight="Black" HorizontalAlignment="Center" Margin="0,4,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
                                         </StackPanel>
                                     </Border>
 
                                     <Border Background="#FFFFFF" BorderThickness="2" BorderBrush="#000000" Padding="8" Margin="0,0,0,8">
                                         <StackPanel HorizontalAlignment="Center">
                                             <Image Source="pack://siteoforigin:,,,/Assets/Vehicles/trailer/trailer_tanker.png" Stretch="Uniform" Height="36"/>
-                                            <TextBlock Text="{loc:Translate ui.tir_dorse_2_sivi_tanker}" FontSize="10" FontWeight="Black" HorizontalAlignment="Center" Margin="0,4,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
+                                            <TextBlock Text="{loc:Translate ui.tir_dorse_2_sivi_tanker}" FontSize="8" FontWeight="Black" HorizontalAlignment="Center" Margin="0,4,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
                                         </StackPanel>
                                     </Border>
 
                                     <Border Background="#FFFFFF" BorderThickness="2" BorderBrush="#000000" Padding="8" Margin="0,0,0,8">
                                         <StackPanel HorizontalAlignment="Center">
                                             <Image Source="pack://siteoforigin:,,,/Assets/Vehicles/trailer/trailer_equipment.png" Stretch="Uniform" Height="36"/>
-                                            <TextBlock Text="{loc:Translate ui.traktor_romorku_1}" FontSize="10" FontWeight="Black" HorizontalAlignment="Center" Margin="0,4,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
+                                            <TextBlock Text="{loc:Translate ui.traktor_romorku_1}" FontSize="8" FontWeight="Black" HorizontalAlignment="Center" Margin="0,4,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
                                         </StackPanel>
                                     </Border>
 
                                     <Border Background="#FFFFFF" BorderThickness="2" BorderBrush="#000000" Padding="8">
                                         <StackPanel HorizontalAlignment="Center">
                                             <Image Source="pack://siteoforigin:,,,/Assets/Vehicles/trailer/trailer_wagon.png" Stretch="Uniform" Height="36"/>
-                                            <TextBlock Text="{loc:Translate ui.traktor_romorku_2}" FontSize="10" FontWeight="Black" HorizontalAlignment="Center" Margin="0,4,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
+                                            <TextBlock Text="{loc:Translate ui.traktor_romorku_2}" FontSize="8" FontWeight="Black" HorizontalAlignment="Center" Margin="0,4,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
                                         </StackPanel>
                                     </Border>
                                 </StackPanel>
@@ -1174,18 +1174,18 @@
                     </Grid.RowDefinitions>
 
                     <Grid Grid.Row="0" Margin="0,0,0,12">
-                        <TextBlock Text="{loc:Translate ui.kisayollar}" FontFamily="{StaticResource PixelFont}" FontSize="10" FontWeight="Black" Foreground="#000000" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Text="{loc:Translate ui.kisayollar}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Black" Foreground="#000000" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         <!-- Dil geçiş butonu: karşı dilin adını gösterir, tıklanınca arayüzün
                              tamamı yeniden başlatma olmadan anında o dile geçer. -->
                         <Button Name="HelpLanguageToggleBtn" Click="HelpLanguageToggle_Click" Style="{StaticResource ModernButton}"
-                                Height="26" Padding="10,0" FontSize="11" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                Height="26" Padding="10,0" FontSize="8" HorizontalAlignment="Left" VerticalAlignment="Center"
                                 ToolTip="{loc:Translate ui.arayuz_dilini_degistir}" AutomationProperties.Name="{loc:Translate ui.dil}"/>
                         <Button Content="✕" Click="CloseHelpModal_Click" Style="{StaticResource IconButton}" Width="24" Height="24" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                     </Grid>
 
                     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Style="{StaticResource BeytriumScrollViewer}">
                         <StackPanel Margin="4,0,10,0">
-                            <TextBlock Text="{loc:Translate ui.genel}" FontFamily="{StaticResource PixelFont}" FontSize="9" FontWeight="Bold" Foreground="#001F5B" Margin="0,0,0,8"/>
+                            <TextBlock Text="{loc:Translate ui.genel}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#001F5B" Margin="0,0,0,8"/>
                             <TextBlock Text="{loc:Translate ui.r_arac_ekle_c_temizle_delete}" Style="{StaticResource HelpLine}"/>
                             <TextBlock Text="{loc:Translate ui.ctrls_kaydet_l_yukle_e_eklentiler}" Style="{StaticResource HelpLine}"/>
                             <TextBlock Text="{loc:Translate ui.q_secili_araci_imlece_cagir}" Style="{StaticResource HelpLine}"/>
@@ -1195,7 +1195,7 @@
                             <TextBlock Text="{loc:Translate ui.p_duraklat_w_basilisurt_arac_yika}" Style="{StaticResource HelpLine}"/>
                             <TextBlock Text="{loc:Translate ui.shifttik_secili_arac_lar_a_rota}" Style="{StaticResource HelpLine}" Margin="0,0,0,14"/>
 
-                            <TextBlock Text="{loc:Translate ui.surus_modu}" FontFamily="{StaticResource PixelFont}" FontSize="9" FontWeight="Bold" Foreground="#001F5B" Margin="0,0,0,8"/>
+                            <TextBlock Text="{loc:Translate ui.surus_modu}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#001F5B" Margin="0,0,0,8"/>
                             <TextBlock Text="{loc:Translate ui.bosluk_surus_modunu_ac_kapa}" Style="{StaticResource HelpLine}"/>
                             <TextBlock Text="{loc:Translate ui.wasd_ok_tuslari_sur_fren}" Style="{StaticResource HelpLine}"/>
                             <TextBlock Text="{loc:Translate ui.0_9_vites_sec_x_range}" Style="{StaticResource HelpLine}"/>
@@ -1222,7 +1222,7 @@
                     </Grid.RowDefinitions>
 
                     <Grid Grid.Row="0" Margin="0,0,0,12">
-                        <TextBlock Text="{loc:Translate ui.kayitlar}" FontFamily="{StaticResource PixelFont}" FontSize="10" FontWeight="Black" Foreground="#000000" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{loc:Translate ui.kayitlar}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Black" Foreground="#000000" HorizontalAlignment="Center"/>
                         <Button Content="✕" Click="CloseSaveListModal_Click" Style="{StaticResource IconButton}" Width="24" Height="24" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                     </Grid>
 
@@ -1238,9 +1238,9 @@
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
                                             <StackPanel Grid.Column="0">
-                                                <TextBlock Text="{Binding Name}" FontSize="9" FontWeight="Bold" Foreground="#FFFFFF"/>
-                                                <TextBlock Text="{Binding Timestamp, StringFormat='dd.MM.yyyy HH:mm:ss'}" FontSize="10" Foreground="#C9D6E8" Margin="0,2,0,0"/>
-                                                <TextBlock Text="{Binding VehicleCount, StringFormat='🚗 {0} araç'}" FontSize="10" Foreground="#95E1D3" Margin="0,2,0,0"/>
+                                                <TextBlock Text="{Binding Name}" FontSize="8" FontWeight="Bold" Foreground="#FFFFFF"/>
+                                                <TextBlock Text="{Binding Timestamp, StringFormat='dd.MM.yyyy HH:mm:ss'}" FontSize="8" Foreground="#C9D6E8" Margin="0,2,0,0"/>
+                                                <TextBlock Text="{Binding VehicleCount, StringFormat='🚗 {0} araç'}" FontSize="8" Foreground="#95E1D3" Margin="0,2,0,0"/>
                                             </StackPanel>
                                             <Button Grid.Column="1" Content="📂" Tag="{Binding Name}" Click="LoadSaveRow_Click" Style="{StaticResource IconButton}" Width="30" Height="30" Margin="4,0" ToolTip="{loc:Translate ui.bu_kaydi_yukle}" AutomationProperties.Name="{loc:Translate ui.bu_kaydi_yukle}"/>
                                             <Button Grid.Column="2" Content="🗑" Tag="{Binding Name}" Click="DeleteSaveRow_Click" Style="{StaticResource IconButtonClose}" Width="30" Height="30" ToolTip="{loc:Translate ui.bu_kaydi_sil}" AutomationProperties.Name="{loc:Translate ui.bu_kaydi_sil}"/>
@@ -1276,7 +1276,7 @@
                     </Border>
 
                     <!-- Message Body -->
-                    <TextBlock Name="CustomDialogMessage" Grid.Row="1" Text="{loc:Translate ui.buraya_mesaj_icerigi_gelecek}" Foreground="#000000" FontSize="10" FontWeight="Bold" TextWrapping="Wrap" Margin="0,10,0,20"/>
+                    <TextBlock Name="CustomDialogMessage" Grid.Row="1" Text="{loc:Translate ui.buraya_mesaj_icerigi_gelecek}" Foreground="#000000" FontSize="8" FontWeight="Bold" TextWrapping="Wrap" Margin="0,10,0,20"/>
 
                     <!-- Action Buttons -->
                     <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
