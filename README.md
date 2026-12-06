@@ -9,7 +9,7 @@
 ![.NET](https://img.shields.io/badge/.NET-9.0-512BD4?logo=dotnet&logoColor=white)
 ![WPF](https://img.shields.io/badge/UI-WPF-0C54C2)
 ![C#](https://img.shields.io/badge/C%23-239120?logo=csharp&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-359-brightgreen)
+![Tests](https://img.shields.io/badge/tests-395-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 </div>
@@ -26,12 +26,12 @@ Araçlar kendi başına gezinir, yakıt tüketir, hasar alır, kargo teslim edip
 
 | Alan | Neler var |
 |---|---|
-| **Fizik** | Yerçekimi ve sönümlü sekme, sürükle-fırlat, kenar tırmanma, aktif pencere üzerinde sürüş, uçuş modu |
-| **Yapay zekâ** | Gezinme / kovalama / kaçma durumları, Q-Learning ajanı, sağ tıkla rota çizme, çoklu seçim ve grup komutu |
+| **Fizik** | Yerçekimi ve sönümlü sekme, sürükle-fırlat, kenar tırmanma (momentum korumalı), aktif pencere üzerinde sürüş, uçuş modu |
+| **Yapay zekâ** | Gezinme / kovalama / kaçma durumları, Q-Learning ajanı, Shift ile rota çizme ve hedef pini, çoklu seçim ve grup komutu |
 | **Oyun döngüsü** | Yakıt, hasar ve onarım; kargo teslimat görevleri; trafik ışıkları; yağmur ve gece-gündüz döngüsü |
 | **Ekonomi** | Para sistemi, kalıcı yükseltmeler (hız, hızlanma, verimlilik, dayanıklılık), dekorasyonlar, dorse/ekipman |
 | **Eklentiler** | `Expansion` tabanlı mod mimarisi — Trafik, Ekonomi ve Görev eklentileri hazır gelir |
-| **Kişiselleştirme** | 11 tema (cam, gün batımı, synthwave, otomatik gece/gündüz…) ve aralarında yumuşak geçiş, kendi araç görselini içe aktarma (otomatik arka plan temizleme), ölçekleme |
+| **Kişiselleştirme** | 11 tema (cam, gün batımı, synthwave, otomatik gece/gündüz…) ve aralarında yumuşak geçiş, kendi araç görselini içe aktarma (otomatik arka plan temizleme), ölçeklenebilir panel arayüzü (piksel-keskin 8px ızgara), araç boyama sistemi |
 | **Kalıcılık** | JSON kayıt sistemi (diske zorlanmış atomik yazım), ayarlanabilir otomatik kayıt, kayıt yönetim ekranı |
 | **Entegrasyon** | Sistem tepsisi, mini HUD widget'ı, MQTT ile IoT filo telemetrisi (Home Assistant / Mosquitto), Steamworks |
 | **Yerelleştirme** | Türkçe, İngilizce ve Almanca arayüz, anlık dil değişimi |
@@ -41,7 +41,7 @@ Araçlar kendi başına gezinir, yakıt tüketir, hasar alır, kargo teslim edip
 - **C# / .NET 9** (`net9.0-windows`) ve **WPF**
 - Win32 P/Invoke (aktif pencere takibi), `System.Text.Json`
 - [MQTTnet](https://github.com/dotnet/MQTTnet), [NAudio](https://github.com/naudio/NAudio), [Steamworks.NET](https://github.com/rlabrecque/Steamworks.NET)
-- **xUnit** ile 350+ birim testi
+- **xUnit** ile 395+ birim testi
 
 ## Kurulum
 
@@ -83,7 +83,8 @@ canlıya **alınmaz**, Steamworks panelinden elle yayına alınır.
 ## Kısayollar ve kullanım
 
 - **Sürükle-bırak**: aracı tutup fırlatın
-- **Sağ tık**: rota çizin
+- **Sağ tık**: bağlam menüsü
+- **Shift + sürükle**: rota çizin (hedef pini otomatik görünür)
 - **Shift + tık / alan seçimi**: birden fazla aracı seçip birlikte yönlendirin
 - **Delete**: seçili aracı silin
 - Sistem tepsisindeki simgeden paneli açıp kapatabilir, hızlıca araç ekleyebilirsiniz.
