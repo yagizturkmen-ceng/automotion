@@ -82,7 +82,7 @@ try
     KayitYaz(kurulumKlasoru, calistirilabilir, kaldirici);
 
     Console.WriteLine();
-    Console.WriteLine("Kurulum tamamlandı, patron.");
+    Console.WriteLine("Kurulum tamamlandı.");
     Console.WriteLine("Şimdi AutoMotion başlatılıyor...");
     Process.Start(new ProcessStartInfo(calistirilabilir) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(calistirilabilir)! });
 }
@@ -177,7 +177,7 @@ static void Kaldir()
 
     // Bu exe kendini silemez; kapandıktan birkaç saniye sonra klasörü cmd siler.
     // Kullanıcı verileri (%AppData%\AutoMotion) korunur.
-    Console.WriteLine("AutoMotion kaldırıldı, patron.");
+    Console.WriteLine("AutoMotion kaldırıldı.");
     Console.WriteLine("Kayıtlı verileriniz (%AppData%\\AutoMotion) korunur; isterseniz elle silebilirsiniz.");
     Console.WriteLine();
     Console.WriteLine("Kapatmak için Enter tuşuna basın...");
