@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -337,6 +337,7 @@ namespace AutoMotion
             // Shift rota çizim modu aktifse noktaları ekle (yalnızca tekil seçimde serbest çizim - grup komutunda tek nokta yeterli)
             if (Keyboard.Modifiers == ModifierKeys.Shift && selectedVehicle != null && selectedVehicles.Count <= 1 && e.LeftButton == MouseButtonState.Pressed)
             {
+                selectedVehicle.RoutePinVisible = true;
                 if (selectedVehicle.CustomPath.Count > 0)
                 {
                     var lastPt = selectedVehicle.CustomPath.Last();

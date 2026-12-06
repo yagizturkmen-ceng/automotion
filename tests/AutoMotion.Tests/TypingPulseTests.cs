@@ -26,7 +26,7 @@ public class TypingPulseTests
         Assert.True(pulse.TryAnnounce(now));
         Assert.False(pulse.TryAnnounce(now.AddSeconds(1))); // hâlâ hızlı, ama bekleme süresinde
 
-        for (int i = 0; i < 70; i++) pulse.RegisterKeystroke(now.AddSeconds(180).AddMilliseconds(i * 100));
-        Assert.True(pulse.TryAnnounce(now.AddSeconds(187))); // bekleme dolunca yeniden duyurulur
+        for (int i = 0; i < 70; i++) pulse.RegisterKeystroke(now.AddSeconds(60).AddMilliseconds(i * 100));
+        Assert.True(pulse.TryAnnounce(now.AddSeconds(67))); // bekleme dolunca yeniden duyurulur
     }
 }
