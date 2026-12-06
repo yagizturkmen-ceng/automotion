@@ -541,7 +541,7 @@
                                 </Style.Triggers>
                             </Style>
                         </Border.Style>
-                        <TextBlock Text="⠿" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" Foreground="#000000" IsHitTestVisible="False"/>
+                        <TextBlock Text="⠿" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16" Foreground="#000000" IsHitTestVisible="False"/>
                     </Border>
                 </ControlTemplate>
             </Setter.Value>
