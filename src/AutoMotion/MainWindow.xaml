@@ -228,7 +228,7 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="{loc:Translate ui.toplam_mesafe}" Foreground="#C9D6E8"/>
+                    <TextBlock Text="{loc:Translate ui.toplam_mesafe}" Foreground="#C9D6E8" TextWrapping="Wrap" Margin="0,0,6,0"/>
                     <TextBlock Name="TotalMileageTxt" Text="{loc:Translate ui.0_km}" FontFamily="{StaticResource PixelFont}" Grid.Column="1" Foreground="#95E1D3" FontWeight="Bold"/>
                 </Grid>
 
@@ -237,7 +237,7 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="{loc:Translate ui.oto_kayit_araligi}" Foreground="#C9D6E8" VerticalAlignment="Center"/>
+                    <TextBlock Text="{loc:Translate ui.oto_kayit_araligi}" Foreground="#C9D6E8" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,6,0"/>
                     <ComboBox Name="AutoSaveIntervalCombo" Grid.Column="1" Width="90" SelectedIndex="1" SelectionChanged="AutoSaveIntervalCombo_SelectionChanged">
                         <ComboBoxItem Content="{loc:Translate ui.30_sn}" Tag="30"/>
                         <ComboBoxItem Content="{loc:Translate ui.60_sn}" Tag="60"/>
