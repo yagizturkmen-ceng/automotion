@@ -1,0 +1,23 @@
+name: Kurulum exe (derle)
+
+# Elle tetiklenir: AutoMotionKurulum.exe'yi derler ve artifact olarak sunar.
+on:
+  workflow_dispatch:
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Kurulum exe'sini yayımla (tek dosya)
+        run: dotnet publish tools/installer -c Release -o publish/installer
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AutoMotionKurulum
+          path: publish/installer/AutoMotionKurulum.exe
