@@ -197,26 +197,20 @@ static void TryDelete(string yol)
 
 static void KisayolOlustur(string kisayolYolu, string hedefExe)
 {
-    Directory.CreateDirectory(Path.GetDirectoryName(kisayolYolu)!);
-    // WScript.Shell COM nesnesi, PowerShell üzerinden; yollar argüman olarak geçer
-    var betik = "$s=(New-Object -ComObject WScript.Shell).CreateShortcut($args[0]);" +
-                "$s.TargetPath=$args[1];$s.WorkingDirectory=(Split-Path $args[1]);$s.Save()";
-
-    var psi = new ProcessStartInfo("powershell.exe")
+    try
     {
-        UseShellExecute = false,
-        CreateNoWindow = true,
-    };
-    psi.ArgumentList.Add("-NoProfile");
-    psi.ArgumentList.Add("-ExecutionPolicy");
-    psi.ArgumentList.Add("Bypass");
-    psi.ArgumentList.Add("-Command");
-    psi.ArgumentList.Add(betik);
-    psi.ArgumentList.Add(kisayolYolu);
-    psi.ArgumentList.Add(hedefExe);
-
-    using var surec = Process.Start(psi)!;
-    surec.WaitForExit();
-    if (surec.ExitCode != 0)
-        throw new InvalidOperationException($"Kısayol oluşturulamadı: {kisayolYolu}");
+        Directory.CreateDirectory(Path.GetDirectoryName(kisayolYolu)!);
+        var tur = Type.GetTypeFromProgID("WScript.Shell")!;
+        dynamic kabuk = Activator.CreateInstance(tur)!;
+        dynamic k = kabuk.CreateShortcut(kisayolYolu);
+        k.TargetPath = hedefExe;
+        k.WorkingDirectory = Path.GetDirectoryName(hedefExe);
+        k.IconLocation = hedefExe;
+        k.Save();
+    }
+    catch (Exception ex)
+    {
+        // Kısayol olmasa da kurulum geçerli; sadece uyar
+        Console.WriteLine($"Uyarı: kısayol oluşturulamadı ({kisayolYolu}): {ex.Message}");
+    }
 }
