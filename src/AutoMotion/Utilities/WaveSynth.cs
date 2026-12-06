@@ -9,7 +9,7 @@ namespace AutoMotion.Utilities
     /// seçimi, lisans/telif kontrolü ve kullanıcı onayı gerektirdiği için (bkz. REQUIREMENTS.md),
     /// bunun yerine gerçek 16-bit PCM ses verisi tamamen kod içinde üretilir - Console.Beep'in
     /// aksine gerçek WAV verisi olduğundan katmanlanabilir (mix), zarf (envelope) uygulanabilir ve
-    /// System.Media.SoundPlayer ile UI thread'ini bloklamadan çalınabilir.
+    /// NAudio mikseri ile UI thread'ini bloklamadan çalınabilir.
     /// </summary>
     public static class WaveSynth
     {

@@ -287,11 +287,12 @@ namespace AutoMotion
             {
                 Canvas.SetLeft(GearKnob, target.X);
                 Canvas.SetTop(GearKnob, target.Y);
+                GearKnobRotate.Angle = 0;
             }
             gearLastColumn = currentColumn;
 
             PopAnimate(GearCurrentTxtScale);
-            soundEngine.PlayDrift(); // vites geçiş "klik" sesi
+            soundEngine.PlayGearShift(); // vites geçiş "klik" sesi
         }
 
         /// <summary>Verilen vitesin hangi H-pattern kulvarında olduğunu döndürür (BuildGearSlots'ta
@@ -455,9 +456,6 @@ namespace AutoMotion
             gearKnobTargetY = knobY;
         }
 
-        /// <summary>Her oyun karesinde (GameLoop_Tick'ten) çağrılır - vites kolunu bir yay-sönümleyici
-        /// ile hedef konuma doğru "sallana sallana" hareket ettirir ve hıza bağlı hafif bir burulma
-        /// (pendulum sallanışı) ekler. Sadece sürüklerken çalışır.</summary>
         /// <summary>SnowRunner/MudRunner tarzı gerçek bir vites kolu hissi: kolun gövdesi (GearShaftLine/
         /// Shadow/Highlight) her karede topuzun O ANKİ (Canvas.GetLeft/Top - storyboard animasyonuyla,
         /// sürüklenirken veya boşta sallanırken FARK ETMEKSİZİN her zaman güncel render değerini verir)
@@ -483,12 +481,16 @@ namespace AutoMotion
             GearShaftHighlight.Y1 = knobCenterY + 2;
         }
 
-        private void UpdateGearKnobDragPhysics()
+        /// <summary>Her oyun karesinde (GameLoop_Tick'ten) çağrılır - vites kolunu bir yay-sönümleyici
+        /// ile hedef konuma doğru "sallana sallana" hareket ettirir ve hıza bağlı hafif bir burulma
+        /// (pendulum sallanışı) ekler. Sadece sürüklerken çalışır.</summary>
+        private void UpdateGearKnobDragPhysics(double dt = 1.0)
         {
             if (!gearKnobDragging) return;
 
-            const double stiffness = 0.30;
-            const double damping = 0.72;
+            // Yay/sönüm kare hızından bağımsız: 60 Hz ve 144 Hz ekranda aynı his.
+            double stiffness = 1.0 - Math.Pow(1.0 - 0.30, dt);
+            double damping = Math.Pow(0.72, dt);
 
             double dx = gearKnobTargetX - gearKnobActualX;
             double dy = gearKnobTargetY - gearKnobActualY;
