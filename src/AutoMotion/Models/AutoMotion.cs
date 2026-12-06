@@ -485,7 +485,11 @@ namespace AutoMotion.Models
         private double GearCoastFrictionMult(int gear)
         {
             double baseMult;
-            if (gear == -1)
+            if (gear == 0)
+            {
+                baseMult = 0.985; // Boşta: motor gücü yok, araç yuvarlanarak yavaşça durur
+            }
+            else if (gear == -1)
             {
                 baseMult = 0.965;
             }
@@ -502,7 +506,11 @@ namespace AutoMotion.Models
         /// göstergesi ve hız göstergesi için kullanılır. Artık eski soyut `MaxSpeed` (AI gezinme hız
         /// tavanı, dokunulmadı) yerine dokrudan gerçekçi `RealTopSpeedKmh` değerinden hesaplanır -
         /// TopGear'da/Range Yüksek'te HUD gerçekten o aracın gerçek km/s tavanını gösterir.</summary>
-        public double CurrentGearMaxSpeed => (RealTopSpeedKmh / SpeedDisplayScale) * GearMaxSpeedMult(Gear);
+        public double CurrentGearMaxSpeed => GearMaxSpeedFor(Gear);
+
+        /// <summary>Verilen vites için tepe hız (piksel/kare). Motor sesi gibi N'de referans gerektiren
+        /// hesaplar bu yolu kullanır.</summary>
+        public double GearMaxSpeedFor(int gear) => (RealTopSpeedKmh / SpeedDisplayScale) * GearMaxSpeedMult(gear);
 
         /// <summary>HUD'daki "km/s" değerine çevirmek için piksel-hızı bu sayıyla çarpılır (bkz.
         /// MainWindow SpeedTxt) - iki tarafta da aynı sabit kullanılmalı ki kalibrasyon tutarlı olsun.</summary>
@@ -515,7 +523,6 @@ namespace AutoMotion.Models
         /// </summary>
         public void ApplyDriveInput(double throttle, double strafe, double dt = 1.0)
         {
-            if (Gear == 0) return; // Boşta (N) - motor gücü tekerleklere/pervaneye iletilmiyor
             if (dt <= 0) dt = 1.0;
 
             double gearAccel = Acceleration * GearAccelMult(Gear) * 2.5;
@@ -586,11 +593,14 @@ namespace AutoMotion.Models
                 // Tepe hızı aşınca sert bir "duvara çarpma" gibi anında kırpmak yerine, birkaç kare
                 // içinde yumuşakça tepe hıza yaklaştırılır (yumuşak limitleyici) - ani bir üst hız
                 // kaynağından (çarpışma/itme eşyası) gelen fazlalık daha akıcı sönümlenir.
-                double targetX = (VelocityX / speed) * gearMaxSpeed;
-                double targetY = (VelocityY / speed) * gearMaxSpeed;
-                double limitK = LerpK(0.35, dt);
-                VelocityX += (targetX - VelocityX) * limitK;
-                VelocityY += (targetY - VelocityY) * limitK;
+                // Vites düşürünce tepe hız aniden düşer; sınır kare başına en fazla %3 kadar
+                // kademeli uygulanır, böylece araç gerçek bir motor freni gibi yavaşlar.
+                double excess = speed - gearMaxSpeed;
+                double maxDrop = gearMaxSpeed * 0.03 * dt;
+                double drop = Math.Min(excess * LerpK(0.35, dt), maxDrop);
+                double scale = (speed - drop) / speed;
+                VelocityX *= scale;
+                VelocityY *= scale;
             }
 
             // Ağırlık aktarımı (dive/squat): hızlanınca gövde hafifçe arkaya yaslanır (squat),
@@ -1295,7 +1305,7 @@ namespace AutoMotion.Models
                             // (0.98) üzerine bindiğinde iki ayrı sürtünme sistemi sessizce çakışıp
                             // gaz tepkisini beklenenden zayıf, vites farkını (M-08/coast) fark
                             // edilmez hale getiriyordu. Sürüşte bu satır artık atlanıyor.
-                            if (!IsDriven) VelocityX *= Damp(friction, dt); // Yerde sürtünme ile yavaşlama
+                            if (!IsDriven || Gear == 0) VelocityX *= Damp(friction, dt); // Yerde sürtünme ile yavaşlama
                         }
                     }
                     else if (EdgeSide == 2)
@@ -1324,7 +1334,7 @@ namespace AutoMotion.Models
                             {
                                 VelocityY = 0;
                             }
-                            if (!IsDriven) VelocityX *= Damp(friction, dt);
+                            if (!IsDriven || Gear == 0) VelocityX *= Damp(friction, dt);
                         }
                     }
                     else

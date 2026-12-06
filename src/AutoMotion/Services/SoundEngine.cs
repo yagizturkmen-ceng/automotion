@@ -69,8 +69,9 @@ namespace AutoMotion.Services
         internal static int MinIntervalMs(string key) => key switch
         {
             "click" => 0,
+            "gearclick" => 0,
             "crash" => 3000,
-            _ when key.StartsWith("horn_", StringComparison.Ordinal) => 15000,
+            _ when key.StartsWith("horn_", StringComparison.Ordinal) => 1500,
             _ => 5000
         };
 
@@ -117,6 +118,10 @@ namespace AutoMotion.Services
             Play("crash", () => WaveSynth.Mix(
                 WaveSynth.RenderTone(110, 180, 0.55, WaveSynth.Wave.Sine, freqEnd: 60),
                 WaveSynth.RenderTone(0, 120, 0.30, WaveSynth.Wave.Noise)));
+
+        /// <summary>Vites kolu yuvasına oturma "klak" sesi: kısa, tiz ve hızla sönen kare dalga.</summary>
+        public void PlayGearShift() =>
+            Play("gearclick", () => WaveSynth.RenderTone(1500, 35, 0.20, WaveSynth.Wave.Square, freqEnd: 900));
 
         public void PlayDrift() =>
             // Tiz frekanstan pes frekansa hızlı kayan testere dalga + hafif gürültü (lastik cıyaklaması)
