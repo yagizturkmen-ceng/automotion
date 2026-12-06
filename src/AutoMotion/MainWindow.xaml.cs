@@ -285,7 +285,8 @@ namespace AutoMotion
         }
         private int currentTheme = 0;
         private bool panelsVisible = true;
-        private bool dockExpanded = true;
+        // Dock ilk acilista sade: yalnizca araba simgesi ve acma dugmesi gorunur.
+        private bool dockExpanded;
         private bool allUIHidden = false;
 
         private Border draggedPanel;
