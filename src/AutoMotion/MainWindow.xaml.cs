@@ -1090,7 +1090,6 @@ namespace AutoMotion
                 }
 
                 UpdateUI();
-                PlayUiClick();
             }
         }
 

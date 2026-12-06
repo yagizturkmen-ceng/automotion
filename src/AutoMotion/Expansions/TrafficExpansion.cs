@@ -20,7 +20,8 @@ namespace AutoMotion.Expansions
         // hızlı türerdi). Gerçek geçen süreye göre çalışarak kare hızından bağımsız hale getirildi.
         private static readonly TimeSpan SpawnInterval = TimeSpan.FromSeconds(5);
         private const int MaxTrafficVehicles = 6;
-        private static readonly string[] TrafficTypes = { "car", "truck", "bus", "bike", "motorcycle" };
+        // Yalnızca görseli kayıtlı tipler: görselsiz tipler (bisiklet) kare olarak çiziliyordu.
+        private static readonly string[] TrafficTypes = { "car", "truck", "bus", "motorcycle" };
 
         public TrafficExpansion()
             : base("traffic", "🚦 Otomatik Trafik", "Ekran kenarlarından periyodik olarak yeni araçlar belirir", "🚦")
@@ -66,7 +67,12 @@ namespace AutoMotion.Expansions
                 default: x = random.NextDouble() * canvasWidth; y = canvasHeight; break;    // alt kenar
             }
 
-            var vehicle = new Vehicle(x, y, type);
+            // Marka seçilmezse görsel bulunmaz ve araç kare olarak çizilir; her trafik aracına
+            // o tipin kayıtlı markalarından biri verilir.
+            var brands = VehicleVisuals.BrandsFor(type);
+            string brand = brands.Count > 0 ? brands[random.Next(brands.Count)] : "";
+
+            var vehicle = new Vehicle(x, y, type, brand);
             gameCore.AddAutoMotion(vehicle);
             spawnedVehicles.Add(vehicle);
         }
