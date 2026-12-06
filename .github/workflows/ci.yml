@@ -19,3 +19,6 @@ jobs:
         run: dotnet build --no-restore -c Release
       - name: Test
         run: dotnet test --no-build -c Release --verbosity normal
+
+      - name: Kurulum aracı derlemesi
+        run: dotnet build tools/installer -c Release
