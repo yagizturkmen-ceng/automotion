@@ -285,7 +285,8 @@ namespace AutoMotion
         }
         private int currentTheme = 0;
         private bool panelsVisible = true;
-        private bool dockExpanded = true;
+        // Dock ilk açılışta sade: yalnızca araba simgesi ve açma düğmesi görünür.
+        private bool dockExpanded;
         private bool allUIHidden = false;
 
         private Border draggedPanel;

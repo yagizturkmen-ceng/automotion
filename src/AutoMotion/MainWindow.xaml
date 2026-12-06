@@ -118,7 +118,7 @@
                     <TextBlock Text="🚗" FontSize="15" VerticalAlignment="Center" Margin="8,0,6,0" IsHitTestVisible="False"/>
 
                     <!-- Katlanabilir ikon grubu -->
-                    <StackPanel Name="DockIcons" Orientation="Horizontal">
+                    <StackPanel Name="DockIcons" Orientation="Horizontal" Visibility="Collapsed">
                         <Button Name="ThemeBtn" Content="🎨" Click="ThemeBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.tema_degistir_t}" AutomationProperties.Name="{loc:Translate ui.tema_degistir_t}"/>
                         <Button Name="SoundBtn" Content="🔊" Click="SoundBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.ses_ac_kapa_m}" AutomationProperties.Name="{loc:Translate ui.ses_ac_kapa_m}"/>
                         <Button Name="NightModeBtn" Content="🌙" Click="NightModeBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.gece_modu_otomatik}" AutomationProperties.Name="{loc:Translate ui.gece_modu_otomatik}"/>
@@ -157,7 +157,7 @@
                     </StackPanel>
 
                     <!-- Dock'u kendi içine katla/aç -->
-                    <Button Name="DockCollapseBtn" Content="⏶" Click="DockCollapseBtn_Click" Style="{StaticResource IconButton}" Width="26" Margin="4,0,2,0" ToolTip="{loc:Translate ui.dock_u_katla_ac}" AutomationProperties.Name="{loc:Translate ui.dock_u_katla_ac}"/>
+                    <Button Name="DockCollapseBtn" Content="⏷" Click="DockCollapseBtn_Click" Style="{StaticResource IconButton}" Width="26" Margin="4,0,2,0" ToolTip="{loc:Translate ui.dock_u_katla_ac}" AutomationProperties.Name="{loc:Translate ui.dock_u_katla_ac}"/>
                 </StackPanel>
             </Border>
         </StackPanel>
