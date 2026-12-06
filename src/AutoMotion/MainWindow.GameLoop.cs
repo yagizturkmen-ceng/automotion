@@ -130,8 +130,12 @@ namespace AutoMotion
             {
                 double speed = Math.Sqrt(drivenVehicle.VelocityX * drivenVehicle.VelocityX
                                        + drivenVehicle.VelocityY * drivenVehicle.VelocityY);
-                double gearTop = Math.Max(0.1, drivenVehicle.CurrentGearMaxSpeed);
+                // N'de tepe hız tanımsız (0): referans olarak 1. vites kullanılır ve devir yüksüz
+                // motor gibi düşük tutulur.
+                int refGear = drivenVehicle.Gear == 0 ? 1 : drivenVehicle.Gear;
+                double gearTop = Math.Max(0.1, drivenVehicle.GearMaxSpeedFor(refGear));
                 double rpm = Math.Clamp(speed / gearTop, 0, 1);
+                if (drivenVehicle.Gear == 0) rpm *= 0.35;
 
                 // Boşta (N) veya dururken bile motor çalışıyor: rölantide taban bir ses kalır.
                 soundEngine.UpdateEngineTone(drivenVehicle.Type, rpm, 0.55 + rpm * 0.45);
@@ -154,7 +158,7 @@ namespace AutoMotion
                 return;
             }
 
-            double ratio = Math.Clamp(loudestSpeed / Math.Max(0.1, loudest.MaxSpeed * 2.5), 0, 1);
+            double ratio = Math.Clamp(loudestSpeed / Math.Max(0.1, loudest.GearMaxSpeedFor(Math.Max(1, loudest.Gear))), 0, 1);
             // Arka plandaki filo, sürülen araçtan belirgin daha kısık duyulur.
             soundEngine.UpdateEngineTone(loudest.Type, ratio, ratio * 0.5);
         }
@@ -235,7 +239,7 @@ namespace AutoMotion
 
         private void GameLoop_Tick(object sender, EventArgs e)
         {
-            UpdateGearKnobDragPhysics();
+            UpdateGearKnobDragPhysics(gameCore.DeltaFrames);
             UpdatePetContext();
             SyncGearShaftLine();
 
