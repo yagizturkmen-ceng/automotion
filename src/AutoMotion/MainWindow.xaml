@@ -30,7 +30,7 @@
         DragEnter="Window_DragEnter"
         Drop="Window_Drop">
 
-    <Grid UseLayoutRounding="True" SnapsToDevicePixels="True" TextElement.FontFamily="{StaticResource PixelFont}">
+    <Grid UseLayoutRounding="True" SnapsToDevicePixels="True" TextElement.FontFamily="{StaticResource PixelFont}" TextOptions.TextRenderingMode="Aliased">
         <!-- Arka plan ızgarası: eskiden her karede ~60 ayrı Line nesnesi olarak yeniden çiziliyordu
              (144 FPS'te saniyede ~8600 nesne!). Izgara aslında sabit olduğundan artık tek bir
              döşemeli (tiled) fırçayla tek bir dikdörtgen olarak çiziliyor - tema değişmedikçe hiç
@@ -118,9 +118,9 @@
                     <TextBlock Text="🚗" FontSize="15" VerticalAlignment="Center" Margin="8,0,6,0" IsHitTestVisible="False"/>
 
                     <!-- Katlanabilir ikon grubu -->
-                    <StackPanel Name="DockIcons" Orientation="Horizontal">
+                    <StackPanel Name="DockIcons" Orientation="Horizontal" Visibility="Collapsed">
                         <Button Name="ThemeBtn" Content="🎨" Click="ThemeBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.tema_degistir_t}" AutomationProperties.Name="{loc:Translate ui.tema_degistir_t}"/>
-                        <Button Name="SoundBtn" Content="🔊" Click="SoundBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.ses_ac_kapa_m}" AutomationProperties.Name="{loc:Translate ui.ses_ac_kapa_m}"/>
+                        <Button Name="SoundBtn" Content="&#xE767;" FontFamily="Segoe MDL2 Assets" Click="SoundBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.ses_ac_kapa_m}" AutomationProperties.Name="{loc:Translate ui.ses_ac_kapa_m}"/>
                         <Button Name="NightModeBtn" Content="🌙" Click="NightModeBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.gece_modu_otomatik}" AutomationProperties.Name="{loc:Translate ui.gece_modu_otomatik}"/>
                         <Button Name="MusicSyncBtn" Content="🎵" Click="MusicSyncBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.muzik_suspansiyon_senkronu_acik}" AutomationProperties.Name="{loc:Translate ui.muzik_suspansiyon_senkronu_acik}"/>
                         <Button Name="EffectsDensityBtn" Content="🎆" Click="EffectsDensityBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.efekt_yogunlugu_normal}" AutomationProperties.Name="{loc:Translate ui.efekt_yogunlugu_normal}"/>
@@ -128,22 +128,22 @@
 
                         <Rectangle Width="2" Fill="#000000" Margin="4,7"/>
 
-                        <Button Name="SaveBtn" Content="💾" Click="SaveBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.kaydet_ctrls}" AutomationProperties.Name="{loc:Translate ui.kaydet_ctrls}"/>
-                        <Button Name="LoadBtn" Content="📂" Click="LoadBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.yukle_l}" AutomationProperties.Name="{loc:Translate ui.yukle_l}"/>
+                        <Button Name="SaveBtn" Content="&#xE74E;" FontFamily="Segoe MDL2 Assets" Click="SaveBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.kaydet_ctrls}" AutomationProperties.Name="{loc:Translate ui.kaydet_ctrls}"/>
+                        <Button Name="LoadBtn" Content="&#xE8E5;" FontFamily="Segoe MDL2 Assets" Click="LoadBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.yukle_l}" AutomationProperties.Name="{loc:Translate ui.yukle_l}"/>
 
                         <Rectangle Width="2" Fill="#000000" Margin="4,7"/>
 
-                        <Button Name="AddVehicleDockBtn" Content="➕" Click="AddVehicleBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.arac_ekle_r}" AutomationProperties.Name="{loc:Translate ui.arac_ekle_r}"/>
-                        <Button Name="ClearDockBtn" Content="🗑️" Click="ClearBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.temizle_c}" AutomationProperties.Name="{loc:Translate ui.temizle_c}"/>
+                        <Button Name="AddVehicleDockBtn" Content="&#xE710;" FontFamily="Segoe MDL2 Assets" Click="AddVehicleBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.arac_ekle_r}" AutomationProperties.Name="{loc:Translate ui.arac_ekle_r}"/>
+                        <Button Name="ClearDockBtn" Content="&#xE74D;" FontFamily="Segoe MDL2 Assets" Click="ClearBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.temizle_c}" AutomationProperties.Name="{loc:Translate ui.temizle_c}"/>
                         <Button Name="CallVehicleDockBtn" Content="📍" Click="CallVehicleBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.secili_araci_imlece_cagir_q}" AutomationProperties.Name="{loc:Translate ui.secili_araci_imlece_cagir_q}"/>
 
                         <Rectangle Width="2" Fill="#000000" Margin="4,7"/>
 
-                        <Button Name="ExpansionsBtn" Content="🧩" Click="ExpansionsBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.eklentiler_e}" AutomationProperties.Name="{loc:Translate ui.eklentiler_e}"/>
+                        <Button Name="ExpansionsBtn" Content="&#xE713;" FontFamily="Segoe MDL2 Assets" Click="ExpansionsBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.eklentiler_e}" AutomationProperties.Name="{loc:Translate ui.eklentiler_e}"/>
                         <Button Name="MultiMonitorBtn" Content="🖥️" Click="ToggleMultiMonitor_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.coklu_monitor_gezinme_ac_kapat}" AutomationProperties.Name="{loc:Translate ui.coklu_monitor_gezinme_ac_kapat}"/>
                         <Button Name="MiniHudBtn" Content="📟" Click="ToggleMiniHud_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.mini_hud_widget_i_ac_kapat}" AutomationProperties.Name="{loc:Translate ui.mini_hud_widget_i_ac_kapat}"/>
                         <Button Name="AutoMoveBtn" Content="🤖" Click="ToggleAutoMove_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.otomatik_hareket_ac_kapat_a}" AutomationProperties.Name="{loc:Translate ui.otomatik_hareket_ac_kapat_a}"/>
-                        <Button Name="ShortcutsBtn" Content="⌨️🔓" Click="ToggleShortcutsBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.klavye_kisayollari_acik_yazarken_kapatmak_icin}" AutomationProperties.Name="{loc:Translate ui.klavye_kisayollarini_ac_kapat}"/>
+                        <Button Name="ShortcutsBtn" Content="&#xE312;" FontFamily="Segoe MDL2 Assets" Click="ToggleShortcutsBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.klavye_kisayollari_acik_yazarken_kapatmak_icin}" AutomationProperties.Name="{loc:Translate ui.klavye_kisayollarini_ac_kapat}"/>
                         <Button Name="PomodoroBtn" Content="🍅" Opacity="0.4" Click="PomodoroBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.25dk_odak_seansi_baslat_filo_daha}" AutomationProperties.Name="{loc:Translate ui.odak_seansi_baslat_iptal}"/>
                         <Button Name="WpmRaceBtn" Content="⌨️" Opacity="0.4" Click="WpmRaceBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.yazi_yarisi_baslat_ne_kadar_hizli}" AutomationProperties.Name="{loc:Translate ui.yazi_yarisi_baslat_iptal}"/>
 
@@ -151,13 +151,13 @@
 
                         <Button Name="PanelToggleBtn" Content="📋" Click="PanelToggleBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.panelleri_gizle_goster}" AutomationProperties.Name="{loc:Translate ui.panelleri_gizle_goster}"/>
                         <Button Name="ToggleAllUIBtn" Content="👻" Click="ToggleAllUI_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.sadece_araclar_modu_tum_arayuzu_gizle}" AutomationProperties.Name="{loc:Translate ui.sadece_araclar_modu_tum_arayuzu_gizle}"/>
-                        <Button Name="HelpBtn" Content="❓" Click="HelpBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.kisayollar_yardim}" AutomationProperties.Name="{loc:Translate ui.kisayollar_yardim}"/>
-                        <Button Name="MinimizeBtn" Content="🗕" Click="MinimizeBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.kucult}" AutomationProperties.Name="{loc:Translate ui.kucult}"/>
-                        <Button Name="CloseBtn" Content="✕" Click="CloseBtn_Click" Style="{StaticResource IconButtonClose}" ToolTip="{loc:Translate ui.uygulamayi_kapat}" AutomationProperties.Name="{loc:Translate ui.uygulamayi_kapat}"/>
+                        <Button Name="HelpBtn" Content="&#xE897;" FontFamily="Segoe MDL2 Assets" Click="HelpBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.kisayollar_yardim}" AutomationProperties.Name="{loc:Translate ui.kisayollar_yardim}"/>
+                        <Button Name="MinimizeBtn" Content="&#xE921;" FontFamily="Segoe MDL2 Assets" Click="MinimizeBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.kucult}" AutomationProperties.Name="{loc:Translate ui.kucult}"/>
+                        <Button Name="CloseBtn" Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" Click="CloseBtn_Click" Style="{StaticResource IconButtonClose}" ToolTip="{loc:Translate ui.uygulamayi_kapat}" AutomationProperties.Name="{loc:Translate ui.uygulamayi_kapat}"/>
                     </StackPanel>
 
                     <!-- Dock'u kendi içine katla/aç -->
-                    <Button Name="DockCollapseBtn" Content="⏶" Click="DockCollapseBtn_Click" Style="{StaticResource IconButton}" Width="26" Margin="4,0,2,0" ToolTip="{loc:Translate ui.dock_u_katla_ac}" AutomationProperties.Name="{loc:Translate ui.dock_u_katla_ac}"/>
+                    <Button Name="DockCollapseBtn" Content="⏷" Click="DockCollapseBtn_Click" Style="{StaticResource IconButton}" Width="26" Margin="4,0,2,0" ToolTip="{loc:Translate ui.dock_u_katla_ac}" AutomationProperties.Name="{loc:Translate ui.dock_u_katla_ac}"/>
                 </StackPanel>
             </Border>
         </StackPanel>
@@ -228,7 +228,7 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="{loc:Translate ui.toplam_mesafe}" Foreground="#C9D6E8"/>
+                    <TextBlock Text="{loc:Translate ui.toplam_mesafe}" Foreground="#C9D6E8" TextWrapping="Wrap" Margin="0,0,6,0"/>
                     <TextBlock Name="TotalMileageTxt" Text="{loc:Translate ui.0_km}" FontFamily="{StaticResource PixelFont}" Grid.Column="1" Foreground="#95E1D3" FontWeight="Bold"/>
                 </Grid>
 
@@ -237,7 +237,7 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="{loc:Translate ui.oto_kayit_araligi}" Foreground="#C9D6E8" VerticalAlignment="Center"/>
+                    <TextBlock Text="{loc:Translate ui.oto_kayit_araligi}" Foreground="#C9D6E8" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,6,0"/>
                     <ComboBox Name="AutoSaveIntervalCombo" Grid.Column="1" Width="90" SelectedIndex="1" SelectionChanged="AutoSaveIntervalCombo_SelectionChanged">
                         <ComboBoxItem Content="{loc:Translate ui.30_sn}" Tag="30"/>
                         <ComboBoxItem Content="{loc:Translate ui.60_sn}" Tag="60"/>
