@@ -1,0 +1,37 @@
+name: Kurulum paketi
+
+# v* etiketi itilince AutoMotion paketini ve otomatik kurulum exe'sini derleyip
+# GitHub Release'e ekler. README'deki indirme bağlantısı "latest" sürümü kullanır.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  paket:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Uygulamayı yayımla (win-x64, self-contained)
+        run: dotnet publish src/AutoMotion -c Release -o publish/app
+
+      - name: Uygulama paketini ziple
+        shell: pwsh
+        run: Compress-Archive -Path publish/app/* -DestinationPath AutoMotion-win-x64.zip
+
+      - name: Kurulum exe'sini derle (tek dosya)
+        run: dotnet publish tools/installer -c Release -o publish/installer
+
+      - name: Release'e ekle
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            AutoMotion-win-x64.zip
+            publish/installer/AutoMotionKurulum.exe

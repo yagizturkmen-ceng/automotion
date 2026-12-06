@@ -45,6 +45,14 @@ Araçlar kendi başına gezinir, yakıt tüketir, hasar alır, kargo teslim edip
 
 ## Kurulum
 
+### Otomatik kurulum (önerilen)
+
+[**AutoMotionKurulum.exe**](https://github.com/yagizturkmen-ceng/automotion/releases/latest/download/AutoMotionKurulum.exe) dosyasını indirip çift tıklayın. Kurulum aracı en son sürümü indirir, `%LocalAppData%\Programs\AutoMotion` klasörüne açar, Masaüstü ve Başlat menüsü kısayollarını oluşturur. .NET kurulu olması gerekmez.
+
+Tüm sürümler: [Releases sayfası](https://github.com/yagizturkmen-ceng/automotion/releases)
+
+### Kaynak koddan kurulum
+
 Gereksinimler: Windows 10/11, [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
 
 ```bash
