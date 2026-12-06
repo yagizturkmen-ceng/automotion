@@ -408,9 +408,6 @@ namespace AutoMotion.Models
         // Vites (Gear): -1=R (geri), 0=N (boşta, güçsüz), 1-4=D (ileri viteslar, düşük vites güçlü
         // ivme/düşük tepe hız, yüksek vites zayıf ivme/yüksek tepe hız - gerçek şanzıman hissi).
         public bool IsDriven { get; set; }
-
-        /// <summary>Sürüşte kayma oldu; çizim/ses tarafı okuyup sıfırlar.</summary>
-        public bool PendingSkid { get; set; }
         public int Gear { get; set; } = 1;
 
         /// <summary>Bu araç tipinin gerçek şanzımanındaki ileri vites sayısı (otomobil 6, motosiklet
@@ -488,11 +485,7 @@ namespace AutoMotion.Models
         private double GearCoastFrictionMult(int gear)
         {
             double baseMult;
-            if (gear == 0)
-            {
-                baseMult = 0.985; // Boşta: motor gücü yok, araç yuvarlanarak yavaşça durur
-            }
-            else if (gear == -1)
+            if (gear == -1)
             {
                 baseMult = 0.965;
             }
@@ -509,11 +502,7 @@ namespace AutoMotion.Models
         /// göstergesi ve hız göstergesi için kullanılır. Artık eski soyut `MaxSpeed` (AI gezinme hız
         /// tavanı, dokunulmadı) yerine dokrudan gerçekçi `RealTopSpeedKmh` değerinden hesaplanır -
         /// TopGear'da/Range Yüksek'te HUD gerçekten o aracın gerçek km/s tavanını gösterir.</summary>
-        public double CurrentGearMaxSpeed => GearMaxSpeedFor(Gear);
-
-        /// <summary>Verilen vites için tepe hız (piksel/kare). Motor sesi gibi N'de referans gerektiren
-        /// hesaplar bu yolu kullanır.</summary>
-        public double GearMaxSpeedFor(int gear) => (RealTopSpeedKmh / SpeedDisplayScale) * GearMaxSpeedMult(gear);
+        public double CurrentGearMaxSpeed => (RealTopSpeedKmh / SpeedDisplayScale) * GearMaxSpeedMult(Gear);
 
         /// <summary>HUD'daki "km/s" değerine çevirmek için piksel-hızı bu sayıyla çarpılır (bkz.
         /// MainWindow SpeedTxt) - iki tarafta da aynı sabit kullanılmalı ki kalibrasyon tutarlı olsun.</summary>
@@ -526,6 +515,7 @@ namespace AutoMotion.Models
         /// </summary>
         public void ApplyDriveInput(double throttle, double strafe, double dt = 1.0)
         {
+            if (Gear == 0) return; // Boşta (N) - motor gücü tekerleklere/pervaneye iletilmiyor
             if (dt <= 0) dt = 1.0;
 
             double gearAccel = Acceleration * GearAccelMult(Gear) * 2.5;
@@ -587,20 +577,6 @@ namespace AutoMotion.Models
                     // Direksiyon belirgin şekilde çevrildiyse dönüş sinyali yanar.
                     if (Math.Abs(strafe) > 0.35)
                         TriggerSignal(strafe > 0 ? 1 : -1);
-
-                    // Kayma: hızlıyken direksiyon çevrilince tutuş azalır. Hız sıyrılır, gövde
-                    // yana yatar ve yüksek hızda lastik cıyaklama sesi çalınır (PendingSkid).
-                    if (gearMaxSpeed > 0 && Math.Abs(strafe) > 0.2)
-                    {
-                        double speedFrac = Math.Clamp(Math.Abs(VelocityX) / gearMaxSpeed, 0, 1);
-                        double slip = Math.Abs(strafe) * speedFrac;
-                        if (slip > 0.05)
-                        {
-                            VelocityX *= Damp(1.0 - 0.05 * slip, dt);
-                            steerLean *= 1.0 + slip;
-                        }
-                        if (slip > 0.5) PendingSkid = true;
-                    }
                 }
             }
 
@@ -610,14 +586,11 @@ namespace AutoMotion.Models
                 // Tepe hızı aşınca sert bir "duvara çarpma" gibi anında kırpmak yerine, birkaç kare
                 // içinde yumuşakça tepe hıza yaklaştırılır (yumuşak limitleyici) - ani bir üst hız
                 // kaynağından (çarpışma/itme eşyası) gelen fazlalık daha akıcı sönümlenir.
-                // Vites düşürünce tepe hız aniden düşer; sınır kare başına en fazla %3 kadar
-                // kademeli uygulanır, böylece araç gerçek bir motor freni gibi yavaşlar.
-                double excess = speed - gearMaxSpeed;
-                double maxDrop = gearMaxSpeed * 0.03 * dt;
-                double drop = Math.Min(excess * LerpK(0.35, dt), maxDrop);
-                double scale = (speed - drop) / speed;
-                VelocityX *= scale;
-                VelocityY *= scale;
+                double targetX = (VelocityX / speed) * gearMaxSpeed;
+                double targetY = (VelocityY / speed) * gearMaxSpeed;
+                double limitK = LerpK(0.35, dt);
+                VelocityX += (targetX - VelocityX) * limitK;
+                VelocityY += (targetY - VelocityY) * limitK;
             }
 
             // Ağırlık aktarımı (dive/squat): hızlanınca gövde hafifçe arkaya yaslanır (squat),
@@ -1202,8 +1175,9 @@ namespace AutoMotion.Models
                             // duvar sekme mantığında sahte/ani bir geri sekmeye (araç aniden zemine geri
                             // fırlıyormuş gibi bir "ters gitme" hissine) sebep oluyordu. VelocityY (araç
                             // zaten sahip olduğu dikey hız) duvar boyunca tırmanma hızı olarak korunur.
-                            if (X <= Width / 2 + 12) { EdgeSide = -1; X = halfXSmoothed; VelocityX = 0; }
-                            else if (X >= canvasWidth - Width / 2 - 6) { EdgeSide = 1; X = canvasWidth - halfXSmoothed; VelocityX = 0; }
+                            // Yatay hız duvara çarpıp sönmek yerine tırmanma hızına aktarılır (momentum korunur).
+                            if (X <= Width / 2 + 6) { EdgeSide = -1; X = halfXSmoothed; VelocityY = Math.Min(VelocityY, -Math.Abs(VelocityX) * 0.7); VelocityX = 0; }
+                            else if (X >= canvasWidth - Width / 2 - 6) { EdgeSide = 1; X = canvasWidth - halfXSmoothed; VelocityY = Math.Min(VelocityY, -Math.Abs(VelocityX) * 0.7); VelocityX = 0; }
                         }
                         else if (EdgeSide == -1)
                         {
@@ -1216,7 +1190,8 @@ namespace AutoMotion.Models
                             // aracı SOLA, yani tam köşenin içine doğru itiyordu; araç görünürde "geri
                             // gidiyor" ve köşede sıkışıp kalıyormuş gibi davranıyordu. Doğrusu işareti
                             // ÇEVİRMEK: VelocityX = -VelocityY.
-                            if (Y <= Width / 2.0 + 12) { EdgeSide = 2; Y = halfYSmoothed; VelocityX = -VelocityY; VelocityY = 0; }
+                            if (Y <= Width / 2.0 + 6) { EdgeSide = 2; Y = halfYSmoothed; VelocityX = -VelocityY; VelocityY = 0; }
+                            else if (Y >= effectiveFloorY - Width / 2.0 - 6 && VelocityY > 0.5) { EdgeSide = 0; Y = effectiveFloorY - halfYSmoothed; VelocityX = VelocityY * 0.7; VelocityY = 0; }
                             else if (X > halfXSmoothed + 40) { EdgeSide = 0; }
                         }
                         else if (EdgeSide == 1)
@@ -1224,12 +1199,13 @@ namespace AutoMotion.Models
                             // Sağ duvarda tavana tırmanırken (VelocityY negatif) araç SOLA (tavan boyunca
                             // sağ köşeden uzağa) devam etmeli - eskiden işaret burada da ters (VelocityX =
                             // -VelocityY, pozitif çıkıp aracı köşeye geri itiyordu) idi.
-                            if (Y <= Width / 2.0 + 12) { EdgeSide = 2; Y = halfYSmoothed; VelocityX = VelocityY; VelocityY = 0; }
+                            if (Y <= Width / 2.0 + 6) { EdgeSide = 2; Y = halfYSmoothed; VelocityX = VelocityY; VelocityY = 0; }
+                            else if (Y >= effectiveFloorY - Width / 2.0 - 6 && VelocityY > 0.5) { EdgeSide = 0; Y = effectiveFloorY - halfYSmoothed; VelocityX = -VelocityY * 0.7; VelocityY = 0; }
                             else if (X < canvasWidth - halfXSmoothed - 40) { EdgeSide = 0; }
                         }
                         else if (EdgeSide == 2)
                         {
-                            if (X <= Width / 2 + 12) { EdgeSide = -1; X = halfXSmoothed; VelocityY = -VelocityX; VelocityX = 0; }
+                            if (X <= Width / 2 + 6) { EdgeSide = -1; X = halfXSmoothed; VelocityY = -VelocityX; VelocityX = 0; }
                             else if (X >= canvasWidth - Width / 2 - 6) { EdgeSide = 1; X = canvasWidth - halfXSmoothed; VelocityY = VelocityX; VelocityX = 0; }
                             else if (Y > halfYSmoothed + 40) { EdgeSide = 0; }
                         }
@@ -1322,7 +1298,7 @@ namespace AutoMotion.Models
                             // (0.98) üzerine bindiğinde iki ayrı sürtünme sistemi sessizce çakışıp
                             // gaz tepkisini beklenenden zayıf, vites farkını (M-08/coast) fark
                             // edilmez hale getiriyordu. Sürüşte bu satır artık atlanıyor.
-                            if (!IsDriven || Gear == 0) VelocityX *= Damp(friction, dt); // Yerde sürtünme ile yavaşlama
+                            if (!IsDriven) VelocityX *= Damp(friction, dt); // Yerde sürtünme ile yavaşlama
                         }
                     }
                     else if (EdgeSide == 2)
@@ -1337,7 +1313,7 @@ namespace AutoMotion.Models
                         else
                         {
                             Y = ceilingY;
-                            if (Math.Abs(VelocityY) > 1.5)
+                            if (Math.Abs(VelocityY) > 3.0)
                             {
                                 // Ezilme, ÇARPMA anındaki hızdan hesaplanır - sekme sönümü
                                 // uygulandıktan SONRAKİ hızdan değil. Eskiden sıra tersti: sert bir
@@ -1351,7 +1327,7 @@ namespace AutoMotion.Models
                             {
                                 VelocityY = 0;
                             }
-                            if (!IsDriven || Gear == 0) VelocityX *= Damp(friction, dt);
+                            if (!IsDriven) VelocityX *= Damp(friction, dt);
                         }
                     }
                     else
@@ -1367,7 +1343,9 @@ namespace AutoMotion.Models
                         else
                         {
                             X = wallX;
-                            if (Math.Abs(VelocityX) > 1.5)
+                            // Eşik 1.5'ten 3.0'a: yerçekiminin her karede biriktirdiği küçük hız artık
+                            // sekme döngüsü (titreme) başlatmıyor; yalnızca gerçek çarpmalar seker.
+                            if (Math.Abs(VelocityX) > 3.0)
                             {
                                 ApplyGroundSquash(Math.Abs(VelocityX));
                                 ApplySuspensionImpact(Math.Abs(VelocityX));
@@ -1393,7 +1371,7 @@ namespace AutoMotion.Models
                         if (edgeSpeed < 0.3) cornerStuckTimer += dt / 60.0;
                         else cornerStuckTimer = 0;
 
-                        if (cornerStuckTimer > 8.0)
+                        if (cornerStuckTimer > 3.0)
                         {
                             cornerStuckTimer = 0;
                             // Doğrudan "EdgeSide = 0" DEĞİL: gövde açısı da zemine döndürülmeli
