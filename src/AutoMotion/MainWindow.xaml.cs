@@ -691,7 +691,9 @@ namespace AutoMotion
                 // Başarım Ödülü: kazanılan başarım sadece bir bildirim olarak kalmaz, seçili
                 // (yoksa rastgele) bir aracın kaportasına kalıcı bir "paint" (parlak kontur) olarak
                 // işlenir (önceden "sticker"/parıltı kullanılıyordu, kullanıcı isteğiyle kaldırıldı).
-                var targetVehicle = selectedVehicle ?? gameCore.AutoMotions.FirstOrDefault();
+                // Yeni doğan araçlara boya uygulanmaz (kendi rengiyle doğsun); ödül yerleşik bir araca gider.
+                var targetVehicle = (selectedVehicle != null && selectedVehicle.SpawnProgress >= 1.0 ? selectedVehicle : null)
+                    ?? gameCore.AutoMotions.FirstOrDefault(v => v.SpawnProgress >= 1.0);
                 if (targetVehicle != null && targetVehicle.PaintHue < 0)
                 {
                     targetVehicle.Paint(Vehicle.PickPaintHue(-1));

@@ -37,7 +37,7 @@ public partial class MainWindow
                 a.VelocityY -= 2.0;
                 b.VelocityY -= 2.0;
 
-                if (PetEncounterRules.CanGreet(lastEncounterToastUtc, now, PetEncounterRules.BubbleCooldown))
+                if (PetEncounterRules.CanGreet(lastEncounterToastUtc, now, PetEncounterRules.GreetCooldown))
                 {
                     lastEncounterToastUtc = now;
                     ShowToast(Loc.T("pet.encounter"));

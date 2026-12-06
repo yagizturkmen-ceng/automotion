@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -293,9 +293,10 @@ namespace AutoMotion
         // değiştiği için her panel için ayrı düzen çalışması gerekmez.
         // ─────────────────────────────────────────────────────────────────────────────────────────
 
-        private const double MinPanelScale = 0.7;
-        private const double MaxPanelScale = 1.6;
-        private const double PanelScaleStep = 0.1;
+        // 8 px piksel ızgarası: ölçek 0.25'in katları olmalı ki yazı boyutları tam piksele oturup bulanıklaşmasın.
+        private const double MinPanelScale = 0.75;
+        private const double MaxPanelScale = 1.5;
+        private const double PanelScaleStep = 0.25;
 
         private readonly Dictionary<Border, double> panelScales = new();
 
@@ -306,7 +307,7 @@ namespace AutoMotion
         {
             if (panel == null) return;
 
-            scale = Math.Clamp(scale, MinPanelScale, MaxPanelScale);
+            scale = Math.Clamp(Math.Round(scale * 4) / 4.0, MinPanelScale, MaxPanelScale);
             panelScales[panel] = scale;
 
             // LayoutTransform (RenderTransform DEĞİL): düzen sistemi ölçeklenmiş boyutu hesaba katar,
