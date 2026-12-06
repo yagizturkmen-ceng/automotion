@@ -1175,8 +1175,9 @@ namespace AutoMotion.Models
                             // duvar sekme mantığında sahte/ani bir geri sekmeye (araç aniden zemine geri
                             // fırlıyormuş gibi bir "ters gitme" hissine) sebep oluyordu. VelocityY (araç
                             // zaten sahip olduğu dikey hız) duvar boyunca tırmanma hızı olarak korunur.
-                            if (X <= Width / 2 + 6) { EdgeSide = -1; X = halfXSmoothed; VelocityX = 0; }
-                            else if (X >= canvasWidth - Width / 2 - 6) { EdgeSide = 1; X = canvasWidth - halfXSmoothed; VelocityX = 0; }
+                            // Yatay hız duvara çarpıp sönmek yerine tırmanma hızına aktarılır (momentum korunur).
+                            if (X <= Width / 2 + 6) { EdgeSide = -1; X = halfXSmoothed; VelocityY = Math.Min(VelocityY, -Math.Abs(VelocityX) * 0.7); VelocityX = 0; }
+                            else if (X >= canvasWidth - Width / 2 - 6) { EdgeSide = 1; X = canvasWidth - halfXSmoothed; VelocityY = Math.Min(VelocityY, -Math.Abs(VelocityX) * 0.7); VelocityX = 0; }
                         }
                         else if (EdgeSide == -1)
                         {
@@ -1190,6 +1191,7 @@ namespace AutoMotion.Models
                             // gidiyor" ve köşede sıkışıp kalıyormuş gibi davranıyordu. Doğrusu işareti
                             // ÇEVİRMEK: VelocityX = -VelocityY.
                             if (Y <= Width / 2.0 + 6) { EdgeSide = 2; Y = halfYSmoothed; VelocityX = -VelocityY; VelocityY = 0; }
+                            else if (Y >= effectiveFloorY - Width / 2.0 - 6 && VelocityY > 0.5) { EdgeSide = 0; Y = effectiveFloorY - halfYSmoothed; VelocityX = VelocityY * 0.7; VelocityY = 0; }
                             else if (X > halfXSmoothed + 40) { EdgeSide = 0; }
                         }
                         else if (EdgeSide == 1)
@@ -1198,6 +1200,7 @@ namespace AutoMotion.Models
                             // sağ köşeden uzağa) devam etmeli - eskiden işaret burada da ters (VelocityX =
                             // -VelocityY, pozitif çıkıp aracı köşeye geri itiyordu) idi.
                             if (Y <= Width / 2.0 + 6) { EdgeSide = 2; Y = halfYSmoothed; VelocityX = VelocityY; VelocityY = 0; }
+                            else if (Y >= effectiveFloorY - Width / 2.0 - 6 && VelocityY > 0.5) { EdgeSide = 0; Y = effectiveFloorY - halfYSmoothed; VelocityX = -VelocityY * 0.7; VelocityY = 0; }
                             else if (X < canvasWidth - halfXSmoothed - 40) { EdgeSide = 0; }
                         }
                         else if (EdgeSide == 2)
@@ -1310,7 +1313,7 @@ namespace AutoMotion.Models
                         else
                         {
                             Y = ceilingY;
-                            if (Math.Abs(VelocityY) > 1.5)
+                            if (Math.Abs(VelocityY) > 3.0)
                             {
                                 // Ezilme, ÇARPMA anındaki hızdan hesaplanır - sekme sönümü
                                 // uygulandıktan SONRAKİ hızdan değil. Eskiden sıra tersti: sert bir
@@ -1340,7 +1343,9 @@ namespace AutoMotion.Models
                         else
                         {
                             X = wallX;
-                            if (Math.Abs(VelocityX) > 1.5)
+                            // Eşik 1.5'ten 3.0'a: yerçekiminin her karede biriktirdiği küçük hız artık
+                            // sekme döngüsü (titreme) başlatmıyor; yalnızca gerçek çarpmalar seker.
+                            if (Math.Abs(VelocityX) > 3.0)
                             {
                                 ApplyGroundSquash(Math.Abs(VelocityX));
                                 ApplySuspensionImpact(Math.Abs(VelocityX));
@@ -1366,7 +1371,7 @@ namespace AutoMotion.Models
                         if (edgeSpeed < 0.3) cornerStuckTimer += dt / 60.0;
                         else cornerStuckTimer = 0;
 
-                        if (cornerStuckTimer > 8.0)
+                        if (cornerStuckTimer > 3.0)
                         {
                             cornerStuckTimer = 0;
                             // Doğrudan "EdgeSide = 0" DEĞİL: gövde açısı da zemine döndürülmeli
