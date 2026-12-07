@@ -12,6 +12,10 @@
 ![Tests](https://img.shields.io/badge/tests-395-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
+<br>
+
+<img src="docs/images/filo.png" alt="AutoMotion araç filosu" width="720" />
+
 </div>
 
 ---
@@ -35,6 +39,12 @@ Araçlar kendi başına gezinir, yakıt tüketir, hasar alır, kargo teslim edip
 | **Kalıcılık** | JSON kayıt sistemi (diske zorlanmış atomik yazım), ayarlanabilir otomatik kayıt, kayıt yönetim ekranı |
 | **Entegrasyon** | Sistem tepsisi, mini HUD widget'ı, MQTT ile IoT filo telemetrisi (Home Assistant / Mosquitto), Steamworks |
 | **Yerelleştirme** | Türkçe, İngilizce ve Almanca arayüz, anlık dil değişimi |
+
+## Araçlar
+
+Uygulamadaki araçlardan bir bölümü (görseller `src/AutoMotion/Assets/Vehicles/` altında):
+
+![AutoMotion araçları](docs/images/araclar.png)
 
 ## Teknolojiler
 
