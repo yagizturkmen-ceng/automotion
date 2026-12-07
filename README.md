@@ -40,6 +40,19 @@ Araçlar kendi başına gezinir, yakıt tüketir, hasar alır, kargo teslim edip
 | **Entegrasyon** | Sistem tepsisi, mini HUD widget'ı, MQTT ile IoT filo telemetrisi (Home Assistant / Mosquitto), Steamworks |
 | **Yerelleştirme** | Türkçe, İngilizce ve Almanca arayüz, anlık dil değişimi |
 
+## Ekran Görüntüleri
+
+<p align="center">
+  <img src="docs/images/arac-cubugu.png" alt="Üst araç çubuğu" width="820" />
+</p>
+
+<table>
+  <tr>
+    <td align="center" width="30%"><img src="docs/images/panel.png" alt="Kontrol paneli" /><br><sub>Kontrol paneli</sub></td>
+    <td align="center"><img src="docs/images/arac-galerisi.png" alt="Araç paketi ve ekipman galerisi" /><br><sub>Araç paketi ve ekipman galerisi</sub></td>
+  </tr>
+</table>
+
 ## Araçlar
 
 Uygulamadaki araçlardan bir bölümü (görseller `src/AutoMotion/Assets/Vehicles/` altında):
