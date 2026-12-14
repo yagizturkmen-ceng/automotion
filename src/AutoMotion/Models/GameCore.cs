@@ -261,7 +261,7 @@ namespace AutoMotion.Models
             AutoMotions.Clear();
             foreach (var vehicleData in saveData.Vehicles ?? new List<AutoMotionData>())
             {
-                // Marka yapıcıya verilmeli: markaya özgü gerçek boy (RealLengthMetres) taban
+                // Marka yapıcıya verilmeli: markaya özgü gerçek ölçü (RealDimensions) taban
                 // ölçüyü yapıcıda belirliyor, sonradan atanan Brand boyu değiştirmiyor.
                 var vehicle = new Vehicle(vehicleData.X, vehicleData.Y, vehicleData.Type,
                     VehicleVisuals.MigrateBrandKey(vehicleData.Type, vehicleData.Brand ?? ""));

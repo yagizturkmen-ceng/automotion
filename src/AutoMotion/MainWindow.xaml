@@ -526,12 +526,24 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Devir (RPM) göstergesi: geçerli vitesin tepe hızına ne kadar yaklaşıldığını
-                     yeşilden kırmızıya geçen bir barla gösterir - gerçek bir takometre hissi verir. -->
-                <Border Background="#000000" BorderThickness="2" BorderBrush="#000000" Height="10" Width="148" Margin="0,0,0,10" ClipToBounds="True">
-                    <Grid HorizontalAlignment="Left">
-                        <Rectangle Name="RpmBarFill" Width="0" HorizontalAlignment="Left" Fill="#39FF14"/>
-                    </Grid>
+                <TextBlock Name="GearboxTypeTxt" Text="" FontSize="8" Foreground="#8FA3BF" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,6"/>
+
+                <!-- Analog devir saati: ibre motorun GERÇEK devrini (Vehicle.EngineRpm) gösterir. Kadran,
+                     kırmızı bölge ve birim araç türünün motoruna göre kod tarafında çizilir (bkz.
+                     BuildTachometer): dizel kamyonda 3000, sportif motosiklette 15000 dev/dk biter. -->
+                <Border Background="#05090F" BorderThickness="2" BorderBrush="#1E2C40" CornerRadius="6" Padding="2" Margin="0,0,0,8" HorizontalAlignment="Center">
+                    <Canvas Name="TachoCanvas" Width="148" Height="84" ClipToBounds="True">
+                        <Canvas Name="TachoDialCanvas" IsHitTestVisible="False"/>
+                        <TextBlock Name="TachoUnitTxt" Text="" FontSize="7" Foreground="#8FA3BF" Canvas.Top="38" Width="148" TextAlignment="Center" IsHitTestVisible="False"/>
+                        <TextBlock Name="TachoRpmTxt" Text="0" FontFamily="{StaticResource PixelFont}" FontSize="8" Foreground="#C9D6E8" Canvas.Top="70" Width="148" TextAlignment="Center" IsHitTestVisible="False"/>
+                        <Ellipse Name="TachoShiftLight" Width="9" Height="9" Canvas.Left="134" Canvas.Top="4" Fill="#3A0A0A" Stroke="#000000" StrokeThickness="1" IsHitTestVisible="False"/>
+                        <Line Name="TachoNeedle" X1="74" Y1="62" X2="74" Y2="14" Stroke="#FF5A3C" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Triangle" IsHitTestVisible="False">
+                            <Line.RenderTransform>
+                                <RotateTransform x:Name="TachoNeedleRotate" Angle="-110" CenterX="74" CenterY="62"/>
+                            </Line.RenderTransform>
+                        </Line>
+                        <Ellipse Width="10" Height="10" Canvas.Left="69" Canvas.Top="57" Fill="#2A3F5F" Stroke="#000000" StrokeThickness="1" IsHitTestVisible="False"/>
+                    </Canvas>
                 </Border>
 
                 <!-- Range (Aralık) Anahtarı: sadece 12 viteslik kamyon/otobüs gibi Range-splitter'lı
@@ -556,8 +568,12 @@
                 <!-- Gerçekçi H-pattern vites kolu: fare ile sürüklenen 3D görünümlü bir topuz,
                      metal bir H-yuvası üzerinde vites konumlarına oturur. Sürükleme bırakıldığında
                      en yakın geçerli vitese "klik" hissiyle kilitlenir. -->
-                <Border Background="#0A1626" BorderThickness="2" BorderBrush="#000000" CornerRadius="4" Padding="4" HorizontalAlignment="Center">
+                <Border Name="GearShifterFrame" Background="#0A1626" BorderThickness="2" BorderBrush="#000000" CornerRadius="4" Padding="4" HorizontalAlignment="Center">
                     <Canvas Name="GearShifterCanvas" Width="155" Height="150" Background="Transparent">
+                        <!-- Şanzıman türüne göre değişen gövde: H-plakası, kamyon menzil plakası, traktör
+                             kutusu, motosiklet ayak pedalı, bisiklet kolu, tren gaz kadranı ya da helikopter
+                             kolektif kolu kod tarafında (BuildGearboxSkin) buraya çizilir. -->
+                        <Canvas Name="GearDecorCanvas" IsHitTestVisible="False"/>
                         <!-- H-yuva/sekans çizgisi: araç tipine ve gerçek vites sayısına (TopGear) göre
                              kod tarafında (BuildGearSlots) dinamik olarak çiziliyor - 6 viteslik bir
                              otomobil ile 8 viteslik bir traktörün yuva genişliği farklı olmalı. -->
@@ -579,30 +595,40 @@
                              (animasyonla kayarken, sürüklenirken, salınırken) kol onu takip edip eğilir.
                              Knob'un ALTINDA kalması için Z-sırası burada, Ellipse'ten ÖNCE. -->
                         <Ellipse Name="GearBootBase" Width="34" Height="14" Canvas.Left="33" Canvas.Top="135" Fill="#0A0F18" Stroke="#000000" StrokeThickness="1.5"/>
+                        <!-- Kauçuk körük: kol eğildikçe tabandan kola doğru daralan kısmı her karede yeniden
+                             hesaplanır (bkz. SyncGearShaftLine). Yalnızca H tipi şanzımanlarda görünür. -->
+                        <Polygon Name="GearBootPath" Fill="#141A24" Stroke="#000000" StrokeThickness="1" IsHitTestVisible="False"
+                                 Points="35,142 65,142 54,110 46,110"/>
                         <Line Name="GearShaftLineShadow" X1="50" Y1="72" X2="50" Y2="140" Stroke="#000000" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Opacity="0.35" IsHitTestVisible="False"/>
                         <Line Name="GearShaftLine" X1="50" Y1="72" X2="50" Y2="140" Stroke="#7C8CA6" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" IsHitTestVisible="False"/>
                         <Line Name="GearShaftHighlight" X1="48.5" Y1="74" X2="48.5" Y2="136" Stroke="#C9D6E8" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Opacity="0.5" IsHitTestVisible="False"/>
 
-                        <!-- Vites topuzu: radyal degrade ile 3D metal/kauçuk his, sürüklenebilir -->
-                        <Ellipse Name="GearKnob" Width="26" Height="26" Canvas.Left="37" Canvas.Top="59" Cursor="Hand"
-                                 MouseLeftButtonDown="GearKnob_MouseLeftButtonDown" MouseMove="GearKnob_MouseMove" MouseLeftButtonUp="GearKnob_MouseLeftButtonUp">
-                            <Ellipse.RenderTransform>
+                        <!-- Vites topuzu: şekli ve rengi şanzıman türüne göre kod tarafında değişir (yuvarlak
+                             deri topuz, menzil dilli kamyon topuzu, kauçuk ayak pedalı, tren gaz kolu sapı...). -->
+                        <Grid Name="GearKnob" Width="26" Height="26" Canvas.Left="37" Canvas.Top="59" Cursor="Hand" Background="Transparent"
+                              MouseLeftButtonDown="GearKnob_MouseLeftButtonDown" MouseMove="GearKnob_MouseMove" MouseLeftButtonUp="GearKnob_MouseLeftButtonUp">
+                            <Grid.RenderTransform>
                                 <TransformGroup>
                                     <ScaleTransform x:Name="GearKnobScale" ScaleX="1" ScaleY="1" CenterX="13" CenterY="13"/>
                                     <RotateTransform x:Name="GearKnobRotate" Angle="0" CenterX="13" CenterY="13"/>
                                 </TransformGroup>
-                            </Ellipse.RenderTransform>
-                            <Ellipse.Fill>
-                                <RadialGradientBrush GradientOrigin="0.35,0.3" Center="0.4,0.35" RadiusX="0.8" RadiusY="0.8">
-                                    <GradientStop Color="#FFE66D" Offset="0"/>
-                                    <GradientStop Color="#C9922A" Offset="0.55"/>
-                                    <GradientStop Color="#3A2408" Offset="1"/>
-                                </RadialGradientBrush>
-                            </Ellipse.Fill>
-                            <Ellipse.Effect>
+                            </Grid.RenderTransform>
+                            <Grid.Effect>
                                 <DropShadowEffect Color="#000000" BlurRadius="8" ShadowDepth="2" Opacity="0.6"/>
-                            </Ellipse.Effect>
-                        </Ellipse>
+                            </Grid.Effect>
+                            <Border Name="GearKnobBody" CornerRadius="13" BorderBrush="#000000" BorderThickness="1">
+                                <Border.Background>
+                                    <RadialGradientBrush GradientOrigin="0.35,0.3" Center="0.4,0.35" RadiusX="0.8" RadiusY="0.8">
+                                        <GradientStop Color="#FFE66D" Offset="0"/>
+                                        <GradientStop Color="#C9922A" Offset="0.55"/>
+                                        <GradientStop Color="#3A2408" Offset="1"/>
+                                    </RadialGradientBrush>
+                                </Border.Background>
+                            </Border>
+                            <!-- Kamyon topuzunun yanındaki menzil (Düşük/Yüksek) dili -->
+                            <Border Name="GearKnobRangeTab" Width="6" Height="12" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="-3,0,0,0"
+                                    CornerRadius="2" Background="#FBCA1F" BorderBrush="#000000" BorderThickness="1" Visibility="Collapsed"/>
+                        </Grid>
                     </Canvas>
                 </Border>
 
@@ -613,6 +639,7 @@
                     </TextBlock.RenderTransform>
                 </TextBlock>
                 <TextBlock Text="{loc:Translate ui.wasd_ok_sur}" FontSize="7" Foreground="#C9D6E8" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                <TextBlock Text="{loc:Translate ui.q_e_vites_r_geri}" FontSize="7" Foreground="#C9D6E8" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                 <TextBlock Text="{loc:Translate ui.h_korna_tab_degistir}" FontSize="7" Foreground="#C9D6E8" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center"/>
                 <TextBlock Text="{loc:Translate ui.bosluk_cik}" FontSize="7" Foreground="#C9D6E8" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center"/>
                 </StackPanel>

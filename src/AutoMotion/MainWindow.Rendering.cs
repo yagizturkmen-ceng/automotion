@@ -1539,8 +1539,10 @@ namespace AutoMotion
                     double onScreenPxPerMetre = Vehicle.PixelsPerMetre * vehicle.Scale * 1.8;
                     double trailerDisplayWidth, trailerDisplayHeight;
 
-                    if (Vehicle.TrailerRealLengthMetres.TryGetValue(vehicle.TrailerType, out double trailerMetres)
-                        && trailerVisual.AspectRatio > 0)
+                    double trailerMetres = trailerVisual.AspectRatio > 0
+                        ? Vehicle.TrailerDrawLengthMetres(vehicle.TrailerType, trailerVisual.AspectRatio)
+                        : double.NaN;
+                    if (!double.IsNaN(trailerMetres))
                     {
                         trailerDisplayWidth = trailerMetres * onScreenPxPerMetre;
                         trailerDisplayHeight = trailerDisplayWidth / trailerVisual.AspectRatio;

@@ -1,0 +1,92 @@
+using AutoMotion.Models;
+using AutoMotion.Utilities;
+
+namespace AutoMotion.Tests;
+
+/// <summary>Vitese bağlı ivmelenme, araç türüne göre vites kutusu ve motor sesi.</summary>
+public class DrivetrainTests
+{
+    public static IEnumerable<object[]> Types =>
+        new[] { "car", "truck", "bus", "motorcycle", "bike", "tractor", "train", "helicopter" }.Select(t => new object[] { t });
+
+    /// <summary>Düşük vites daha çok çeker ama daha erken tavan yapar: her üst vitesin tepe hızı
+    /// bir öncekinden yüksek, ivme çarpanı ise düşük olmalı.</summary>
+    [Theory]
+    [MemberData(nameof(Types))]
+    public void LowerGears_PullHarder_HigherGears_GoFaster(string type)
+    {
+        var d = Drivetrain.For(type);
+        double top = new Vehicle(0, 0, type).RealTopSpeedKmh;
+        for (int g = 2; g <= d.ForwardGears; g++)
+        {
+            Assert.True(Drivetrain.GearTopSpeedKmh(d, g, true, top) >= Drivetrain.GearTopSpeedKmh(d, g - 1, true, top), $"{type} {g}. vites");
+            // Kademeli kollarda (tren, helikopter) üst kademe daha çok güç demektir.
+            double now = Drivetrain.AccelMultiplier(d, g, true), before = Drivetrain.AccelMultiplier(d, g - 1, true);
+            Assert.True(d.NotchControl ? now >= before : now <= before, $"{type} {g}. vites ivmesi");
+        }
+    }
+
+    /// <summary>Kamyonun düşük menzili aynı viteste daha yavaş ama daha güçlü olmalı.</summary>
+    [Fact]
+    public void TruckLowRange_IsSlowerAndStronger()
+    {
+        var d = Drivetrain.For("truck");
+        Assert.True(Drivetrain.GearTopSpeedKmh(d, 3, false, 120) < Drivetrain.GearTopSpeedKmh(d, 3, true, 120));
+        Assert.True(Drivetrain.AccelMultiplier(d, 3, false) > Drivetrain.AccelMultiplier(d, 3, true));
+    }
+
+    /// <summary>Motor gücü devre bağlı: rölantide zayıf, tork tepesinde tam, devir sınırının
+    /// üstünde kesilir.</summary>
+    [Fact]
+    public void TorqueCurve_PeaksInTheMiddle_AndCutsAtTheLimiter()
+    {
+        var d = Drivetrain.For("car");
+        Assert.True(Drivetrain.TorqueFactor(d, d.IdleRpm) < Drivetrain.TorqueFactor(d, d.PeakTorqueRpm));
+        Assert.Equal(0, Drivetrain.TorqueFactor(d, d.RedlineRpm * 1.05), precision: 3);
+    }
+
+    /// <summary>Her türün vites kutusunda her vitese bir yuva var ve hepsi kutunun içinde;
+    /// geri vites ayak/el vitesinde yok, H düzeninde ve kademeli kollarda var.</summary>
+    [Theory]
+    [MemberData(nameof(Types))]
+    public void GearboxLayout_HasASlotForEveryGear_InsideTheBox(string type)
+    {
+        var d = Drivetrain.For(type);
+        var layout = GearboxLayout.Build(d.Style, d.ForwardGears);
+        for (int g = 0; g <= d.ForwardGears; g++) Assert.True(layout.Slots.ContainsKey(g), $"{type}: {g} yok");
+        Assert.Equal(d.HasReverse, layout.Slots.ContainsKey(-1));
+        foreach (var s in layout.Slots.Values)
+        {
+            Assert.InRange(s.X, 0, layout.CanvasWidth - GearboxLayout.KnobSize);
+            Assert.InRange(s.Y, 0, layout.CanvasHeight - GearboxLayout.KnobSize);
+        }
+        Assert.Equal(layout.OrderedGears[^1], layout.Step(layout.OrderedGears[^1], +1));
+    }
+
+    /// <summary>Motor sesinin perdesi ateşleme sıklığından gelir: 4 silindirli, 4 zamanlı bir
+    /// motor 6000 dev/dk'da saniyede 200 kez ateşler.</summary>
+    [Fact]
+    public void FiringFrequency_FollowsCylindersAndStrokes()
+    {
+        var four = new EngineVoice { Cylinders = 4 };
+        var twoStroke = new EngineVoice { Cylinders = 4, TwoStroke = true };
+        Assert.Equal(200, EngineVoice.FiringFrequency(four, 6000), precision: 6);
+        Assert.Equal(400, EngineVoice.FiringFrequency(twoStroke, 6000), precision: 6);
+    }
+
+    /// <summary>Sentezlenen motor sesi duyulur ama hiçbir örnek -1..1 dışına taşmaz.</summary>
+    [Theory]
+    [InlineData("car")]
+    [InlineData("truck")]
+    [InlineData("helicopter")]
+    public void EngineSynth_IsAudible_AndStaysInRange(string type)
+    {
+        var synth = new EngineSynth(44100);
+        var voice = EngineVoice.For(type);
+        synth.Set(voice, voice.RedlineRpm, 1, 1);
+        var buf = new float[44100 / 4];
+        synth.Render(buf, 0, buf.Length);
+        Assert.All(buf, x => Assert.InRange(x, -1f, 1f));
+        Assert.True(buf.Max(x => Math.Abs(x)) > 0.05f, "motor sesi neredeyse sessiz");
+    }
+}
