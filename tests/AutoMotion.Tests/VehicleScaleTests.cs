@@ -67,7 +67,7 @@ public class VehicleScaleTests
 
     /// <summary>
     /// Marka görselli araçlar gerçek uzunluk VE yüksekliğe oturur: görsel esnetilmediği için
-    /// ikisi birden birebir tutamaz, hata ikisine eşit paylaşılır (bkz. Vehicle.FittedLengthMetres).
+    /// ikisi birden birebir tutamaz, uzunluğa ağırlık verilerek oturtulur (bkz. Vehicle.FittedLengthMetres).
     /// Çizim tarzı en tıknaz olan otobüslerde bile sapma %20'yi geçmemeli.
     /// </summary>
     [Fact]
