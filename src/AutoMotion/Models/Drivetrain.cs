@@ -249,6 +249,13 @@ namespace AutoMotion.Models
         }
 
         /// <summary>
+        /// Sürüşe başlarken takılan vites. Traktörün ilk vitesleri sürünme (tarla işi) vitesleridir,
+        /// gerçek bir traktör yolda 4. vitesten kalkar; diğer araçlar 1'den başlar.
+        /// </summary>
+        public static int StartGear(DrivetrainSpec s) =>
+            s.Style == GearboxStyle.Tractor ? Math.Min(4, s.ForwardGears) : 1;
+
+        /// <summary>
         /// Otomatik vites seçimi (yapay zekâyla gezen araçlar için, motor sesi ve gösterge): devri
         /// rölantinin biraz üstünde tutan en yüksek vitesi seçer.
         /// </summary>
