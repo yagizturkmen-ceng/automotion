@@ -226,7 +226,7 @@
   "ui.bu_kaydi_sil": "Diesen Spielstand löschen",
   "ui.bu_kaydi_yukle": "Diesen Spielstand laden",
   "ui.buraya_mesaj_icerigi_gelecek": "Hier steht der Nachrichteninhalt.",
-  "ui.buy_fuel_price": "⛽ Sprit ${0}",
+  "ui.buy_fuel_free": "⛽ Sprit (gratis)",
   "ui.buyut": "Vergrößern",
   "ui.c_temizle": "C: Leeren",
   "ui.carpisma_efekti": "Kollisionsfunken",

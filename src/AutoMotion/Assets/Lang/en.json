@@ -226,7 +226,7 @@
   "ui.bu_kaydi_sil": "Delete this save",
   "ui.bu_kaydi_yukle": "Load this save",
   "ui.buraya_mesaj_icerigi_gelecek": "Message content goes here.",
-  "ui.buy_fuel_price": "⛽ Fuel ${0}",
+  "ui.buy_fuel_free": "⛽ Fuel (free)",
   "ui.buyut": "Enlarge",
   "ui.c_temizle": "C: Clear",
   "ui.carpisma_efekti": "Collision sparks",

@@ -325,15 +325,8 @@ namespace AutoMotion
             TryPurchase(fuel);
         }
 
-        /// <summary>
-        /// Borsa Tipi Yakıt Fiyatları: yakıt fiyatı sabit değil, zamanla yavaşça dalgalanır
-        /// (~%40 aralığında sinüs eğrisi) - ucuzken stoklama stratejisi mantıklı hale gelir.
-        /// </summary>
-        private int CurrentFuelPrice()
-        {
-            double multiplier = 1.0 + Math.Sin(gameCore.GameTime * 0.0025) * 0.4;
-            return Math.Max(3, (int)Math.Round(10 * multiplier));
-        }
+        /// <summary>Yakıt ücretsiz (bkz. FuelRules.Price).</summary>
+        private static int CurrentFuelPrice() => FuelRules.Price;
 
         private void AddRepairBtn_Click(object sender, RoutedEventArgs e)
         {

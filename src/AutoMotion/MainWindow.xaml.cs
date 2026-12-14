@@ -141,6 +141,9 @@ namespace AutoMotion
         private static readonly Brush HeadlightBeamBrushLeft = CreateBeamBrush(new Point(1, 0.5), new Point(0, 0.5));
         private static readonly Brush HeadlightGlowBrush = CreateFrozenRadialBrush3(
             Color.FromArgb(255, 255, 255, 255), Color.FromArgb(200, 255, 248, 210), Color.FromArgb(0, 255, 240, 190));
+        /// <summary>Far camının göz alan beyaz çekirdeği (gövdenin üstünde çizilir).</summary>
+        private static readonly Brush LampCoreWhiteBrush = CreateFrozenRadialBrush3(
+            Color.FromArgb(255, 255, 255, 255), Color.FromArgb(235, 255, 252, 236), Color.FromArgb(0, 255, 246, 214));
         private static readonly Brush LampCoreRedBrush = CreateFrozenRadialBrush3(
             Color.FromArgb(255, 255, 220, 210), Color.FromArgb(255, 255, 60, 50), Color.FromArgb(0, 200, 0, 0));
         /// <summary>Farın yere düşen ışık havuzu ve fren lambasının yerdeki kırmızı yansıması.</summary>
