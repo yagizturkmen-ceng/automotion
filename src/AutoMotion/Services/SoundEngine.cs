@@ -144,23 +144,23 @@ namespace AutoMotion.Services
                 WaveSynth.RenderTone(1400, 90, 0.28, WaveSynth.Wave.Sawtooth, freqEnd: 500),
                 WaveSynth.RenderTone(0, 90, 0.12, WaveSynth.Wave.Noise)));
 
+        /// <summary>Yumuşak çift tonlu korna: kare dalganın sert "bip"i yerine, gerçek kornalar gibi
+        /// aralarında büyük üçlü olan iki sinüs ve hafif bir üçgen gövde. Ağır araçlar daha pes ve uzun.</summary>
         public void PlayHorn(string vehicleType)
         {
-            var (freq, pattern) = vehicleType switch
+            var (freq, durationMs, volume) = vehicleType switch
             {
-                "truck" => (350, 2),   // "moo" tarzı çift ton kamyon kornası
-                "bus" => (300, 2),
-                "train" => (220, 3),   // uzun tren düdüğü hissi
-                _ => (650, 1)          // kısa, tiz otomobil kornası
+                "truck" => (196.0, 340, 0.16),
+                "bus" => (220.0, 320, 0.16),
+                "train" => (165.0, 480, 0.16),
+                "tractor" => (247.0, 260, 0.14),
+                _ => (392.0, 220, 0.13)
             };
 
-            Play("horn_" + vehicleType, () =>
-            {
-                var notes = new short[pattern][];
-                for (int i = 0; i < pattern; i++)
-                    notes[i] = WaveSynth.RenderTone(freq - i * 20, 150, 0.30, WaveSynth.Wave.Square);
-                return WaveSynth.Concat(notes);
-            });
+            Play("horn_" + vehicleType, () => WaveSynth.Mix(
+                WaveSynth.RenderTone(freq, durationMs, volume, WaveSynth.Wave.Sine),
+                WaveSynth.RenderTone(freq * 1.26, durationMs, volume * 0.8, WaveSynth.Wave.Sine),
+                WaveSynth.RenderTone(freq, durationMs, volume * 0.25, WaveSynth.Wave.Triangle)));
         }
 
         /// <summary>Tek seferlik kısa gaz sesi - sürekli motor tonundan farklı olarak anlık bir

@@ -375,7 +375,7 @@ namespace AutoMotion.Models
         public int MaxHP { get; set; }
         public double Fuel { get; set; }
         public double MaxFuel { get; set; }
-        public double FuelConsumption { get; set; } = 0.1;
+        public double FuelConsumption { get; set; } = FuelRules.BaseConsumption;
         public double Mileage { get; set; }
 
         /// <summary>Lastik aşınması: 0 (yeni) - 100 (tamamen aşınmış). Kat edilen mesafeyle birlikte
@@ -843,7 +843,7 @@ namespace AutoMotion.Models
             InitializeVehicleStats();
             Scale = DefaultScale; // baseWidth/Height InitializeVehicleStats'ta atandıktan SONRA - setter buna göre Width/Height'ı hesaplıyor
             HP = MaxHP;
-            Fuel = MaxFuel * 0.7;
+            Fuel = MaxFuel * FuelRules.SpawnFraction;
             DragLastX = x;
             DragLastY = y;
 

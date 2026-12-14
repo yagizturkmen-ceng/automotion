@@ -296,7 +296,7 @@ namespace AutoMotion
 
         /// <summary>
         /// Trafik Sıkışıklığı: bir kenara (EdgeSide) uzun süre neredeyse hareketsiz yığılan araçlar
-        /// periyodik olarak korna çalar. Fareyle tıklanınca (bkz. Canvas_MouseDown) dağıtılabilirler.
+        /// sayılır (korna çalmaz). Fareyle tıklanınca (bkz. Canvas_MouseDown) dağıtılabilirler.
         /// </summary>
         private void UpdateTrafficJams()
         {
@@ -307,17 +307,10 @@ namespace AutoMotion
 
                 if (isStuckAtEdge)
                 {
+                    // Takılı araç artık sürekli korna çalmıyor (tekrarlayan "bip" rahatsız ediyordu);
+                    // sayaç yalnızca tıklayınca dağıtma için tutulur (bkz. Input).
                     jamStuckTicks.TryGetValue(vehicle, out double ticks);
-                    double before = ticks;
-                    ticks += gameCore.DeltaFrames;
-                    jamStuckTicks[vehicle] = ticks;
-
-                    // ~4 sn sonra, ~2.5 sn'de bir korna. Kesirli sayaçla "% 150 == 0" güvenilir
-                    // olmadığından, 150'lik eşiğin geçildiği kare yakalanır.
-                    if (ticks > 240 && Math.Floor(before / 150) != Math.Floor(ticks / 150))
-                    {
-                        soundEngine.PlayHorn(vehicle.Type);
-                    }
+                    jamStuckTicks[vehicle] = ticks + gameCore.DeltaFrames;
                 }
                 else
                 {

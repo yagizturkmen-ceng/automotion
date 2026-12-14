@@ -77,9 +77,9 @@ namespace AutoMotion.Models
         {
             var fuelTypes = new Dictionary<string, (string name, string icon, double amount, int cost)>
             {
-                { "regular", ("⛽ Normal Yakıt", "⛽", 50, 10) },
-                { "premium", ("🏁 Premium Yakıt", "🏁", 100, 25) },
-                { "turbo", ("⚡ Turbo Yakıt", "⚡", 150, 50) }
+                { "regular", ("⛽ Normal Yakıt", "⛽", 50, FuelRules.Price) },
+                { "premium", ("🏁 Premium Yakıt", "🏁", 100, FuelRules.Price) },
+                { "turbo", ("⚡ Turbo Yakıt", "⚡", 150, FuelRules.Price) }
             };
 
             if (fuelTypes.TryGetValue(fuelType, out var config))

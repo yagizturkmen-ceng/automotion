@@ -10,7 +10,7 @@ public class VehicleTests
         var vehicle = new Vehicle(0, 0, "car");
 
         Assert.Equal(vehicle.MaxHP, vehicle.HP);
-        Assert.Equal(vehicle.MaxFuel * 0.7, vehicle.Fuel, precision: 3);
+        Assert.Equal(vehicle.MaxFuel * FuelRules.SpawnFraction, vehicle.Fuel, precision: 3);
     }
 
     [Fact]
