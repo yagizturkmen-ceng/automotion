@@ -774,6 +774,8 @@
                     <CheckBox Name="DirtEffectCheckBox" Content="{loc:Translate ui.kirlenme_efekti}" Foreground="#CCD" FontSize="10" Margin="0,8,0,3" Click="DirtEffectCheckBox_Click" ToolTip="{loc:Translate ui.arac_govdesinde_kirlilik_arttikca_camur_lekesi}"/>
                     <CheckBox Name="CollisionFxCheckBox" Content="{loc:Translate ui.carpisma_efekti}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="CollisionFxCheckBox_Click" IsChecked="True"/>
                     <CheckBox Name="TaskbarRoadCheckBox" Content="{loc:Translate ui.gorev_cubugu_yolu}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="TaskbarRoadCheckBox_Click"/>
+                    <CheckBox Name="HeadlightsCheckBox" Content="{loc:Translate ui.farlar_hep_acik}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="HeadlightsCheckBox_Click" ToolTip="{loc:Translate ui.farlar_hep_acik_tooltip}"/>
+                    <CheckBox Name="DesktopModeCheckBox" Content="{loc:Translate ui.masaustu_modu}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="DesktopModeCheckBox_Click" ToolTip="{loc:Translate ui.masaustu_modu_tooltip}"/>
                     <CheckBox Name="PixelArtCheckBox" Content="{loc:Translate ui.pixel_art}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="PixelArtCheckBox_Click" ToolTip="{loc:Translate ui.pixel_art_tooltip}"/>
                     <CheckBox Name="RealWeatherCheckBox" Content="{loc:Translate ui.gercek_hava}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="RealWeatherCheckBox_Click" ToolTip="{loc:Translate ui.gercek_hava_tooltip}"/>
                     <Grid Margin="0,2,0,4">

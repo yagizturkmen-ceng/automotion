@@ -143,6 +143,14 @@ namespace AutoMotion
             Color.FromArgb(255, 255, 255, 255), Color.FromArgb(200, 255, 248, 210), Color.FromArgb(0, 255, 240, 190));
         private static readonly Brush LampCoreRedBrush = CreateFrozenRadialBrush3(
             Color.FromArgb(255, 255, 220, 210), Color.FromArgb(255, 255, 60, 50), Color.FromArgb(0, 200, 0, 0));
+        /// <summary>Farın yere düşen ışık havuzu ve fren lambasının yerdeki kırmızı yansıması.</summary>
+        private static readonly Brush HeadlightPoolBrush = CreateFrozenRadialBrush3(
+            Color.FromArgb(150, 255, 250, 220), Color.FromArgb(70, 255, 244, 200), Color.FromArgb(0, 255, 240, 190));
+        private static readonly Brush BrakeGlowPoolBrush = CreateFrozenRadialBrush3(
+            Color.FromArgb(140, 255, 50, 40), Color.FromArgb(60, 255, 40, 30), Color.FromArgb(0, 255, 30, 20));
+        /// <summary>Lens parlaması çizgisi: ortası beyaz, uçlara doğru eriyen ince ışık.</summary>
+        private static readonly Brush LampFlareBrush = CreateFrozenRadialBrush3(
+            Color.FromArgb(255, 255, 255, 255), Color.FromArgb(170, 255, 250, 225), Color.FromArgb(0, 255, 245, 210));
 
         private static readonly Brush ExhaustPuffBrush = CreateFrozenRadialBrush3(
             Color.FromArgb(150, 205, 205, 210), Color.FromArgb(95, 190, 190, 196), Color.FromArgb(0, 180, 180, 186));
