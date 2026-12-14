@@ -19,17 +19,17 @@ public partial class MainWindow
     {
         var now = DateTime.UtcNow;
         if (now < desktopIconsNextScanUtc) return;
-        desktopIconsNextScanUtc = now.AddSeconds(5);
+        // Masaüstü modunda ikonlar engel olduğu için daha sık tazelenir (kullanıcı ikon taşıyabilir).
+        desktopIconsNextScanUtc = now.AddSeconds(desktopModeEnabled ? 2 : 5);
 
         try
         {
             var icons = ScanDesktopIcons();
             var local = new List<Rect>(icons.Count);
+            // UI Automation fiziksel piksel verir, pencere koordinatları DIP'tir (bkz. DesktopIconRules.ToLocal).
+            var dpi = System.Windows.Media.VisualTreeHelper.GetDpi(this);
             foreach (var icon in icons)
-            {
-                var r = icon.Bounds;
-                local.Add(new Rect(r.Left - Left, r.Top - Top, r.Width, r.Height));
-            }
+                local.Add(DesktopIconRules.ToLocal(icon.Bounds, dpi.DpiScaleX, dpi.DpiScaleY, Left, Top));
             lastDesktopIcons = icons;
             Vehicle.SharedRoamAvoid = local;
         }

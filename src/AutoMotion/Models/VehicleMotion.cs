@@ -241,6 +241,7 @@ namespace AutoMotion.Models
             {
                 HeadlightFlash = Math.Max(0, HeadlightFlash - 2.5 * dt);
             }
+            UpdateLights(dt);
 
             // Rölantide canlılık: ara sıra kısa bir gaz (gövde sallanır, egzozdan duman), bazen far kırpar.
             bool idleHere = HasEngine && Fuel > 0 && !IsDragged && !IsDriven && !airborne && EdgeSide == 0 && speed < 0.3;

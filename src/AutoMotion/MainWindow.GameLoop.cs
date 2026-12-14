@@ -412,6 +412,7 @@ namespace AutoMotion
             gameCore.Update(RenderCanvas.ActualWidth, RenderCanvas.ActualHeight, activeWinTop, activeWinLeft, activeWinRight,
                 multiMonitorMode && monitorFloors.Count > 1 ? FloorYForX : null,
                 GetWindowPlatformsForFrame()); // masaüstündeki tüm görünür pencereler (bkz. MainWindow.Desktop.cs)
+            UpdateLightsAndDesktopMode();
             UpdateStations();
             CheckHardwareStatus();
             UpdateTrafficJams();
