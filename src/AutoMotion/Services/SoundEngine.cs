@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using AutoMotion.Models;
 using AutoMotion.Utilities;
 
 namespace AutoMotion.Services
@@ -69,7 +70,8 @@ namespace AutoMotion.Services
         internal static int MinIntervalMs(string key) => key switch
         {
             "click" => 0,
-            "gearclick" => 0,
+            _ when key.StartsWith("gearclick", StringComparison.Ordinal) => 0,
+            _ when key.StartsWith("starter_", StringComparison.Ordinal) => 400,
             "crash" => 3000,
             _ when key.StartsWith("horn_", StringComparison.Ordinal) => 1500,
             _ => 5000
@@ -119,9 +121,22 @@ namespace AutoMotion.Services
                 WaveSynth.RenderTone(110, 180, 0.55, WaveSynth.Wave.Sine, freqEnd: 60),
                 WaveSynth.RenderTone(0, 120, 0.30, WaveSynth.Wave.Noise)));
 
-        /// <summary>Vites kolu yuvasına oturma "klak" sesi: kısa, tiz ve hızla sönen kare dalga.</summary>
-        public void PlayGearShift() =>
-            Play("gearclick", () => WaveSynth.RenderTone(1500, 35, 0.20, WaveSynth.Wave.Square, freqEnd: 900));
+        /// <summary>Vites kolunun yuvaya oturma sesi: eskiden tiz bir kare dalga "bip"iydi, artık
+        /// şanzıman türüne göre metal-metal "tak" ve gövde titreşimi (bkz. MechanicalSounds.GearClunk).</summary>
+        public void PlayGearShift(GearboxStyle style = GearboxStyle.Manual) =>
+            Play("gearclick_" + style, () => MechanicalSounds.GearClunk(style));
+
+        /// <summary>Kamyon menzil değişimi: havalı valfin "pışş" sesi.</summary>
+        public void PlayRangeShift() =>
+            Play("gearclick_air", MechanicalSounds.AirValve);
+
+        /// <summary>Araç ilk doğduğunda motorun marşla çalışması (motoru olmayan araçta sessiz).</summary>
+        public void PlayStarter(string vehicleType)
+        {
+            var voice = VoiceFor(vehicleType);
+            if (voice.IsSilent) return;
+            Play("starter_" + vehicleType, () => MechanicalSounds.Starter(voice));
+        }
 
         public void PlayDrift() =>
             // Tiz frekanstan pes frekansa hızlı kayan testere dalga + hafif gürültü (lastik cıyaklaması)
@@ -176,23 +191,45 @@ namespace AutoMotion.Services
             _ => 88f
         };
 
+        private readonly Dictionary<string, EngineVoice> _voices = new();
+
+        private EngineVoice VoiceFor(string vehicleType)
+        {
+            lock (_voices)
+            {
+                if (!_voices.TryGetValue(vehicleType ?? "", out var voice))
+                {
+                    voice = EngineVoice.For(vehicleType ?? "");
+                    _voices[vehicleType ?? ""] = voice;
+                }
+                return voice;
+            }
+        }
+
         /// <summary>
-        /// Sürekli motor sesini günceller. Eskiden motor sesi 12 karede bir tetiklenen KESİK bir
-        /// "bip" dizisiydi; artık hıza göre perdesi sürekli değişen tek bir ton.
+        /// Sürekli motor sesini günceller: aracın GERÇEK motor devri (dev/dk) ve yükü verilir, ses
+        /// egzoz patlamalarından sentezlenir (bkz. EngineSynth). Devir vitese bağlı olduğu için
+        /// vites yükseltince ses düşer, düşürünce bağırır.
         /// </summary>
-        /// <param name="vehicleType">Rölanti frekansını belirler.</param>
-        /// <param name="rpmRatio">0 = rölanti, 1 = azami devir.</param>
-        /// <param name="loudness">0 = duyulmaz (motor kapalı/araç yok), 1 = tam.</param>
+        /// <param name="rpm">Motor devri (helikopterde türbin yüzdesi).</param>
+        /// <param name="load">0 = boşta/gaz kapalı, 1 = tam gaz.</param>
+        /// <param name="loudness">0 = duyulmaz, 1 = tam.</param>
+        public void UpdateEngine(string vehicleType, double rpm, double load, double loudness)
+        {
+            var voice = VoiceFor(vehicleType);
+            if (IsMuted || voice.IsSilent || rpm <= 0) { _audio.StopEngineTone(); return; }
+            // 0.45 tavanı: motor sesi sürekli çaldığı için efektlerden belirgin kısık kalmalı.
+            _audio.SetEngine(voice, rpm, load, Math.Clamp(loudness, 0, 1) * 0.45);
+        }
+
+        /// <summary>Devri bilinmeyen durumlar için: 0..1 oranını motorun rölanti-kırmızı bölge
+        /// aralığına çevirir.</summary>
         public void UpdateEngineTone(string vehicleType, double rpmRatio, double loudness)
         {
-            if (IsMuted) { _audio.StopEngineTone(); return; }
-
-            float baseFreq = IdleFrequencyFor(vehicleType);
-            if (baseFreq <= 0f) { _audio.StopEngineTone(); return; }
-
-            // 0.32 tavanı: motor sesi sürekli çaldığı için efektlerden belirgin daha kısık olmalı,
-            // aksi halde korna/çarpışma gibi anlık sesleri bastırır.
-            _audio.SetEngineTone(baseFreq, (float)rpmRatio, (float)Math.Clamp(loudness, 0, 1) * 0.32f);
+            if (IdleFrequencyFor(vehicleType) <= 0f) { _audio.StopEngineTone(); return; }
+            var voice = VoiceFor(vehicleType);
+            double rpm = voice.IdleRpm + (voice.RedlineRpm - voice.IdleRpm) * Math.Clamp(rpmRatio, 0, 1);
+            UpdateEngine(vehicleType, rpm, rpmRatio, loudness);
         }
 
         public void StopEngineTone() => _audio.StopEngineTone();

@@ -303,6 +303,8 @@ namespace AutoMotion.Models
             if (SpawnProgress < 1.0)
                 SpawnProgress = Math.Min(1.0, SpawnProgress + dt / SpawnDurationFrames);
 
+            UpdateEngineRpm(dt);
+
             double speed = Math.Sqrt(VelocityX * VelocityX + VelocityY * VelocityY);
 
             // ── Rölanti titreşimi
@@ -459,38 +461,79 @@ namespace AutoMotion.Models
         /// sayısına göre ölçeklenmiş şekilde doğru çalışır.</summary>
         private bool IsHeavyVehicle => Type is "truck" or "bus" or "tractor" or "train";
 
-        /// <summary>Geçerli vitesin, o aracın azami hızının yüzde kaçına izin verdiği (0-1). Vites 1
-        /// hıza güçlü bir taban (yaklaşık %20) ile başlar, TopGear'da tam hıza (1.0) ulaşır - gerçek
-        /// bir şanzımanın kademeli hız bandı artışına benzer.</summary>
-        private double GearMaxSpeedMult(int gear)
+        /// <summary>Bu türün güç aktarma organı (gerçek dişli oranları, devir aralığı, lastik).</summary>
+        public DrivetrainSpec Drive => Drivetrain.For(Type);
+
+        /// <summary>Aralık anahtarı yoksa her zaman "Yüksek" sayılır.</summary>
+        private bool EffectiveRangeHigh => !HasRangeSplitter || RangeHigh;
+
+        /// <summary>Anlık motor devri (dev/dk). Sürülen araçta seçili vitesten, yapay zekâyla gezen
+        /// araçta otomatik vites seçiminden hesaplanır; motor sesi ve devir göstergesi bunu okur.</summary>
+        public double EngineRpm { get; private set; }
+
+        /// <summary>Motor yükü 0-1 (gaz pedalı). Ses tonunun parlaklığını belirler.</summary>
+        public double EngineLoad { get; private set; }
+
+        /// <summary>Son sürüş girdisindeki gaz (-1..1). Yalnızca sürülen araçta anlamlıdır.</summary>
+        public double ThrottleInput { get; private set; }
+
+        /// <summary>Gezinen araçlar için seçilen otomatik vites (ses/gösterge).</summary>
+        public int AutoGearNow { get; private set; } = 1;
+
+        private double lastRpmSpeed;
+
+        /// <summary>
+        /// Motor devrini bir kare ilerletir. Devir motor ataletiyle hedefe kayar: gaz verince hızlı
+        /// yükselir, gaz kesilince daha yavaş düşer; boşta (N) gaz verince serbestçe yükselir.
+        /// </summary>
+        private void UpdateEngineRpm(double dt)
         {
-            if (gear == 0) return 0.0;
-            if (gear == -1) return 0.28; // Geri vites her zaman yavaştır (gerçek araçlarda da öyle)
+            var d = Drive;
+            double speedKmh = Math.Sqrt(VelocityX * VelocityX + VelocityY * VelocityY) * SpeedDisplayScale;
+            double target;
+            double load;
+            if (IsDestroyed || (HasEngine && Fuel <= 0))
+            {
+                target = 0;
+                load = 0;
+            }
+            else if (IsDriven)
+            {
+                double throttle = Math.Abs(ThrottleInput);
+                if (d.NotchControl)
+                    target = Drivetrain.NotchRpm(d, Gear);
+                else if (Gear == 0 || GearShiftCooldown > 0)
+                    target = d.IdleRpm + (d.RedlineRpm * 0.9 - d.IdleRpm) * throttle * (Gear == 0 ? 1.0 : 0.35);
+                else
+                    target = Drivetrain.RpmAtSpeed(d, speedKmh, Gear, EffectiveRangeHigh);
+                load = throttle;
+            }
+            else
+            {
+                int g = Drivetrain.AutoGear(d, speedKmh, true);
+                AutoGearNow = g;
+                target = d.NotchControl ? Drivetrain.NotchRpm(d, g) : Drivetrain.RpmAtSpeed(d, speedKmh, g, true);
+                double accel = dt > 0 ? (speedKmh - lastRpmSpeed) / dt : 0;
+                load = Math.Clamp(0.25 + accel * 1.5, 0, 1);
+            }
+            lastRpmSpeed = speedKmh;
+            if (target > 0) target = Math.Min(target, d.RedlineRpm * 1.02);
 
-            double r = Math.Clamp((double)gear / Math.Max(1, TopGear), 0, 1);
-            double mult = 0.2 + 0.8 * r;
-
-            // Range Düşük: yarı hız ama (aşağıda) çok daha güçlü ivme - gerçek bir kamyonun
-            // tırmanma/çekiş modu gibi.
-            if (HasRangeSplitter && !RangeHigh) mult *= 0.5;
-            return mult;
+            double range = Math.Max(1, d.RedlineRpm);
+            double rate = target > EngineRpm ? 0.22 : 0.12;
+            EngineRpm += (target - EngineRpm) * LerpK(rate, dt);
+            if (Math.Abs(target - EngineRpm) < range * 0.001) EngineRpm = target;
+            EngineLoad += (load - EngineLoad) * LerpK(0.15, dt);
         }
 
-        /// <summary>Geçerli vitesin ivme çarpanı - düşük vites güçlü tork/hızlı ivme, yüksek vites
-        /// zayıf tork/yüksek hız verir (gerçek dişli oranı mantığı, vites sayısından bağımsız olarak
-        /// orantısal çalışır).</summary>
-        private double GearAccelMult(int gear)
+        /// <summary>Devrin kırmızı çizgiye oranı (0-1) - gösterge ve vites ışığı için.</summary>
+        public double RpmFraction
         {
-            if (gear == 0) return 0.0;
-            if (gear == -1) return 0.6;
-
-            double r = Math.Clamp((double)gear / Math.Max(1, TopGear), 0, 1);
-            double mult = 2.2 - 1.4 * r;
-
-            // Range Düşük: gerçek bir kamyon şanzımanında düşük range çok daha yüksek tork verir
-            // (yarı hız pahasına) - yüklü/dik yokuşta kalkış için.
-            if (HasRangeSplitter && !RangeHigh) mult *= 1.6;
-            return mult;
+            get
+            {
+                var d = Drive;
+                return d.RedlineRpm > 0 ? Math.Clamp(EngineRpm / d.RedlineRpm, 0, 1.05) : 0;
+            }
         }
 
         /// <summary>Gaz bırakıldığında viteste kalan motor freni (kompresyon) etkisi - düşük vites
@@ -524,7 +567,8 @@ namespace AutoMotion.Models
 
         /// <summary>Verilen vites için tepe hız (piksel/kare). Motor sesi gibi N'de referans gerektiren
         /// hesaplar bu yolu kullanır.</summary>
-        public double GearMaxSpeedFor(int gear) => (RealTopSpeedKmh / SpeedDisplayScale) * GearMaxSpeedMult(gear);
+        public double GearMaxSpeedFor(int gear) =>
+            Drivetrain.GearTopSpeedKmh(Drive, gear, EffectiveRangeHigh, RealTopSpeedKmh) / SpeedDisplayScale;
 
         /// <summary>HUD'daki "km/s" değerine çevirmek için piksel-hızı bu sayıyla çarpılır (bkz.
         /// MainWindow SpeedTxt) - iki tarafta da aynı sabit kullanılmalı ki kalibrasyon tutarlı olsun.</summary>
@@ -539,7 +583,9 @@ namespace AutoMotion.Models
         {
             if (dt <= 0) dt = 1.0;
 
-            double gearAccel = Acceleration * GearAccelMult(Gear) * 2.5;
+            ThrottleInput = Math.Clamp(throttle, -1, 1);
+            var drive = Drive;
+            double gearAccel = Acceleration * Drivetrain.AccelMultiplier(drive, Gear, EffectiveRangeHigh) * 2.5;
             double gearMaxSpeed = CurrentGearMaxSpeed;
             double dirSign = Gear == -1 ? -1.0 : 1.0; // R vitesi girdiyi ters çevirir
 
@@ -561,10 +607,26 @@ namespace AutoMotion.Models
             // Gerçek motor tork eğrisi: düşük hızda (vites tepe hızına uzakken) güçlü ivme
             // uygulanır, tepe hıza yaklaştıkça ivme kareye orantılı olarak yumuşar - sabit güçle
             // gidip aniden tavana çarpmak yerine gerçekçi, kademeli bir hızlanma hissi verir.
+            // Tork motor devrinden gelir: düşük vitesler kırmızı çizgiye hızla ulaşır ve devir
+            // sınırlayıcıya dayanır; yüksek viteste düşük hızda motor boğulur (lugging). Azami hıza
+            // yaklaştıkça hava direnci itişi yer, bu yüzden son vitesler kademeli olarak tavana yanaşır.
             double currentSpeed = Math.Sqrt(VelocityX * VelocityX + VelocityY * VelocityY);
-            double speedRatio = gearMaxSpeed > 0 ? Math.Clamp(currentSpeed / gearMaxSpeed, 0, 1) : 0;
-            double torqueCurve = Math.Max(0.08, 1.0 - speedRatio * speedRatio);
-            double appliedAccel = gearAccel * torqueCurve;
+            double speedKmh = currentSpeed * SpeedDisplayScale;
+            double torque;
+            if (drive.NotchControl)
+            {
+                double speedRatio = gearMaxSpeed > 0 ? Math.Clamp(currentSpeed / gearMaxSpeed, 0, 1) : 0;
+                torque = Math.Max(0.08, 1.0 - speedRatio * speedRatio);
+            }
+            else
+            {
+                double rpm = Drivetrain.RpmAtSpeed(drive, speedKmh, Gear, EffectiveRangeHigh);
+                double aero = RealTopSpeedKmh > 0 ? Math.Clamp(speedKmh / RealTopSpeedKmh, 0, 1) : 0;
+                torque = Drivetrain.TorqueFactor(drive, rpm)
+                         * Drivetrain.LugFactor(drive, speedKmh, Gear, EffectiveRangeHigh)
+                         * Math.Max(0.05, 1.0 - aero * aero);
+            }
+            double appliedAccel = gearAccel * torque;
 
             steerLean = 0;
             if (Type == "helicopter" || IsFlying)
@@ -801,55 +863,92 @@ namespace AutoMotion.Models
         private static string BrandSizeKey(string type, string brand) => $"{type}_{brand}";
 
         /// <summary>
-        /// Marka görseli olan araçların gerçek uzunlukları (metre). Tip tablosu yalnızca tipin
-        /// TEMSİLİ uzunluğunu biliyor; burası aynı tipin modelleri arasındaki gerçek farkı taşıyor
-        /// (turizm otobüsü 12.5 m ↔ midi 8.5 m, spor otomobil 4.5 m ↔ lüks sedan 5.2 m).
+        /// Marka görseli olan araçların gerçek boyutları: (uzunluk, yükseklik) metre. Her satır
+        /// görselin temsil ettiği araç sınıfının tipik üretici ölçüsüdür (yanında örnek sınıf yazar).
         ///
-        /// ⚠️ Bu değerler ilgili sınıfın TİPİK uzunlukları - görsellerin hangi somut modeli
-        /// temsil ettiği bilinmediğinden ölçülmüş değil, yaklaşık alınmıştır. Bir görsel belirli
-        /// bir modeli temsil ediyorsa buradaki değeri gerçeğiyle değiştirmek yeterli; boyut
-        /// kendiliğinden düzelir.
+        /// Görseller çizim tarzında olduğundan en/boy oranları gerçeğinden biraz farklıdır (ör.
+        /// otobüs görseli gerçeğine göre daha tıknaz). Görseli esnetmeden hem uzunluğu hem yüksekliği
+        /// gerçeğe yakın tutmak için çizim boyu uzunluğa ağırlık veren bir ortalamaya oturtulur
+        /// (bkz. <see cref="FittedLengthMetres"/>): göz araçları önce boylarıyla kıyasladığı için
+        /// uzunluk hatası küçük tutulur, yükseklik hatası en çok %18'e izin verilir.
+        /// Görseli olmayan araçlarda doğrudan uzunluk kullanılır.
         ///
-        /// Dorseler bu tabloda YOK: onlar ayrı bir çizim yolundan (bkz. MainWindow.DrawTrailerImage)
-        /// çekicinin gövde yüksekliğine oranlanarak boyutlanıyor, Vehicle.Width'e bağlı değiller.
+        /// Dorseler ayrı tabloda (TrailerRealLengthMetres / TrailerRealHeightMetres).
         /// </summary>
-        private static readonly Dictionary<string, double> RealLengthMetres = new()
+        public static readonly Dictionary<string, (double Length, double Height)> RealDimensions = new()
         {
-            { "car_sedan",         4.7 },   // orta sınıf sedan
-            { "car_sport",         4.5 },   // spor kupe
-            { "car_luxury",        5.2 },   // üst sınıf sedan
-            { "truck_rig",         6.5 },   // çekici (dorsesiz)
-            { "truck_hauler",      8.5 },   // tek parça kamyon
-            { "truck_freight",    10.0 },   // uzun yük kamyonu
-            { "bus_coach",        12.5 },   // turizm otobüsü
-            { "bus_intercity",    12.0 },   // şehirlerarası otobüs
-            { "bus_midi",          8.5 },   // midibüs
-            { "motorcycle_sport",  2.1 },
-            { "motorcycle_race",   2.05 },
-            { "tractor_farm",      4.5 },
-            { "car_pickup",        5.3 },   // çift kabin pikap
-            { "car_ambulance",     5.9 },   // panelvan ambulans
-            { "truck_firetruck",   9.0 },   // itfaiye aracı
-            { "truck_crane",      12.0 },   // mobil vinç
-            { "bus_camper",        7.4 },   // motokaravan
-            { "tractor_dozer",     6.5 },   // lastikli kepçe
+            { "car_sedan",        (4.76, 1.43) },  // D sınıfı sedan (ör. Audi A4 sınıfı)
+            { "car_sport",        (4.71, 1.44) },  // spor sedan (ör. BMW 3 Serisi sınıfı)
+            { "car_luxury",       (4.94, 1.47) },  // üst orta sınıf sedan (ör. Mercedes E sınıfı)
+            { "car_pickup",       (5.33, 1.82) },  // çift kabin pikap (ör. Toyota Hilux sınıfı)
+            { "car_ambulance",    (5.93, 2.65) },  // yüksek tavanlı panelvan ambulans (tepe lambası dahil)
+            { "truck_hauler",     (5.95, 3.95) },  // 4x2 çekici, yüksek kabin (ör. Volvo FH sınıfı)
+            { "truck_rig",        (5.85, 3.95) },  // 4x2 çekici (ör. MAN TGX sınıfı)
+            { "truck_freight",    (5.90, 3.95) },  // 4x2 çekici (ör. Scania R sınıfı)
+            { "truck_firetruck",  (8.50, 3.30) },  // merdivenli itfaiye aracı
+            { "truck_crane",     (11.40, 3.95) },  // 3 akslı mobil vinç, yol konumunda
+            { "bus_coach",       (12.20, 3.80) },  // turizm otobüsü (ör. Travego sınıfı)
+            { "bus_intercity",   (12.00, 3.60) },  // şehirlerarası otobüs
+            { "bus_midi",         (8.50, 3.10) },  // midibüs
+            { "bus_camper",       (7.40, 3.15) },  // kamyonet tabanlı motokaravan
+            { "motorcycle_sport", (2.09, 1.65) },  // 1000 cc süper spor, sürücü dahil yükseklik
+            { "motorcycle_race",  (2.10, 1.65) },  // 1000 cc yarış motosikleti, sürücü dahil
+            { "tractor_farm",     (4.90, 3.05) },  // 150-200 hp kabinli tarım traktörü
+            { "tractor_dozer",    (7.20, 3.30) },  // orta boy lastikli yükleyici, kepçe dahil
         };
+
+        /// <summary>
+        /// Görseli esnetmeden gerçek uzunluk ve yüksekliğe yakın çizim uzunluğu (metre):
+        /// L = L_gerçek^(2/3) × (H_gerçek × görselOranı)^(1/3); ardından çizilen yükseklik gerçeğinin
+        /// %82-118 aralığına sıkıştırılır. Görsel oranı gerçeğiyle aynıysa sonuç birebir gerçek
+        /// uzunluktur. Uzunluğa ağırlık verilmesi aynı türdeki araçların gerçek boy sırasını korur
+        /// (ör. 4.94 m lüks sedan, 4.71 m spor sedandan uzun görünür).
+        /// </summary>
+        public static double FittedLengthMetres(double realLength, double realHeight, double aspectRatio)
+        {
+            if (realHeight <= 0 || aspectRatio <= 0) return realLength;
+            double imageLengthAtRealHeight = realHeight * aspectRatio;
+            double fitted = Math.Pow(realLength, 2.0 / 3.0) * Math.Pow(imageLengthAtRealHeight, 1.0 / 3.0);
+            return Math.Clamp(fitted, imageLengthAtRealHeight * 0.82, imageLengthAtRealHeight * 1.18);
+        }
+
+        /// <summary>Marka görselli bir aracın ekrandaki uzunluğunun karşılığı (metre); tabloda yoksa NaN.</summary>
+        public static double DrawLengthMetresFor(string type, string brand)
+        {
+            if (!RealDimensions.TryGetValue(BrandSizeKey(type, brand), out var dim)) return double.NaN;
+            var visual = VehicleVisuals.Get(type, brand);
+            return FittedLengthMetres(dim.Length, dim.Height, visual?.AspectRatio ?? 0);
+        }
 
         /// <summary>
         /// Dorse/römork gerçek uzunlukları (metre). Araç tablosuyla AYNI yerde tutuluyor ki bir
         /// görsel değişince tek noktadan düzeltilebilsin. Dorseler ayrı bir çizim yolundan
-        /// (bkz. MainWindow.DrawTrailerImage) boyutlanır; orada bu tablo bulunursa uzunluk
-        /// gerçeğe göre, bulunmazsa eskisi gibi çekicinin yüksekliğine oranlanarak hesaplanır.
-        ///
-        /// ⚠️ Araç tablosundaki gibi, bunlar da sınıfın TİPİK uzunlukları - ölçülmüş değil.
+        /// (bkz. MainWindow.DrawTrailerImage) boyutlanır.
         /// </summary>
         public static readonly Dictionary<string, double> TrailerRealLengthMetres = new()
         {
-            { "flatbed",   13.6 },  // standart açık yarı-römork
-            { "tanker",    12.0 },  // akaryakıt/kimyasal tanker
-            { "wagon",      7.0 },  // kasalı römork
-            { "equipment",  6.0 },  // ekipman/lowbed römork
+            { "flatbed",   13.6 },  // standart lowbed/açık yarı-römork (yüklü)
+            { "tanker",    12.0 },  // akaryakıt tankeri
+            { "wagon",      7.0 },  // tandem akslı damperli römork, çeki oku dahil
+            { "equipment",  6.0 },  // tek akslı ekipman römorku, çeki oku dahil
         };
+
+        /// <summary>Dorselerin gerçek yükseklikleri (metre, yük dahil).</summary>
+        public static readonly Dictionary<string, double> TrailerRealHeightMetres = new()
+        {
+            { "flatbed",   3.6 },
+            { "tanker",    3.7 },
+            { "wagon",     3.0 },
+            { "equipment", 2.4 },
+        };
+
+        /// <summary>Dorsenin çizim uzunluğu (metre): araçlarla aynı oturtma.</summary>
+        public static double TrailerDrawLengthMetres(string trailerType, double aspectRatio)
+        {
+            if (!TrailerRealLengthMetres.TryGetValue(trailerType, out double length)) return double.NaN;
+            TrailerRealHeightMetres.TryGetValue(trailerType, out double height);
+            return FittedLengthMetres(length, height, aspectRatio);
+        }
 
         private void InitializeVehicleStats()
         {
@@ -865,7 +964,7 @@ namespace AutoMotion.Models
                 { "car",        ("🚗", 40, 25, "#FF6B6B", 2.0, 0.16, 100, 100, 1.0, 6, 200, false) },   // ~4.5m, 6 viteslik manuel
                 { "truck",      ("🚚", 71, 36, "#4ECDC4", 1.5, 0.13, 150, 150, 3.0, 6, 120, true) },    // ~8.0m, 6x2 Range = 12 vites
                 { "bus",        ("🚌", 107, 54, "#FFE66D", 1.2, 0.10, 120, 120, 3.5, 6, 100, true) },   // ~12.0m, 6x2 Range = 12 vites
-                { "bike",       ("🚲", 16, 11, "#95E1D3", 2.5, 0.22, 70, 80, 0.3, 3, 32, false) },      // ~1.8m, 3 viteslik basit şanzıman
+                { "bike",       ("🚲", 16, 11, "#95E1D3", 2.5, 0.22, 70, 80, 0.3, 3, 40, false) },      // ~1.8m, 3 vitesli göbek, sprintte ~40 km/s
                 { "motorcycle", ("🏍️", 20, 13, "#F38181", 3.0, 0.30, 80, 90, 0.5, 6, 260, false) },     // ~2.2m, 6 viteslik sekans şanzıman
                 { "train",      ("🚂", 178, 89, "#696969", 1.0, 0.08, 200, 200, 6.0, 8, 140, false) },  // ~20.0m, 8 kademeli gaz (throttle notch)
                 { "helicopter", ("🚁", 107, 107, "#A8E6CF", 2.2, 0.18, 110, 100, 2.0, 4, 250, false) },  // ~12.0m (pervane açıklığı)
@@ -881,7 +980,8 @@ namespace AutoMotion.Models
                 // Tip tablosu doğru ORANI veriyor ama tipin İÇİNDEKİ farkları göz ardı ediyordu:
                 // midi otobüs (8.5 m) ile turizm otobüsü (12.5 m) aynı boyda çiziliyordu. Marka
                 // görseli olan araçlarda gerçek uzunluk kullanılıp boyut ona göre düzeltilir.
-                if (RealLengthMetres.TryGetValue(BrandSizeKey(Type, Brand), out double metres) && baseWidth > 0)
+                double metres = DrawLengthMetresFor(Type, Brand);
+                if (!double.IsNaN(metres) && baseWidth > 0)
                 {
                     int scaledWidth = Math.Max(6, (int)Math.Round(metres * PixelsPerMetre));
                     double factor = scaledWidth / (double)baseWidth;
@@ -897,7 +997,9 @@ namespace AutoMotion.Models
                 MaxHP = stat.hp;
                 MaxFuel = stat.fuel;
                 Mass = stat.mass;
-                TopGear = stat.topGear;
+                // Vites sayısı güç aktarma organı tablosundan gelir (bkz. Drivetrain) - iki tablo
+                // ayrışırsa gösterge ile hız eğrisi farklı vites sayısı görürdü.
+                TopGear = Drivetrain.For(Type).ForwardGears > 0 ? Drivetrain.For(Type).ForwardGears : stat.topGear;
                 RealTopSpeedKmh = stat.realTopKmh;
                 HasRangeSplitter = stat.splitter;
             }
