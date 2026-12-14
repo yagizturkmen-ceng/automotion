@@ -149,4 +149,14 @@ public class ItemTests
         Assert.Equal("fuel", data.ItemType);
         Assert.Equal("premium", data.SubType);
     }
+
+    [Fact]
+    public void Fuel_IsFree_AndNewVehicleStartsWithFullTank()
+    {
+        foreach (var type in new[] { "regular", "premium", "turbo" })
+            Assert.Equal(0, new Fuel(type).Cost);
+        var vehicle = new Vehicle(0, 0, "car");
+        Assert.Equal(vehicle.MaxFuel, vehicle.Fuel);
+        Assert.True(vehicle.FuelConsumption < 0.1);
+    }
 }

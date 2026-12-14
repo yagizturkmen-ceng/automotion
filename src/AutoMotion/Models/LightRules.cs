@@ -44,6 +44,10 @@ public static class LightRules
     public static double GroundPoolOpacity(double level, double nightFactor)
         => Math.Clamp(level, 0, 1) * (0.12 + 0.6 * Math.Clamp(nightFactor, 0, 1));
 
+    /// <summary>Far camındaki parıltının gücü (0..1): gündüz de seçilir, karanlıkta tam açılır.</summary>
+    public static double LampBloom(double level, double night)
+        => Math.Clamp(level, 0, 1) * (0.45 + 0.55 * Math.Clamp(night, 0, 1));
+
     /// <summary>Lens parlamasının (yıldız) boy çarpanı: hafifçe titreşir, araçlar aynı anda titremez.</summary>
     public static double FlareScale(double level, double timeSeconds, int seed)
         => Math.Clamp(level, 0, 1) * (0.88 + 0.12 * Math.Sin(timeSeconds * 6.0 + seed * 1.7));
