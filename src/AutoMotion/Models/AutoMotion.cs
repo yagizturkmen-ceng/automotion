@@ -868,8 +868,9 @@ namespace AutoMotion.Models
         ///
         /// Görseller çizim tarzında olduğundan en/boy oranları gerçeğinden biraz farklıdır (ör.
         /// otobüs görseli gerçeğine göre daha tıknaz). Görseli esnetmeden hem uzunluğu hem yüksekliği
-        /// gerçeğe en yakın tutmak için çizim boyu iki ölçünün geometrik ortalamasına oturtulur
-        /// (bkz. <see cref="FittedLengthMetres"/>): uzunluk ve yükseklik hatası eşit paylaşılır.
+        /// gerçeğe yakın tutmak için çizim boyu uzunluğa ağırlık veren bir ortalamaya oturtulur
+        /// (bkz. <see cref="FittedLengthMetres"/>): göz araçları önce boylarıyla kıyasladığı için
+        /// uzunluk hatası küçük tutulur, yükseklik hatası en çok %18'e izin verilir.
         /// Görseli olmayan araçlarda doğrudan uzunluk kullanılır.
         ///
         /// Dorseler ayrı tabloda (TrailerRealLengthMetres / TrailerRealHeightMetres).
@@ -897,14 +898,18 @@ namespace AutoMotion.Models
         };
 
         /// <summary>
-        /// Görseli esnetmeden gerçek uzunluk ve yüksekliğe en yakın çizim uzunluğu (metre):
-        /// L = √(L_gerçek × H_gerçek × görselOranı). Görsel oranı gerçeğiyle aynıysa sonuç birebir
-        /// gerçek uzunluktur.
+        /// Görseli esnetmeden gerçek uzunluk ve yüksekliğe yakın çizim uzunluğu (metre):
+        /// L = L_gerçek^(2/3) × (H_gerçek × görselOranı)^(1/3); ardından çizilen yükseklik gerçeğinin
+        /// %82-118 aralığına sıkıştırılır. Görsel oranı gerçeğiyle aynıysa sonuç birebir gerçek
+        /// uzunluktur. Uzunluğa ağırlık verilmesi aynı türdeki araçların gerçek boy sırasını korur
+        /// (ör. 4.94 m lüks sedan, 4.71 m spor sedandan uzun görünür).
         /// </summary>
         public static double FittedLengthMetres(double realLength, double realHeight, double aspectRatio)
         {
             if (realHeight <= 0 || aspectRatio <= 0) return realLength;
-            return Math.Sqrt(realLength * realHeight * aspectRatio);
+            double imageLengthAtRealHeight = realHeight * aspectRatio;
+            double fitted = Math.Pow(realLength, 2.0 / 3.0) * Math.Pow(imageLengthAtRealHeight, 1.0 / 3.0);
+            return Math.Clamp(fitted, imageLengthAtRealHeight * 0.82, imageLengthAtRealHeight * 1.18);
         }
 
         /// <summary>Marka görselli bir aracın ekrandaki uzunluğunun karşılığı (metre); tabloda yoksa NaN.</summary>
@@ -937,7 +942,7 @@ namespace AutoMotion.Models
             { "equipment", 2.4 },
         };
 
-        /// <summary>Dorsenin çizim uzunluğu (metre): araçlarla aynı geometrik ortalama oturtması.</summary>
+        /// <summary>Dorsenin çizim uzunluğu (metre): araçlarla aynı oturtma.</summary>
         public static double TrailerDrawLengthMetres(string trailerType, double aspectRatio)
         {
             if (!TrailerRealLengthMetres.TryGetValue(trailerType, out double length)) return double.NaN;
