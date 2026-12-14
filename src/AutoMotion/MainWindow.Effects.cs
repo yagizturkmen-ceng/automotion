@@ -22,6 +22,8 @@ namespace AutoMotion
         /// sınır) kullanır; düşük efekt modunda kapalıdır.
         /// </summary>
         private static readonly Color SparkColor = Color.FromRgb(255, 190, 60);
+        private static readonly Color SparkHotColor = Color.FromRgb(255, 244, 190);
+        private static readonly Color SparkCoolColor = Color.FromRgb(232, 84, 30);
         private static readonly Color BrokenSmokeColor = Color.FromRgb(90, 90, 96);
         private static readonly Brush SirenRed = Freeze(new SolidColorBrush(Color.FromArgb(230, 255, 40, 40)));
         private static readonly Brush SirenBlue = Freeze(new SolidColorBrush(Color.FromArgb(230, 40, 110, 255)));
@@ -94,9 +96,10 @@ namespace AutoMotion
                         Y = vehicle.Y - vehicle.Height * 0.2,
                         VelocityX = (Random.Shared.NextDouble() - 0.5) * 0.4,
                         VelocityY = -(0.5 + Random.Shared.NextDouble() * 0.6),
-                        Size = Random.Shared.Next(6, 12),
+                        Size = Random.Shared.Next(5, 9),
                         Opacity = 0.6,
-                        Color = BrokenSmokeColor
+                        Color = BrokenSmokeColor,
+                        Kind = ParticleKind.Smoke
                     });
                 }
             }
@@ -106,15 +109,17 @@ namespace AutoMotion
                 vehicle.PendingSpark = false;
                 if (!lowEffectsMode && collisionEffectsEnabled)
                 {
-                    for (int i = 0; i < 14; i++)
+                    // Kıvılcımlar çoğunlukla yukarı saçılır, yerçekimiyle yay çizip düşerken soğur.
+                    for (int i = 0; i < 16; i++)
                     {
-                        double a = Random.Shared.NextDouble() * Math.PI * 2;
-                        double v = 1.5 + Random.Shared.NextDouble() * 3;
+                        double a = -Math.PI / 2 + (Random.Shared.NextDouble() - 0.5) * Math.PI * 1.6;
+                        double v = 2.0 + Random.Shared.NextDouble() * 3.5;
                         particles.Add(new VehicleParticle
                         {
                             X = vehicle.SparkX, Y = vehicle.SparkY,
-                            VelocityX = Math.Cos(a) * v, VelocityY = Math.Sin(a) * v - 1,
-                            Size = Random.Shared.Next(2, 5), Opacity = 1, Color = SparkColor
+                            VelocityX = Math.Cos(a) * v, VelocityY = Math.Sin(a) * v - 0.5,
+                            Size = 2 + Random.Shared.NextDouble() * 2.5, Opacity = 1, Color = SparkColor,
+                            Kind = ParticleKind.Spark
                         });
                     }
                 }
@@ -143,11 +148,13 @@ namespace AutoMotion
                     {
                         X = vehicle.X + side * vehicle.Width * (0.25 + Random.Shared.NextDouble() * 0.25),
                         Y = groundY - 2,
-                        VelocityX = side * (0.6 + Random.Shared.NextDouble() * 1.6),
-                        VelocityY = -(0.2 + Random.Shared.NextDouble() * 0.9),
-                        Size = Random.Shared.Next(4, 9),
-                        Opacity = 0.8,
-                        Color = DustColor
+                        // Sürtünmeli toz: hızlı fırlar, yavaşlarken kabarıp dağılır.
+                        VelocityX = side * (1.2 + Random.Shared.NextDouble() * 2.6),
+                        VelocityY = -(0.2 + Random.Shared.NextDouble() * 0.7),
+                        Size = Random.Shared.Next(3, 7),
+                        Opacity = 0.75,
+                        Color = DustColor,
+                        Kind = ParticleKind.Dust
                     });
                 }
                 vehicle.PendingLandingDust = 0;
@@ -173,9 +180,10 @@ namespace AutoMotion
                             Y = groundY - vehicle.Height * 0.25,
                             VelocityX = backSign * (0.3 + Random.Shared.NextDouble() * 0.5),
                             VelocityY = -(0.4 + Random.Shared.NextDouble() * 0.6),
-                            Size = Random.Shared.Next(5, 10),
+                            Size = Random.Shared.Next(4, 8),
                             Opacity = 0.7,
-                            Color = PullAwaySmokeColor
+                            Color = PullAwaySmokeColor,
+                            Kind = ParticleKind.Smoke
                         });
                     }
                 }
@@ -192,7 +200,8 @@ namespace AutoMotion
                     VelocityY = -(0.6 + Random.Shared.NextDouble() * 0.8),
                     Size = Random.Shared.Next(2, 5),
                     Opacity = 0.7,
-                    Color = SprayColor
+                    Color = SprayColor,
+                    Kind = ParticleKind.Droplet
                 });
             }
         }

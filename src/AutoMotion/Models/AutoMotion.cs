@@ -44,6 +44,17 @@ namespace AutoMotion.Models
         /// (motosiklet) daha yavaş döner - tek bir sabit çarpanla tüm tekerlekleri aynı hızda
         /// döndürmek yerine fiziksel olarak doğru bir his verir.</summary>
         public double WheelTravelDistance { get; set; }
+
+        /// <summary>Tekerleğin o anki dönüş hızı (kare başına çevre yolu, işaretli). Yerde yol
+        /// hızını izler; havada eskiden anında %15'e düşüyordu, artık ataletle yavaşça söner.</summary>
+        public double WheelSpinRate { get; private set; }
+
+        /// <summary>Tekerlek dönüş hızının bir sonraki değeri: yerde lastik yola tutunup birkaç
+        /// karede yol hızına oturur, havada sürtünmeyle yavaş yavaş durur.</summary>
+        internal static double NextWheelSpin(double current, double groundRate, bool onSurface, double dt)
+            => onSurface
+                ? Easing.Approach(current, groundRate, 0.45, dt)
+                : current * Easing.Damp(0.985, dt);
         public bool FacingLeft { get; set; }
 
         /// <summary>FacingLeft'in render'daki karşılığı olan yatay ayna ölçeği (-1..1) - anlık bir
@@ -1437,16 +1448,17 @@ namespace AutoMotion.Models
                 // işaretli yola bağlı: zeminde/tavanda yatay hıza, duvarda dikey hıza.
                 double surfaceVel = OnVerticalWall ? VelocityY : VelocityX;
 
-                // Havadayken (serbest düşüş / uçuş) tekerlek yuvarlanmaz - sadece ataletle çok yavaş döner.
+                // Havadayken (serbest düşüş / uçuş) tekerlek yola değmez: ataletle dönmeye devam
+                // edip yavaşça durur; yere değince hızla yol hızına oturur (bkz. NextWheelSpin).
                 bool wheelsOnSurface = Type != "helicopter" && !IsFlying
                     && !IsAirborne(canvasWidth, effectiveFloorY, activeWinTop, activeWinLeft, activeWinRight);
-                if (!wheelsOnSurface) surfaceVel *= 0.15;
 
                 // Aracın burnu SOLA bakarken (aynalama yok) sola gitmek = ileri; görsel dönüş
                 // saat yönünün TERSİ olmalı. Aynalama (sağa bakış) bu işareti görselde zaten ters
                 // çevirdiğinden burada tek bir tutarlı kural yeterli.
                 double forwardTravel = FacingLeft ? surfaceVel : -surfaceVel;
-                WheelTravelDistance += forwardTravel * dt;
+                WheelSpinRate = NextWheelSpin(WheelSpinRate, forwardTravel, wheelsOnSurface, dt);
+                WheelTravelDistance += WheelSpinRate * dt;
                 // Çok uzun oturumlarda değer büyümeye devam etmesin diye periyodik olarak sarılır;
                 // 2π*yarıçap birimlerinde sarma tam olmaz ama görsel olarak fark edilmez (~1 derecelik hata).
                 if (WheelTravelDistance < -100_000 || WheelTravelDistance > 100_000) WheelTravelDistance %= 6.2832 * 500;

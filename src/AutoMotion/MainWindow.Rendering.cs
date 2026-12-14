@@ -481,13 +481,35 @@ namespace AutoMotion
             for (int i = particles.Count - 1; i >= 0; i--)
             {
                 var p = particles[i];
-                p.X += p.VelocityX * fxDt;
-                p.Y += p.VelocityY * fxDt;
-                p.Opacity -= 0.04 * fxDt; // sönümleme
-                if (p.Opacity <= 0)
+                // Türüne göre fizik: kıvılcım yay çizip düşer, toz yayılıp yavaşlar, duman yükselip
+                // genişler, su damlası geri iner (bkz. ParticleMotion).
+                if (!ParticleMotion.Step(p, fxDt))
                 {
                     particles.RemoveAt(i);
                     continue;
+                }
+
+                Color drawColor = p.Color;
+                if (p.Kind == ParticleKind.Spark)
+                {
+                    // Kıvılcım soğudukça beyaz-sarıdan turuncuya, sonra kızıla döner. Üç kademe:
+                    // parıltı fırçası renk başına önbelleklendiği için sınırsız renk üretilmez.
+                    double heat = ParticleMotion.Heat(p);
+                    drawColor = heat > 0.66 ? SparkHotColor : heat > 0.33 ? p.Color : SparkCoolColor;
+
+                    // Hız yönünde kısa bir iz: hızlı uçan kıvılcım nokta değil çizgi gibi görünür.
+                    double streak = 2.2;
+                    var trail = scene.Rent<Line>(ScenePool.SparkStreak);
+                    trail.X1 = p.X - p.VelocityX * streak;
+                    trail.Y1 = p.Y - p.VelocityY * streak;
+                    trail.X2 = p.X;
+                    trail.Y2 = p.Y;
+                    SetStroke(trail, drawColor);
+                    trail.StrokeThickness = Math.Max(0.8, p.Size * 0.45);
+                    trail.StrokeStartLineCap = PenLineCap.Round;
+                    trail.StrokeEndLineCap = PenLineCap.Round;
+                    trail.Opacity = p.Opacity * 0.85;
+                    trail.IsHitTestVisible = false;
                 }
 
                 // Parıltı, eleman başına GPU bulanıklık geçişi (DropShadowEffect) yerine
@@ -498,7 +520,7 @@ namespace AutoMotion
                 var shape = scene.Rent<Ellipse>(ScenePool.Particle);
                 shape.Width = glowSize;
                 shape.Height = glowSize;
-                shape.Fill = GetParticleGlowBrush(p.Color);
+                shape.Fill = GetParticleGlowBrush(drawColor);
                 shape.Opacity = p.Opacity;
                 Canvas.SetLeft(shape, p.X - glowSize / 2);
                 Canvas.SetTop(shape, p.Y - glowSize / 2);
@@ -588,9 +610,10 @@ namespace AutoMotion
                         Y = vehicle.Y + vehicle.Height / 2 - 2,
                         VelocityX = back * (0.3 + speed * 0.12),
                         VelocityY = -(0.15 + Random.Shared.NextDouble() * 0.35),
-                        Size = Random.Shared.Next(3, 7),
+                        Size = Random.Shared.Next(2, 5),
                         Opacity = 0.45,
-                        Color = DustColor
+                        Color = DustColor,
+                        Kind = ParticleKind.Dust
                     });
                 }
 
@@ -635,6 +658,21 @@ namespace AutoMotion
             // Bu karede yerleştirilmeyen (artık sahnede olmayan) elemanları kırp.
             scene.EndFrame();
         }
+
+        private static Brush softShadowBrush;
+
+        /// <summary>Araç gölgesi için bir kez hazırlanan yumuşak radyal gradyan (bitmap olarak
+        /// önbellekli; her karede gradyan hesaplanmaz, bkz. BakeBrushToBitmap).</summary>
+        private static Brush SoftShadowBrush => softShadowBrush ??= BakeBrushToBitmap(new RadialGradientBrush
+        {
+            GradientStops = new GradientStopCollection
+            {
+                new GradientStop(Color.FromArgb(255, 0, 0, 0), 0),
+                new GradientStop(Color.FromArgb(170, 0, 0, 0), 0.45),
+                new GradientStop(Color.FromArgb(60, 0, 0, 0), 0.75),
+                new GradientStop(Color.FromArgb(0, 0, 0, 0), 1)
+            }
+        }, 64);
 
         /// <summary>
         /// Havuzdan gelen bir şeklin kontur rengini, YENİ fırça üretmeden günceller: aynı şekil her
@@ -1312,12 +1350,17 @@ namespace AutoMotion
                 double floorY = multiMonitorMode && monitorFloors.Count > 1 ? FloorYForX(vehicle.X) : RenderCanvas.ActualHeight;
                 double heightAboveGround = Math.Max(0, floorY - (vehicle.Y + vehicle.Height / 2.0));
                 double shadowScale = Math.Clamp(1.0 - heightAboveGround / 220.0, 0.2, 1.0);
-                double shadowOpacity = 0.32 * shadowScale;
+                // Yumuşak kenarlı gölge: ortası koyu, kenara doğru eriyen hazır (önbellekli)
+                // gradyan. Süspansiyon çöktükçe gövde yere yaklaşır, gölge de hafifçe koyulaşır.
+                double squeeze = Math.Clamp(vehicle.SuspensionOffset / Math.Max(1, vehicle.Height * 0.2), -0.5, 1.0);
+                double shadowOpacity = Math.Clamp(0.5 * shadowScale * (1 + 0.2 * squeeze), 0, 0.7);
 
                 var shadow = scene.Rent<Ellipse>(ScenePool.Shadow);
-                shadow.Width = Math.Max(6, vehicle.Width * 0.85 * shadowScale);
-                shadow.Height = Math.Max(4, vehicle.Height * 0.22 * shadowScale);
-                SetFill(shadow, Color.FromArgb((byte)(shadowOpacity * 255), 0, 0, 0));
+                shadow.Width = Math.Max(8, vehicle.Width * 1.02 * shadowScale);
+                shadow.Height = Math.Max(5, vehicle.Height * 0.3 * shadowScale);
+                shadow.Fill = SoftShadowBrush;
+                shadow.Opacity = shadowOpacity;
+                shadow.IsHitTestVisible = false;
                 Canvas.SetLeft(shadow, vehicle.X - shadow.Width / 2);
                 Canvas.SetTop(shadow, floorY - shadow.Height / 2 - 2);
             }
