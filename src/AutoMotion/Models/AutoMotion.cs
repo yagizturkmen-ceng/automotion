@@ -706,8 +706,27 @@ namespace AutoMotion.Models
 
         private double steerLean;
 
-        // Dorse / Ekipman Sistemi (Kamyon: flatbed/tanker, Traktör: equipment)
-        public string TrailerType { get; set; } = "";
+        // Dorse / Ekipman Sistemi: yarı dorseler (flatbed/tanker) yalnızca tır çekicisine, römorklar
+        // (equipment/wagon) yalnızca tarım traktörüne takılır (bkz. TrailerHitch). Kural burada
+        // zorlanır: uymayan bir dorse atanamaz (mevcut dorse yerinde kalır), "" her zaman çıkarır.
+        private string trailerType = "";
+        public string TrailerType
+        {
+            get => trailerType;
+            set
+            {
+                if (string.IsNullOrEmpty(value)) trailerType = "";
+                else if (TrailerHitch.CanTow(Type, Brand, value)) trailerType = value;
+            }
+        }
+
+        /// <summary>Dorseyi takmayı dener; araç bu dorseyi çekemiyorsa false döner ve hiçbir şey değişmez.</summary>
+        public bool TryAttachTrailer(string trailer)
+        {
+            if (!TrailerHitch.CanTow(Type, Brand, trailer)) return false;
+            trailerType = trailer;
+            return true;
+        }
 
         public static readonly Dictionary<string, (string label, string emoji)> TrailerCatalog = new()
         {
@@ -2201,11 +2220,13 @@ namespace AutoMotion.Models
             Name = data.Name ?? "";
             IsFlying = data.IsFlying;
             IsLocked = data.IsLocked;
-            TrailerType = data.TrailerType ?? "";
             // Marka adlı eski varyant anahtarları ("bmw", "scania"...) yüklenirken marka-nötr güncel
             // karşılıklarına çevrilir (bkz. VehicleVisuals.MigrateBrandKey). Değer burada
             // normalleştirildiği için araç bir sonraki kaydetmede zaten yeni anahtarla yazılır.
             Brand = VehicleVisuals.MigrateBrandKey(Type, data.Brand ?? "");
+            // Dorse markadan SONRA atanır: bağlama kuralı tipe ve markaya bakar; kurala uymayan eski
+            // kayıtlardaki dorse (ör. otobüse takılmış tanker) yüklenirken düşer.
+            TrailerType = data.TrailerType ?? "";
             Scale = data.Scale > 0 ? data.Scale : 1.0;
             NeonColor = string.IsNullOrEmpty(data.NeonColor) ? NeonColor : data.NeonColor;
             Dirtiness = data.Dirtiness;
