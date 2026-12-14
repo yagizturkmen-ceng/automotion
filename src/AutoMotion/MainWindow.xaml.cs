@@ -372,14 +372,10 @@ namespace AutoMotion
             return VehicleVisuals.Get(vehicle.Type, vehicle.Brand);
         }
 
-        public class VehicleParticle
+        /// <summary>Efekt parçacığı: hareket kuralları <see cref="ParticleMotion"/> içinde, burada
+        /// yalnızca rengi tutulur.</summary>
+        public class VehicleParticle : MovingParticle
         {
-            public double X { get; set; }
-            public double Y { get; set; }
-            public double VelocityX { get; set; }
-            public double VelocityY { get; set; }
-            public double Size { get; set; }
-            public double Opacity { get; set; }
             public Color Color { get; set; }
         }
 

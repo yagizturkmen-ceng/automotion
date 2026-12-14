@@ -244,6 +244,7 @@ namespace AutoMotion.Utilities
         RouteFlag,
         MoodTag,
         Plate,
-        CargoBox
+        CargoBox,
+        SparkStreak
     }
 }
