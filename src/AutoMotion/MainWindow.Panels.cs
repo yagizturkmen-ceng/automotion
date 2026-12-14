@@ -315,9 +315,36 @@ namespace AutoMotion
 
             // LayoutTransform (RenderTransform DEĞİL): düzen sistemi ölçeklenmiş boyutu hesaba katar,
             // böylece panel gerçekten o kadar yer kaplar ve komşu öğelerle çakışmaz.
-            panel.LayoutTransform = Math.Abs(scale - 1.0) < 0.001
+            bool unscaled = Math.Abs(scale - 1.0) < 0.001;
+            panel.LayoutTransform = unscaled
                 ? System.Windows.Media.Transform.Identity
                 : new System.Windows.Media.ScaleTransform(scale, scale);
+            ApplyCrispScaling(panel, unscaled);
+        }
+
+        /// <summary>
+        /// Büyütülen panelde yazıların ve simgelerin bulanıklaşmasını önler.
+        ///
+        /// Pencere genelinde metin "Display" biçimlendirmesiyle çiziliyor: bu kip harfleri panelin
+        /// ÖLÇEKSİZ boyutunda piksel ızgarasına oturtup bitmap gibi hazırlar. Panel LayoutTransform
+        /// ile 1.25x büyütülünce bu hazır harf bitmap'leri ara değerle esnetiliyor ve yazılar
+        /// bulanıklaşıyordu. Ölçekli panelde "Ideal" kipe geçilir: harfler son (büyütülmüş) boyutta
+        /// vektörden yeniden çizilir. Pikselli simge ve görseller de yumuşatma yerine en yakın
+        /// komşu ile büyütülür, kenarları keskin kalır. Ölçek 1'e dönünce pencerenin ayarına
+        /// (Display) geri dönülür.
+        /// </summary>
+        private static void ApplyCrispScaling(FrameworkElement panel, bool unscaled)
+        {
+            if (unscaled)
+            {
+                panel.ClearValue(TextOptions.TextFormattingModeProperty);
+                panel.ClearValue(RenderOptions.BitmapScalingModeProperty);
+            }
+            else
+            {
+                TextOptions.SetTextFormattingMode(panel, TextFormattingMode.Ideal);
+                RenderOptions.SetBitmapScalingMode(panel, BitmapScalingMode.NearestNeighbor);
+            }
         }
 
         private void PanelScaleDown_Click(object sender, RoutedEventArgs e) => StepPanelScale(sender, -PanelScaleStep);

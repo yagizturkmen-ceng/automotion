@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
+using AutoMotion.Utilities;
 
 namespace AutoMotion.Services
 {
@@ -48,85 +49,24 @@ namespace AutoMotion.Services
     }
 
     /// <summary>
-    /// Sürekli çalan, devire (RPM) bağlı motor sesi.
-    ///
-    /// Neden hazır bir klibi döngüye almak yerine doğrudan sentez: motor sesinin perdesi hıza göre
-    /// SÜREKLİ değişmeli. Sabit bir klibi yeniden örnekleyerek perdesini değiştirmek hem döngü
-    /// noktalarında tık sesi üretir hem de hız değiştikçe bozulur. Burada osilatör doğrudan hedef
-    /// frekansta çalıştığı için geçişler kusursuz akıcıdır.
-    ///
-    /// Eskiden motor sesi 12 karede bir tetiklenen KESİK bir "bip" dizisiydi ve SoundPlayer aynı
-    /// anda tek ses çalabildiği için birden fazla araçta çoğu duyulmadan kesiliyordu.
+    /// Sürekli motor sesini mikserin okuyabileceği biçimde sunar; sesin kendisi
+    /// <see cref="EngineSynth"/>'te (egzoz patlamaları, dizel takırtısı, turbo, pala vuruşu) üretilir.
+    /// Eskiden burada devirle perdesi değişen tek bir üçgen dalga çalıyordu.
     /// </summary>
-    internal sealed class EngineToneProvider : ISampleProvider
+    internal sealed class EngineSynthProvider : ISampleProvider
     {
-        private readonly int _sampleRate;
-        private double _phase, _phase2;
-
-        private volatile float _targetFrequency = 90f;
-        private volatile float _targetAmplitude;
-
-        private float _frequency = 90f;
-        private float _amplitude;
-
-        public EngineToneProvider(int sampleRate)
+        public EngineSynthProvider(int sampleRate)
         {
-            _sampleRate = sampleRate;
+            Synth = new EngineSynth(sampleRate);
             WaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(sampleRate, 1);
         }
 
+        public EngineSynth Synth { get; }
         public WaveFormat WaveFormat { get; }
-
-        /// <summary>Hedef frekans (Hz) ve ses şiddeti. Gerçek değerler bunlara doğru yumuşakça kayar,
-        /// böylece gaz verildiğinde/kesildiğinde tık sesi olmaz.</summary>
-        public void Set(float frequency, float amplitude)
-        {
-            _targetFrequency = Math.Clamp(frequency, 20f, 4000f);
-            _targetAmplitude = Math.Clamp(amplitude, 0f, 1f);
-        }
-
-        /// <summary>Faz (0..1) -> üçgen dalga (-1..1), transandantal fonksiyon KULLANMADAN.
-        ///
-        /// Önceden gövde dalgası <c>Asin(Sin(2πp))</c> ile üretiliyordu; bu, saniyede 44.100 örnek
-        /// için iki transandantal çağrı demekti ve ölçülebilir CPU yakıyordu. Üçgen dalga saf
-        /// aritmetikle birebir aynı şekilde elde edilebilir.</summary>
-        private static float Triangle(double phase)
-        {
-            double t = phase - Math.Floor(phase);
-            return (float)(4.0 * Math.Abs(t - 0.5) - 1.0);
-        }
 
         public int Read(float[] buffer, int offset, int count)
         {
-            // Yumuşatma katsayısı sabittir - her çağrıda Exp hesaplamaya gerek yok.
-            const float smooth = 0.00075f; // ~30 ms zaman sabiti @44.1 kHz
-
-            double phaseStep = 0, phaseStep2 = 0;
-            float freq = _frequency, amp = _amplitude;
-            float targetFreq = _targetFrequency, targetAmp = _targetAmplitude;
-
-            for (int i = 0; i < count; i++)
-            {
-                freq += (targetFreq - freq) * smooth;
-                amp += (targetAmp - amp) * smooth;
-
-                phaseStep = freq / _sampleRate;
-                phaseStep2 = (freq * 2.02) / _sampleRate; // hafif detune edilmiş ikinci harmonik
-
-                _phase += phaseStep;
-                _phase2 += phaseStep2;
-                if (_phase > 1e6) _phase -= Math.Floor(_phase);
-                if (_phase2 > 1e6) _phase2 -= Math.Floor(_phase2);
-
-                // Üçgen gövde + zayıf ikinci harmonik: sinüsten daha "motor", kareden yumuşak
-                float body = Triangle(_phase);
-                float harmonic = Triangle(_phase2) * 0.25f;
-
-                buffer[offset + i] = (body + harmonic) * amp * 0.5f;
-            }
-
-            _frequency = freq;
-            _amplitude = amp;
+            Synth.Render(buffer, offset, count);
             return count;
         }
     }
@@ -154,7 +94,7 @@ namespace AutoMotion.Services
         private VolumeSampleProvider _masterVolume;
         private VolumeSampleProvider _sfxVolume;
         private VolumeSampleProvider _musicVolume;
-        private EngineToneProvider _engineTone;
+        private EngineSynthProvider _engineTone;
 
         private readonly object _gate = new();
         private bool _disposed;
@@ -177,7 +117,7 @@ namespace AutoMotion.Services
                 _sfxBus = new MixingSampleProvider(format) { ReadFully = true };
                 _musicBus = new MixingSampleProvider(format) { ReadFully = true };
 
-                _engineTone = new EngineToneProvider(SampleRate);
+                _engineTone = new EngineSynthProvider(SampleRate);
                 _sfxBus.AddMixerInput(_engineTone);
 
                 _sfxVolume = new VolumeSampleProvider(_sfxBus) { Volume = 0.85f };
@@ -281,23 +221,16 @@ namespace AutoMotion.Services
             }
         }
 
-        /// <summary>
-        /// Sürekli motor sesini günceller.
-        /// </summary>
-        /// <param name="baseFrequency">Aracın rölanti frekansı (ağır dizel düşük, motosiklet yüksek).</param>
-        /// <param name="rpmRatio">0 = rölanti, 1 = azami devir.</param>
-        /// <param name="amplitude">0 = sessiz (motor kapalı/araç yok).</param>
-        public void SetEngineTone(float baseFrequency, float rpmRatio, float amplitude)
+        /// <summary>Sürekli motor sesini günceller: motorun ses karakteri, devri (dev/dk), yükü
+        /// (0..1) ve ses şiddeti (0..1).</summary>
+        public void SetEngine(EngineVoice voice, double rpm, double load, double amplitude)
         {
-            if (!IsAvailable) return;
-            if (amplitude > 0f) Resume();
-            // Devir arttıkça frekans 2.6 katına kadar çıkar - gaz verildiğinde belirgin bir
-            // "tizleşme" duyulur.
-            float freq = baseFrequency * (1f + Math.Clamp(rpmRatio, 0f, 1f) * 1.6f);
-            _engineTone.Set(freq, amplitude);
+            if (!IsAvailable || _engineTone == null) return;
+            if (amplitude > 0) Resume();
+            _engineTone.Synth.Set(voice, rpm, load, amplitude);
         }
 
-        public void StopEngineTone() => _engineTone?.Set(90f, 0f);
+        public void StopEngineTone() => _engineTone?.Synth.Silence();
 
         public void Dispose()
         {
