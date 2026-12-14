@@ -41,6 +41,10 @@ namespace AutoMotion.Services
         /// <summary>Geçerli dil kodu ("tr" / "en").</summary>
         public string Language => _language;
 
+        /// <summary>Arayüz dilinin kültürü. Büyük harfe çevirme gibi işlemler işletim sisteminin değil
+        /// bu kültürün kurallarıyla yapılmalı (Türkçe Windows'ta İngilizce arayüzde "BİKE" çıkıyordu).</summary>
+        public CultureInfo Culture => CultureInfo.GetCultureInfo(string.IsNullOrEmpty(_language) ? FallbackLanguage : _language);
+
         public event PropertyChangedEventHandler PropertyChanged;
 
         /// <summary>Dil değiştiğinde tetiklenir - XAML dışında elle kurulmuş metinleri (ör. kod

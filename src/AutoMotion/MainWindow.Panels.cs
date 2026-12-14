@@ -50,6 +50,9 @@ namespace AutoMotion
         private void ShowToast(string text)
         {
             ToastText.Text = text;
+            // Önceki solma animasyonu (HoldEnd) Opacity'yi 0'da tutar; kaldırılmazsa sonraki
+            // bildirimler hiç görünmez.
+            ToastPanel.BeginAnimation(UIElement.OpacityProperty, null);
             ToastPanel.Opacity = 1;
 
             toastTimer?.Stop();

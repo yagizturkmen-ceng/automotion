@@ -102,6 +102,11 @@ namespace AutoMotion
                 var data = saveManager.Load(saveName);
                 if (data != null)
                 {
+                    // Yükleme tüm filoyu değiştirir; sürülen/seçili araç eski filoda kalırsa
+                    // var olmayan bir araca bağlı "hayalet" sürüş durumu oluşuyordu.
+                    if (drivenVehicle != null) StopDriving();
+                    selectedVehicle = null;
+                    selectedVehicles.Clear();
                     gameCore.Load(data);
                     // Ayarlar panelindeki kaydırıcıları da yüklenen değerlerle senkronize et - aksi
                     // halde slider görsel olarak varsayılan 1.0x'te kalır ama motor farklı bir

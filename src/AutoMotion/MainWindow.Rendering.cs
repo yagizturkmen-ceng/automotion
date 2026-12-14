@@ -148,6 +148,8 @@ namespace AutoMotion
                 || fuelCanActive || stopSignActive || selectionBox != null;
         }
 
+        private int lastChaseHornBucket = -1;
+
         private void RenderGame()
         {
             // Sahne görsel ağacı kareler arasında KORUNUR: elemanlar aynı sırayla yeniden
@@ -505,6 +507,13 @@ namespace AutoMotion
             }
 
             // Araçları çiz ve yeni parçacık üret
+            // Kovalama kornası 200 oyun karesinde bir çalar. GameTime tam kare adımıyla ilerlediği için
+            // "% 200 == 0" yüksek tazelemede aynı değerde birkaç kez (art arda korna), duraklatılınca
+            // her karede doğru çıkıyordu; artık yalnızca yeni 200'lük dilime geçişte çalar.
+            int chaseHornBucket = gameCore.GameTime / 200;
+            bool chaseHornDue = chaseHornBucket != lastChaseHornBucket;
+            lastChaseHornBucket = chaseHornBucket;
+
             foreach (var vehicle in gameCore.AutoMotions)
             {
                 // Yağmurlu havaya göre ıslaklık/kayganlık durumunu araca bildir
@@ -516,7 +525,7 @@ namespace AutoMotion
                 // oyun döngüsünde yönetiliyor (bkz. MainWindow.UpdateEngineAudio). Eskiden her araç
                 // için 60 karede bir kısa "bip" çalınıyordu ve tek kanallı çalıcı yüzünden 10 araçlık
                 // bir filoda bunların çoğu duyulmadan kesiliyordu.
-                if (vehicle.State == "chasing" && gameCore.GameTime % 200 == 0)
+                if (vehicle.State == "chasing" && chaseHornDue)
                     soundEngine.PlayHorn(vehicle.Type);
 
                 // Parçacık üretimi - sadece gerçek marka görseli olmayan (eski çizim/emoji ile
@@ -1616,7 +1625,7 @@ namespace AutoMotion
             // Düz metin yerine gerçek bir araç plakası gibi (beyaz zemin, siyah çerçeve, kısa metin) çizilir.
             if (!string.IsNullOrEmpty(vehicle.Name))
             {
-                string plateText = vehicle.Name.Length > 10 ? vehicle.Name.Substring(0, 10).ToUpper() : vehicle.Name.ToUpper();
+                string plateText = vehicle.Name.Length > 10 ? vehicle.Name.Substring(0, 10).ToUpper(Loc.Instance.Culture) : vehicle.Name.ToUpper(Loc.Instance.Culture);
                 var plate = scene.Rent<Border>(ScenePool.Plate);
                 plate.Background = Brushes.White;
                 plate.BorderBrush = Brushes.Black;

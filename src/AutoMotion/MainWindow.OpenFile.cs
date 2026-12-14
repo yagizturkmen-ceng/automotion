@@ -42,8 +42,11 @@ public partial class MainWindow
 
         if (openFileVehicle == null)
         {
+            // Gezgin bilinen uzantıları varsayılan olarak gizler; simge etiketi uzantısız olabilir.
+            string nameWithoutExtension = System.IO.Path.GetFileNameWithoutExtension(openFileName);
             var icon = lastDesktopIcons.FirstOrDefault(i =>
-                string.Equals(i.Name, openFileName, StringComparison.OrdinalIgnoreCase));
+                string.Equals(i.Name, openFileName, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(i.Name, nameWithoutExtension, StringComparison.OrdinalIgnoreCase));
             if (icon.Name == null)
             {
                 ShowToast(Loc.T("pet.open_file_not_on_desktop", openFileName));
@@ -63,7 +66,10 @@ public partial class MainWindow
             return;
         }
 
-        if (openFileVehicle.IsDestroyed || openFileVehicle.IsDragged || openFileVehicle.IsDriven)
+        // Araç filodan çıkarıldıysa (silme, temizleme, kayıt yükleme) artık güncellenmez; isteği
+        // bırakmazsak özellik oturum boyunca kilitli kalıyordu.
+        if (!gameCore.AutoMotions.Contains(openFileVehicle)
+            || openFileVehicle.IsDestroyed || openFileVehicle.IsDragged || openFileVehicle.IsDriven)
         {
             ClearOpenFileRequest();
             return;

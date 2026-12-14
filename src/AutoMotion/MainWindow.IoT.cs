@@ -70,12 +70,22 @@ namespace AutoMotion
                 ShowToast(Loc.T("msg.iot_kimlik_tlssiz_uyari"));
 
             IoTStatusTxt.Text = Loc.T("ui.iot_connecting");
-            bool connected = await iotService.ConnectAsync(options);
+            // Bağlanırken düğme kapalı: ikinci tıklama yarım kalmış bağlantıyı bozuyordu.
+            IoTConnectBtn.IsEnabled = false;
+            bool connected;
+            try
+            {
+                connected = await iotService.ConnectAsync(options);
+            }
+            finally
+            {
+                IoTConnectBtn.IsEnabled = true;
+            }
 
             if (connected)
             {
                 IoTStatusTxt.Text = Loc.T(options.UseTls ? "ui.iot_connected_tls" : "ui.iot_connected", host, port);
-                IoTConnectBtn.Content = "📡 Kes";
+                IoTConnectBtn.Content = Loc.T("ui.iot_disconnect");
                 ShowToast(Loc.T("msg.iot_broker_a_baglanildi_filo_telemetrisi"));
                 SaveIoTPreferences();
             }

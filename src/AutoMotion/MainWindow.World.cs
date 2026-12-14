@@ -190,6 +190,15 @@ namespace AutoMotion
         {
             foreach (var police in gameCore.AutoMotions.Where(v => v.IsPolice && v.ChaseTarget != null).ToList())
             {
+                // Hedef bozulduysa ya da filodan çıktıysa kovalamaca biter; yoksa polis sonsuza dek
+                // kalıyor, bazen de artık var olmayan bir araç için ceza kesiyordu.
+                if (police.ChaseTarget.IsDestroyed || !gameCore.AutoMotions.Contains(police.ChaseTarget))
+                {
+                    police.ChaseTarget = null;
+                    gameCore.RemoveAutoMotion(police);
+                    continue;
+                }
+
                 double dx = police.ChaseTarget.X - police.X;
                 double dy = police.ChaseTarget.Y - police.Y;
                 if (Math.Sqrt(dx * dx + dy * dy) < 35)
@@ -334,7 +343,7 @@ namespace AutoMotion
                 int i = 0;
                 foreach (var vehicle in gameCore.AutoMotions)
                 {
-                    if (vehicle.IsDragged || vehicle.IsLocked || vehicle.IsDriven) continue;
+                    if (vehicle.IsDragged || vehicle.IsLocked || vehicle.IsDriven || activeCargoDeliveries.ContainsKey(vehicle)) continue;
                     double angle = i * (360.0 / gameCore.AutoMotions.Count) * Math.PI / 180.0;
                     vehicle.TargetX = cx + Math.Cos(angle) * 90;
                     vehicle.TargetY = cy + Math.Sin(angle) * 22;
@@ -353,6 +362,8 @@ namespace AutoMotion
                     nextCarMeetTick = gameCore.GameTime + 36000; // bir sonraki buluşma ~10 dk sonra
                     foreach (var vehicle in gameCore.AutoMotions)
                     {
+                        // Dosya kargosu taşıyanın hedefi silinirse teslimat hiç tamamlanmaz.
+                        if (activeCargoDeliveries.ContainsKey(vehicle)) continue;
                         vehicle.TargetX = -1;
                         vehicle.TargetY = -1;
                     }
@@ -677,7 +688,7 @@ namespace AutoMotion
                 if (lastReminderTime.TryGetValue(vehicle, out DateTime lastTime) && (now - lastTime).TotalSeconds < 30)
                     continue; // araç başına ~30 saniye bekleme süresi
 
-                string name = string.IsNullOrEmpty(vehicle.Name) ? vehicle.Type.ToUpper() : vehicle.Name;
+                string name = string.IsNullOrEmpty(vehicle.Name) ? vehicle.Type.ToUpperInvariant() : vehicle.Name;
                 string msg = null;
                 if (vehicle.Fuel < vehicle.MaxFuel * 0.15)
                     msg = Loc.T("msg.reminder_fuel", name);

@@ -715,6 +715,8 @@ namespace AutoMotion.Models
         /// (grace period) boyunca solarak ekranda kalır - -1 = henüz çekilmiyor.
         /// </summary>
         public double TowCountdown { get; set; } = -1;
+        /// <summary>Çekici sayacının kurulup kurulmadığı (sayaç kesirli adımlarla 0'ın altına inebildiği için ayrı tutulur).</summary>
+        public bool TowStarted { get; set; }
         public const double TowDurationFrames = 90; // ~1.5 sn (60 FPS karesi cinsinden)
 
         /// <summary>Ekran duvarına çarpıp sekince tetiklenir (ses efekti bağlamak için).</summary>
@@ -1138,8 +1140,8 @@ namespace AutoMotion.Models
                         double dist = Math.Sqrt(dx * dx + dy * dy);
                         if (dist < 100)
                         {
-                            VelocityX *= 0.65;
-                            VelocityY *= 0.65;
+                            VelocityX *= Damp(0.65, dt);
+                            VelocityY *= Damp(0.65, dt);
                             intentionallyBraking = true;
                             if (dist < 40)
                             {
@@ -1157,8 +1159,8 @@ namespace AutoMotion.Models
                         double dist = Math.Sqrt(dx * dx + dy * dy);
                         if (dist < 60)
                         {
-                            VelocityX *= 0.9;
-                            VelocityY *= 0.9;
+                            VelocityX *= Damp(0.9, dt);
+                            VelocityY *= Damp(0.9, dt);
                         }
                     }
                 }
@@ -1651,7 +1653,7 @@ namespace AutoMotion.Models
         public bool PendingPullAway { get; set; }
 
         private Vehicle aiFocus;          // kovalanan/kaçılan araç: durum değişene kadar SABİT
-        private int idleFramesLeft;       // boşta bekleme (rölantide durma) süresi
+        private double idleFramesLeft;    // boşta bekleme (rölantide durma) süresi
         private bool edgeDecisionMade;    // pencere kenarına yaklaşınca dön/atla kararı bir kez verilir
 
         // ------------------------------------------------------------------ yol olayları
@@ -1856,7 +1858,7 @@ namespace AutoMotion.Models
             {
                 // Rölantide bekleme: araç durur, sonra yoluna devam eder - "canlı" hissin çoğu bu
                 // küçük duraksamalardan gelir.
-                idleFramesLeft -= (int)Math.Ceiling(dt);
+                idleFramesLeft -= dt; // yukarı yuvarlama 144 Hz'de beklemeyi 2.4 kat kısaltıyordu
                 DriveAlongSurface(0, dt);
                 return;
             }
@@ -2045,8 +2047,8 @@ namespace AutoMotion.Models
             Mileage = data.Mileage;
             TireWear = data.TireWear;
             Happiness = data.Happiness;
-            Upgrades = new List<string>(data.Upgrades);
-            Decorations = new List<string>(data.Decorations);
+            Upgrades = new List<string>(data.Upgrades ?? new List<string>());
+            Decorations = new List<string>(data.Decorations ?? new List<string>());
             VelocityX = data.VelocityX;
             VelocityY = data.VelocityY;
             Name = data.Name ?? "";
@@ -2060,6 +2062,12 @@ namespace AutoMotion.Models
             Scale = data.Scale > 0 ? data.Scale : 1.0;
             NeonColor = string.IsNullOrEmpty(data.NeonColor) ? NeonColor : data.NeonColor;
             Dirtiness = data.Dirtiness;
+
+            // Yükseltmelerin etkileri (hız, hızlanma, verim, dayanıklılık) kaydedilmiyor, yalnızca
+            // adları kaydediliyor. Yüklemede etkiler yeniden uygulanmazsa satın alınan yükseltme
+            // kaybolur ve listede durduğu için bir daha da alınamaz.
+            Upgrade.ApplyEffects(this, Upgrades);
+            HP = Math.Clamp(HP, 0, MaxHP);
         }
     }
 
