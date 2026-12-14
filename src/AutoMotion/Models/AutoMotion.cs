@@ -1103,6 +1103,9 @@ namespace AutoMotion.Models
                 // Rota Takip Fiziği (Custom Pathing)
                 else if (CustomPath.Count > 0)
                 {
+                    // Masaüstü molasındayken başka bir akış (dosya açma, pencere kapatma) rota verdiyse
+                    // bu artık masaüstü gezinmesi değildir: varışta düşmez beklemesi uygulanmaz.
+                    if (DesktopParkFrames > 0) CancelDesktopPark();
                     var pt = CustomPath[0];
                     double dx = pt.X - X;
                     double dy = pt.Y - Y;
@@ -1112,12 +1115,38 @@ namespace AutoMotion.Models
                     {
                         VelocityX += (dx / dist) * EffectiveAcceleration * 2.2 * dt;
                         VelocityY += (dy / dist) * EffectiveAcceleration * 2.2 * dt;
+
+                        // Masaüstü rotasında son durağa yaklaşırken fren yapar (stop lambası yanar).
+                        double pathSpeed = Math.Sqrt(VelocityX * VelocityX + VelocityY * VelocityY);
+                        bool arriving = DesktopRoamRoute && CustomPath.Count == 1 && dist < 70 && pathSpeed > 1.2;
+                        if (arriving)
+                        {
+                            double brake = Math.Pow(0.9, dt);
+                            VelocityX *= brake;
+                            VelocityY *= brake;
+                        }
+                        IsBraking = arriving;
                     }
                     else
                     {
                         CustomPath.RemoveAt(0);
-                        if (CustomPath.Count == 0) { FreeRoamPath = false; RoutePinVisible = false; }
+                        if (CustomPath.Count == 0)
+                        {
+                            RoutePinVisible = false;
+                            if (DesktopRoamRoute && DesktopModeActive)
+                                DesktopParkFrames = 40 + Random.Shared.Next(160); // masaüstünde kısa mola
+                            else
+                            {
+                                FreeRoamPath = false;
+                                DesktopRoamRoute = false;
+                            }
+                        }
                     }
+                }
+                // Masaüstü modunda rota bitince araç düşmeden olduğu yerde park eder, sonra yeni rotaya çıkar.
+                else if (DesktopParkFrames > 0)
+                {
+                    UpdateDesktopPark(canvasWidth, canvasHeight, dt);
                 }
                 else
                 {
@@ -1177,7 +1206,7 @@ namespace AutoMotion.Models
                 }
 
                 // Yerçekimi ve Sekme Fiziği (VPet gibi) - Uçuş modundaki araçlar yerçekiminden muaf
-                bool followingFreeRoam = FreeRoamPath && CustomPath.Count > 0;
+                bool followingFreeRoam = FreeRoamPath && (CustomPath.Count > 0 || DesktopParkFrames > 0);
                 if (Type != "helicopter" && !IsFlying && !followingFreeRoam)
                 {
                     const double gravity = 0.4;
@@ -1883,10 +1912,14 @@ namespace AutoMotion.Models
                 wanderDir = Random.Shared.NextDouble() < 0.95 ? 1 : -1;
                 wanderTimer = 150 + Random.Shared.Next(210); // ~2.5-6 saniye (60 FPS karesi cinsinden)
                 if (EdgeSide == 0 && CustomPath.Count == 0 && !IsDriven && !IsDragged && !IsFlying
-                    && Random.Shared.NextDouble() < RoamRules.ChancePerWanderPeriod)
+                    && Random.Shared.NextDouble() < RoamRules.ChanceFor(DesktopModeActive))
                 {
-                    RoamRules.FillPath(CustomPath, Random.Shared, roamCanvasWidth, roamCanvasHeight, HalfX, HalfY, SharedRoamAvoid);
+                    if (DesktopModeActive)
+                        RoamRules.FillDesktopPath(CustomPath, Random.Shared, roamCanvasWidth, roamCanvasHeight, HalfX, HalfY, SharedRoamAvoid);
+                    else
+                        RoamRules.FillPath(CustomPath, Random.Shared, roamCanvasWidth, roamCanvasHeight, HalfX, HalfY, SharedRoamAvoid);
                     FreeRoamPath = CustomPath.Count > 0;
+                    DesktopRoamRoute = DesktopModeActive && FreeRoamPath;
                 }
                 bool atHome = HomeWindowId != 0 && StandingOnId == HomeWindowId;
                 if (Random.Shared.NextDouble() < (atHome ? 0.45 : 0.15))

@@ -360,6 +360,7 @@ namespace AutoMotion
             Dispatcher.BeginInvoke(new Action(ShowOnboardingIfNeeded), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             if (CollisionFxCheckBox != null) CollisionFxCheckBox.IsChecked = collisionEffectsEnabled;
             if (TaskbarRoadCheckBox != null) TaskbarRoadCheckBox.IsChecked = taskbarRoadEnabled;
+            ApplyLightAndDesktopPreferences(prefs);
 
             // ── Otomatik kayıt aralığı. Liste seçimi olay işleyicisi ÇIKARILARAK yapılır: aksi halde
             //    açılışta SelectionChanged tetiklenip tıklama sesi çalar ve ayar dosyası boş yere
