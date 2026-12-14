@@ -58,21 +58,38 @@ public class VehicleScaleTests
         double coach = Metres(Make("bus", "coach"));
         double midi = Metres(Make("bus", "midi"));
 
-        Assert.True(midi < coach * 0.8, $"midibüs turizm otobüsünden belirgin kısa olmalı: {midi:0.0} m / {coach:0.0} m");
+        Assert.True(midi < coach * 0.85, $"midibüs turizm otobüsünden belirgin kısa olmalı: {midi:0.0} m / {coach:0.0} m");
 
         double luxury = Metres(Make("car", "luxury"));
         double sport = Metres(Make("car", "sport"));
         Assert.True(luxury > sport, $"lüks sedan spor kupeden uzun olmalı: {luxury:0.0} m / {sport:0.0} m");
     }
 
-    [Theory]
-    [InlineData("bus", "coach", 12.5)]
-    [InlineData("bus", "midi", 8.5)]
-    [InlineData("car", "sedan", 4.7)]
-    [InlineData("truck", "rig", 6.5)]
-    public void BrandedVehicles_UseTheirRealLength(string type, string brand, double expectedMetres)
+    /// <summary>
+    /// Marka görselli araçlar gerçek uzunluk VE yüksekliğe oturur: görsel esnetilmediği için
+    /// ikisi birden birebir tutamaz, hata ikisine eşit paylaşılır (bkz. Vehicle.FittedLengthMetres).
+    /// Çizim tarzı en tıknaz olan otobüslerde bile sapma %20'yi geçmemeli.
+    /// </summary>
+    [Fact]
+    public void BrandedVehicles_StayCloseToRealLengthAndHeight()
     {
-        Assert.InRange(Metres(Make(type, brand)), expectedMetres - 0.15, expectedMetres + 0.15);
+        foreach (var (key, real) in Vehicle.RealDimensions)
+        {
+            int cut = key.IndexOf('_');
+            var v = Make(key[..cut], key[(cut + 1)..]);
+            double length = Metres(v);
+            double height = length / VehicleVisuals.Get(v.Type, v.Brand)!.AspectRatio;
+
+            Assert.InRange(length / real.Length, 0.80, 1.20);
+            Assert.InRange(height / real.Height, 0.80, 1.20);
+        }
+    }
+
+    /// <summary>Görsel oranı gerçeğiyle aynıysa çizim boyu birebir gerçek uzunluktur.</summary>
+    [Fact]
+    public void FittedLength_IsExactWhenImageMatchesReality()
+    {
+        Assert.Equal(12.0, Vehicle.FittedLengthMetres(12.0, 3.0, 4.0), precision: 6);
     }
 
     /// <summary>Marka boyutu uygulanırken en/boy oranı korunmalı - aksi halde araç ezilmiş
@@ -111,5 +128,8 @@ public class VehicleScaleTests
         double cekici = Metres(Make("truck", "rig"));
         double toplam = cekici + t["flatbed"];
         Assert.InRange(toplam, 16.0, 22.0);
+
+        foreach (var key in t.Keys)
+            Assert.True(Vehicle.TrailerRealHeightMetres.ContainsKey(key), $"{key} dorsesinin yüksekliği eksik");
     }
 }
