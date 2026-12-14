@@ -333,7 +333,6 @@ namespace AutoMotion
             yield return SpawnModal;
             yield return HelpModal;
             yield return CustomDialogOverlay;
-            yield return ToastPanel;
             yield return onboardingCard; // ilk açılış rehberi: tıklanabilsin (yoksa tıklama arkaya geçiyordu)
 
             // Ayrılmış paneller (bağımsız, sürüklenebilir mini pencereler)

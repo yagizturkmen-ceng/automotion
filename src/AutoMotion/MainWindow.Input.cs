@@ -592,15 +592,15 @@ namespace AutoMotion
             menu.Items.Add(new Separator());
 
             var deleteItem = new MenuItem { Header = Loc.T("ctx.delete") };
-            deleteItem.Click += (s, e) =>
-            {
-                gameCore.RemoveAutoMotion(vehicle);
-                if (selectedVehicle == vehicle) selectedVehicle = null;
-                PlayUiClick();
-            };
+            // DeleteVehicle sürüş modunu kapatır ve çoklu seçimden de çıkarır; doğrudan silmek
+            // sürülen araç silindiğinde "hayalet" sürüş durumu bırakıyordu.
+            deleteItem.Click += (s, e) => DeleteVehicle(vehicle);
             menu.Items.Add(deleteItem);
 
-            RenderCanvas.ContextMenu = menu;
+            // Menü RenderCanvas.ContextMenu'ye atanmaz: atanınca tuvalde sonraki her sağ tıkta aynı
+            // menü (eski araca bağlı işlemleriyle) yeniden açılıyordu.
+            menu.PlacementTarget = RenderCanvas;
+            menu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
             menu.IsOpen = true;
         }
 
@@ -622,6 +622,12 @@ namespace AutoMotion
         private void HandleWindowKeyDown(KeyEventArgs e)
         {
             wpmRace.RegisterKeystroke();
+
+            // Metin kutusuna yazılan harfler de pencereye kadar kabarcıklanıyordu: broker adresi ya da
+            // şehir adı yazarken T/M/G/H/C gibi tek tuşlu kısayollar tetikleniyordu (H tamir kiti
+            // satın alıyor, C "tüm araçları sil" sorusunu açıyordu).
+            if (Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase or System.Windows.Controls.PasswordBox)
+                return;
 
             // Sürüş Modu aktifken klavye tamamen araç kontrolüne ayrılır (WASD/Ok tuşları),
             // diğer kısayollar (R, C, S, L...) yanlışlıkla tetiklenmesin diye devre dışı kalır.

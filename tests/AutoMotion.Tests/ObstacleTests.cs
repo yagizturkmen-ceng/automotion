@@ -75,4 +75,19 @@ public class ObstacleTests
         Assert.Equal(20, data.Y);
         Assert.Equal("traffic_light", data.Type);
     }
+
+    [Fact]
+    public void TrafficLight_AdvancesByElapsedFrames_AndRestoresEmojiOnLoad()
+    {
+        var light = new Obstacle(0, 0, "traffic_light");
+        // 144 Hz: her kare ~0.4167 adım; 3 sn kırmızı = 180 adım = 432 kare
+        for (int i = 0; i < 431; i++) light.Update(60.0 / 144.0);
+        Assert.Equal("red", light.State);
+        for (int i = 0; i < 2; i++) light.Update(60.0 / 144.0);
+        Assert.Equal("green", light.State);
+
+        var loaded = new Obstacle(0, 0, "traffic_light");
+        loaded.Deserialize(light.Serialize());
+        Assert.Equal(light.Emoji, loaded.Emoji);
+    }
 }

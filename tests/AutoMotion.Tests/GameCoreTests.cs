@@ -61,4 +61,34 @@ public class GameCoreTests
         Assert.Equal(456, vehicle.Y, precision: 3);
         Assert.Equal(core.GameData.Money, loaded.GameData.Money);
     }
+
+    [Fact]
+    public void Load_DoesNotInflateFleetCounters()
+    {
+        var core = new GameCore();
+        core.AddAutoMotion(new Vehicle(0, 0, "car"));
+        core.AddAutoMotion(new Vehicle(10, 0, "car"));
+
+        var loaded = new GameCore();
+        loaded.Load(core.Save());
+
+        Assert.Equal(2, loaded.AutoMotions.Count);
+        Assert.Equal(2, loaded.GameData.TotalVehicles);
+        Assert.Equal(2, loaded.GameData.VehicleTypeCounts["car"]);
+    }
+
+    [Fact]
+    public void SaveLoad_RoundTrip_KeepsUpgradeEffects()
+    {
+        var vehicle = new Vehicle(0, 0, "car");
+        double baseSpeed = vehicle.MaxSpeed;
+        Assert.True(new Upgrade("speed").Use(vehicle));
+        var core = new GameCore();
+        core.AddAutoMotion(vehicle);
+
+        var loaded = new GameCore();
+        loaded.Load(core.Save());
+
+        Assert.Equal(baseSpeed * 1.2, Assert.Single(loaded.AutoMotions).MaxSpeed, precision: 6);
+    }
 }

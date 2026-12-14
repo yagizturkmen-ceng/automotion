@@ -189,7 +189,7 @@ namespace AutoMotion.Models
             // Engelleri güncelle
             for (int i = Obstacles.Count - 1; i >= 0; i--)
             {
-                Obstacles[i].Update();
+                Obstacles[i].Update(DeltaFrames);
             }
 
             // Araçları güncelle
@@ -203,17 +203,21 @@ namespace AutoMotion.Models
                 {
                     // Bozulan Araç Çekicisi: anında silmek yerine kısa bir "çekiliyor" süresi tanınır
                     var wreck = AutoMotions[i];
-                    if (wreck.TowCountdown < 0)
+                    // DeltaFrames kesirli olduğu için sayaç 0'a tam denk gelmez, 0'ın altına iner.
+                    // Eskiden bu negatif değer "henüz başlamadı" (-1) ile karışıp sayaç sonsuza dek
+                    // yeniden kuruluyordu: enkaz hiç çekilmiyordu. Başlangıç işareti artık bayrakla tutuluyor.
+                    if (!wreck.TowStarted)
                     {
+                        wreck.TowStarted = true;
                         wreck.TowCountdown = Vehicle.TowDurationFrames;
-                    }
-                    else if (wreck.TowCountdown <= 0)
-                    {
-                        RemoveAutoMotion(wreck);
                     }
                     else
                     {
                         wreck.TowCountdown -= DeltaFrames;
+                        if (wreck.TowCountdown <= 0)
+                        {
+                            RemoveAutoMotion(wreck);
+                        }
                     }
                 }
             }
@@ -250,27 +254,34 @@ namespace AutoMotion.Models
             if (saveData == null) return false;
 
             GameTime = saveData.GameTime;
-            GameData = saveData.GameData;
+            GameData = saveData.GameData ?? new GameData();
             DirtMultiplier = saveData.DirtMultiplier;
             FuelMultiplier = saveData.FuelMultiplier;
 
             AutoMotions.Clear();
             foreach (var vehicleData in saveData.Vehicles ?? new List<AutoMotionData>())
             {
-                var vehicle = new Vehicle(vehicleData.X, vehicleData.Y, vehicleData.Type);
+                // Marka yapıcıya verilmeli: markaya özgü gerçek boy (RealLengthMetres) taban
+                // ölçüyü yapıcıda belirliyor, sonradan atanan Brand boyu değiştirmiyor.
+                var vehicle = new Vehicle(vehicleData.X, vehicleData.Y, vehicleData.Type,
+                    VehicleVisuals.MigrateBrandKey(vehicleData.Type, vehicleData.Brand ?? ""));
                 vehicle.Deserialize(vehicleData);
 
                 // Kayıttan dönen araçlar "yeni doğmuş" gibi görünmemeli: oyun devam eden bir duruma
                 // geri dönüyor, filonun tamamının aynı anda ölçeklenerek belirmesi kafa karıştırıcı
                 // olurdu. Doğuş animasyonu yalnızca gerçekten YENİ eklenen araçlarda oynar.
                 vehicle.SkipSpawnAnimation();
-                AddAutoMotion(vehicle);
+                // AddAutoMotion değil: o, filo sayaçlarını (TotalVehicles, VehicleTypeCounts) artırır.
+                // Kayıttaki araçlar zaten sayılmış; her yüklemede sayaçlar katlanıyordu.
+                AutoMotions.Add(vehicle);
+                VehicleAdded?.Invoke(this, vehicle);
             }
 
             Items.Clear();
             foreach (var itemData in saveData.Items ?? new List<ItemData>())
             {
-                var item = ItemFactory.CreateItem(itemData.ItemType, itemData.SubType);
+                var item = ItemFactory.CreateItem(itemData.ItemType, itemData.SubType ?? "");
+                if (item == null) continue; // bilinmeyen eşya türü (yeni sürüm kaydı vb.) yüklemeyi çökertmesin
                 item.Deserialize(itemData);
                 AddItem(item);
             }

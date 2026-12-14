@@ -96,14 +96,18 @@ namespace AutoMotion.Services
                 // ikizlenmesin - eski girdi ve dosyası temizlenip yenisiyle değiştirilir.
                 var existing = _saveHistory.Where(s => s.Name == name).ToList();
                 foreach (var old in existing)
-                {
-                    TryDeleteFile(old.FilePath);
                     _saveHistory.Remove(old);
-                }
 
                 _saveHistory.Add(saveInfo);
 
-                if (!SaveHistory())
+                // Eski dosyalar ancak yeni liste diske yazıldıktan SONRA silinir. Önce silinince,
+                // liste yazılamadığında diskteki liste artık var olmayan dosyayı gösteriyordu.
+                if (SaveHistory())
+                {
+                    foreach (var old in existing)
+                        TryDeleteFile(old.FilePath);
+                }
+                else
                 {
                     // İndeks yazılamadıysa kayıt dosyası yetim kalır - bir dahaki açılışta
                     // RebuildHistoryFromDisk onu geri toplar, ama kullanıcıya yine de haber verilmeli.
@@ -327,6 +331,17 @@ namespace AutoMotion.Services
             {
                 string json = File.ReadAllText(_savesFile);
                 _saveHistory = JsonSerializer.Deserialize<List<SaveInfo>>(json) ?? new List<SaveInfo>();
+                _saveHistory.RemoveAll(s => s == null);
+
+                // Listede tam yol saklanıyor (C:\Users\<ad>\...). Klasör başka bir kullanıcı adına
+                // taşınınca (Steam bulut eşitlemesi, yeni bilgisayar) tüm kayıtlar "dosya yok" oluyor,
+                // dosyalar da yetim sanılıp kopya olarak kurtarılıyordu. Kayıtlar hep bu klasörde
+                // oluşturulduğundan yol, dosya adıyla bu klasöre göre yeniden kuruluyor.
+                foreach (var save in _saveHistory)
+                {
+                    if (!string.IsNullOrEmpty(save.FilePath))
+                        save.FilePath = Path.Combine(_savesDirectory, Path.GetFileName(save.FilePath));
+                }
             }
             catch (Exception ex)
             {

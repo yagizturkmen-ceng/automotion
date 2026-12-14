@@ -93,39 +93,52 @@ namespace AutoMotion.Services
         /// yanlış port arasındaki farkı ayırt edemiyordu.</summary>
         public string LastError { get; private set; }
 
+        // Üst üste iki bağlanma denemesi (ör. "Bağlan"a iki kez basılması) aynı alanı paylaşıyordu:
+        // ikinci deneme birincinin istemcisini kullanırken atıyor, birincinin hata dalı da ikincinin
+        // istemcisini null'a çekiyordu. Arayüz "bağlı" derken veri hiç gönderilmiyor, bağlantı sızıyordu.
+        private readonly SemaphoreSlim connectGate = new(1, 1);
+
         public async Task<bool> ConnectAsync(MqttConnectionOptions options)
         {
             if (options == null) throw new ArgumentNullException(nameof(options));
 
-            await DisconnectAsync();
-
-            topic = string.IsNullOrWhiteSpace(options.Topic) ? MqttConnectionOptions.DefaultTopic : options.Topic;
-            LastError = null;
-
+            await connectGate.WaitAsync();
             try
             {
-                var factory = new MqttFactory();
-                mqttClient = factory.CreateMqttClient();
+                await DisconnectAsync();
 
-                var result = await mqttClient.ConnectAsync(BuildClientOptions(options), CancellationToken.None);
+                topic = string.IsNullOrWhiteSpace(options.Topic) ? MqttConnectionOptions.DefaultTopic : options.Topic;
+                LastError = null;
 
-                if (result.ResultCode != MqttClientConnectResultCode.Success)
+                var client = new MqttFactory().CreateMqttClient();
+                try
                 {
-                    LastError = DescribeResultCode(result.ResultCode);
+                    var result = await client.ConnectAsync(BuildClientOptions(options), CancellationToken.None);
+
+                    if (result.ResultCode != MqttClientConnectResultCode.Success)
+                    {
+                        LastError = DescribeResultCode(result.ResultCode);
+                        client.Dispose();
+                        return false;
+                    }
+
+                    mqttClient = client;
+                    IsEncrypted = options.UseTls;
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    // Ağ/TLS/kimlik hataları burada toplanır; en içteki istisna genelde asıl sebebi söyler
+                    // (ör. "The remote certificate is invalid").
+                    LastError = (ex.InnerException ?? ex).Message;
+                    client.Dispose();
+                    IsEncrypted = false;
                     return false;
                 }
-
-                IsEncrypted = options.UseTls;
-                return true;
             }
-            catch (Exception ex)
+            finally
             {
-                // Ağ/TLS/kimlik hataları burada toplanır; en içteki istisna genelde asıl sebebi söyler
-                // (ör. "The remote certificate is invalid").
-                LastError = (ex.InnerException ?? ex).Message;
-                mqttClient = null;
-                IsEncrypted = false;
-                return false;
+                connectGate.Release();
             }
         }
 
@@ -210,17 +223,18 @@ namespace AutoMotion.Services
         public async Task DisconnectAsync()
         {
             IsEncrypted = false;
-            if (mqttClient == null) return;
+            var client = mqttClient;
+            mqttClient = null;
+            if (client == null) return;
             try
             {
-                if (mqttClient.IsConnected)
-                    await mqttClient.DisconnectAsync();
+                if (client.IsConnected)
+                    await client.DisconnectAsync();
             }
             catch { }
             finally
             {
-                mqttClient.Dispose();
-                mqttClient = null;
+                client.Dispose();
             }
         }
 

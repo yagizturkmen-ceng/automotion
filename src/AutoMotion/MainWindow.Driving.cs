@@ -285,6 +285,11 @@ namespace AutoMotion
             }
             else
             {
+                // Önceki animasyonlar (HoldEnd) taban değeri ezmeye devam eder; kaldırılmazsa araç
+                // değiştirince topuz eski vites yuvasında kalıyordu.
+                GearKnob.BeginAnimation(Canvas.LeftProperty, null);
+                GearKnob.BeginAnimation(Canvas.TopProperty, null);
+                GearKnobRotate.BeginAnimation(RotateTransform.AngleProperty, null);
                 Canvas.SetLeft(GearKnob, target.X);
                 Canvas.SetTop(GearKnob, target.Y);
                 GearKnobRotate.Angle = 0;
@@ -392,8 +397,14 @@ namespace AutoMotion
             if (drivenVehicle == null) return;
             gearKnobDragging = true;
             GearKnob.CaptureMouse();
+            // Animasyon kaldırılmadan önce ekrandaki (canlandırılmış) konum okunur; sonra okunursa
+            // eski taban değer gelir ve topuz tutulduğu an yerinden sıçrar.
+            double currentLeft = Canvas.GetLeft(GearKnob);
+            double currentTop = Canvas.GetTop(GearKnob);
             GearKnob.BeginAnimation(Canvas.LeftProperty, null);
             GearKnob.BeginAnimation(Canvas.TopProperty, null);
+            Canvas.SetLeft(GearKnob, currentLeft);
+            Canvas.SetTop(GearKnob, currentTop);
             GearKnob.BeginAnimation(RotateTransform.AngleProperty, null);
             GearKnobRotate.BeginAnimation(RotateTransform.AngleProperty, null);
 

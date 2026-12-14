@@ -58,31 +58,45 @@ namespace AutoMotion.Models
             }
         }
 
-        public void Update()
+        private double frameAccumulator;
+
+        /// <param name="deltaFrames">Geçen süre, 60 FPS karesi cinsinden (GameCore.DeltaFrames).
+        /// Sayaç kare sayısıyla değil bununla ilerler; yoksa 144 Hz ekranda ışık 2.4 kat hızlı döner.</param>
+        public void Update(double deltaFrames = 1.0)
         {
-            if (Type == "traffic_light")
+            if (Type != "traffic_light") return;
+            if (double.IsNaN(deltaFrames) || deltaFrames <= 0) return;
+
+            frameAccumulator += deltaFrames;
+            while (frameAccumulator >= 1.0)
             {
-                Timer--;
-                if (Timer <= 0)
+                frameAccumulator -= 1.0;
+                StepLight();
+            }
+        }
+
+        private void StepLight()
+        {
+            Timer--;
+            if (Timer <= 0)
+            {
+                if (State == "red")
                 {
-                    if (State == "red")
-                    {
-                        State = "green";
-                        Emoji = "🟢";
-                        Timer = 240; // 4 saniye yeşil
-                    }
-                    else if (State == "green")
-                    {
-                        State = "yellow";
-                        Emoji = "🟡";
-                        Timer = 60; // 1 saniye sarı
-                    }
-                    else
-                    {
-                        State = "red";
-                        Emoji = "🔴";
-                        Timer = 180; // 3 saniye kırmızı
-                    }
+                    State = "green";
+                    Emoji = "🟢";
+                    Timer = 240; // 4 saniye yeşil
+                }
+                else if (State == "green")
+                {
+                    State = "yellow";
+                    Emoji = "🟡";
+                    Timer = 60; // 1 saniye sarı
+                }
+                else
+                {
+                    State = "red";
+                    Emoji = "🔴";
+                    Timer = 180; // 3 saniye kırmızı
                 }
             }
         }
@@ -106,6 +120,9 @@ namespace AutoMotion.Models
             // durumu (ör. trafik ışığının hangi renkte ve süre kaldığını) geri yüklüyoruz.
             State = data.State ?? State;
             Timer = data.Timer;
+            // Emoji kaydedilmiyor: yeşil kaydedilen ışık yüklenince bir süre kırmızı görünüyordu.
+            if (Type == "traffic_light")
+                Emoji = State switch { "green" => "🟢", "yellow" => "🟡", _ => "🔴" };
         }
     }
 
