@@ -64,6 +64,12 @@ namespace AutoMotion.Services
         /// <summary>Görev çubuğu üstünde şerit çizgili yol.</summary>
         public bool TaskbarRoad { get; set; }
 
+        /// <summary>Farlar gündüz de yansın (gece zaten otomatik yanar).</summary>
+        public bool HeadlightsAlwaysOn { get; set; }
+
+        /// <summary>Masaüstü modu: araçlar masaüstünde dolaşıp ikonlara çarpar (ikonlar taşınmaz).</summary>
+        public bool DesktopMode { get; set; }
+
         /// <summary>Hava durumunu şehre göre gerçek veriden al (Open-Meteo).</summary>
         public bool RealWeather { get; set; }
         public string WeatherCity { get; set; } = "";

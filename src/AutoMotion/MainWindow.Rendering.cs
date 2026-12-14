@@ -195,6 +195,7 @@ namespace AutoMotion
             }
 
             DrawTaskbarRoad();
+            DrawIconBumps();
 
             // Fiziksel Rampa Çizimi: aktif rampa çizgilerini çiz (ömrü dolanlar UpdatePhysicsRamps'ta silinir)
             foreach (var (a, b, life) in physicsRamps)
@@ -1207,20 +1208,42 @@ namespace AutoMotion
             double lampScale = Math.Clamp(lampArtH / 40.0, 0.7, 1.8);
 
             double nightK = isNight ? Math.Clamp(GetNightFactor(), 0, 1) : 0;
-            double flashK = Math.Clamp(vehicle.HeadlightFlash / 10.0, 0, 1);
-            double headK = Math.Max(nightK, flashK);
+            // Far seviyesi araçta yumuşakça yanıp söner (bkz. LightRules): gece, far kırpma ya da
+            // "Farlar hep açık" ayarı. Gündüz yanan far da parlama yıldızıyla belli olur.
+            double headK = vehicle.HeadlightIntensity;
+            bool groundLit = vehicle.EdgeSide == 0 && !lowEffectsMode;
+            double beamLen = 150 * lampScale * LightRules.BeamLength(nightK);
             if (vehicle.Type != "bike" && headK > 0.02)
             {
+                // Yere düşen ışık havuzu: farın önünde, aracın bastığı zeminde yumuşak bir leke.
+                double poolOpacity = LightRules.GroundPoolOpacity(headK, nightK);
+                if (groundLit && poolOpacity > 0.02)
+                {
+                    var pool = scene.Rent<Ellipse>(ScenePool.HeadlightPool);
+                    pool.IsHitTestVisible = false;
+                    pool.Width = beamLen * 0.95;
+                    pool.Height = Math.Max(6, 12 * lampScale);
+                    pool.Fill = HeadlightPoolBrush;
+                    pool.Opacity = poolOpacity;
+                    double poolCenterX = vehicle.X + frontSign * (lampHalfW * 0.9 + beamLen * 0.42);
+                    Canvas.SetLeft(pool, poolCenterX - pool.Width / 2);
+                    Canvas.SetTop(pool, vehicle.Y + vehicle.Height / 2 - pool.Height * 0.55);
+                }
+
                 var headRoot = scene.Rent<Canvas>(ScenePool.HeadlightCone);
                 if (headRoot.Children.Count == 0)
                 {
                     headRoot.Children.Add(new Polygon { Fill = HeadlightBeamBrushRight, IsHitTestVisible = false });
                     headRoot.Children.Add(new Ellipse { Fill = HeadlightGlowBrush, IsHitTestVisible = false });
+                    // Lens parlaması: yatay ve dikey iki ince ışık çizgisi bir yıldız oluşturur.
+                    headRoot.Children.Add(new Ellipse { Fill = LampFlareBrush, IsHitTestVisible = false });
+                    headRoot.Children.Add(new Ellipse { Fill = LampFlareBrush, IsHitTestVisible = false });
                 }
                 var beam = (Polygon)headRoot.Children[0];
                 var glow = (Ellipse)headRoot.Children[1];
+                var flareH = (Ellipse)headRoot.Children[2];
+                var flareV = (Ellipse)headRoot.Children[3];
                 double hx = frontSign * lampHalfW * 0.94;
-                double beamLen = 150 * lampScale * (isNight ? 1.0 : 0.45);
                 double spread = 34 * lampScale;
                 beam.Points = new PointCollection
                 {
@@ -1231,23 +1254,50 @@ namespace AutoMotion
                 };
                 beam.Fill = frontSign > 0 ? HeadlightBeamBrushRight : HeadlightBeamBrushLeft;
                 beam.Opacity = 0.9 * headK;
-                double gs = 16 * lampScale;
+                double gs = 16 * lampScale * (0.8 + 0.4 * headK);
                 glow.Width = gs; glow.Height = gs * 0.8;
-                glow.Opacity = Math.Min(1.0, 0.5 + headK);
+                glow.Opacity = Math.Min(1.0, 0.35 + headK);
                 Canvas.SetLeft(glow, hx - gs / 2);
                 Canvas.SetTop(glow, headY - gs * 0.4);
+
+                double flare = lowEffectsMode ? 0 : LightRules.FlareScale(headK, LightClockSeconds, vehicle.GetHashCode() & 0xFF);
+                double fl = 34 * lampScale * flare;
+                double ft = Math.Max(1.2, 2.2 * lampScale);
+                flareH.Width = fl; flareH.Height = ft;
+                flareV.Width = ft; flareV.Height = fl * 0.55;
+                flareH.Opacity = flareV.Opacity = 0.85 * flare;
+                Canvas.SetLeft(flareH, hx - fl / 2);
+                Canvas.SetTop(flareH, headY - ft / 2);
+                Canvas.SetLeft(flareV, hx - ft / 2);
+                Canvas.SetTop(flareV, headY - fl * 0.275);
+
                 headRoot.RenderTransformOrigin = new Point(0, 0);
                 headRoot.RenderTransform = rotateTransform;
                 Canvas.SetLeft(headRoot, vehicle.X);
                 Canvas.SetTop(headRoot, lampCenterY);
             }
 
-            bool showBrake = vehicle.IsBraking;
+            // Fren ışığının yere vuran kırmızı yansıması: özellikle karanlıkta frenlediği belli olur.
+            double brakeK = Math.Clamp((vehicle.BrakeLevel - 0.4) / 0.6, 0, 1);
+            if (groundLit && brakeK > 0.05 && vehicle.Type != "bike")
+            {
+                var redPool = scene.Rent<Ellipse>(ScenePool.BrakeGlowPool);
+                redPool.IsHitTestVisible = false;
+                redPool.Width = 70 * lampScale;
+                redPool.Height = Math.Max(5, 10 * lampScale);
+                redPool.Fill = BrakeGlowPoolBrush;
+                redPool.Opacity = brakeK * (0.25 + 0.55 * nightK);
+                double redCenterX = vehicle.X + rearSign * (lampHalfW * 0.95 + redPool.Width * 0.3);
+                Canvas.SetLeft(redPool, redCenterX - redPool.Width / 2);
+                Canvas.SetTop(redPool, vehicle.Y + vehicle.Height / 2 - redPool.Height * 0.55);
+            }
+
+            // Stop lambası seviyesi de yumuşak: frende tam, farlar yanarken park lambası kadar.
+            bool showBrake = vehicle.BrakeLevel > 0.02 && (brakeK > 0 || vehicle.Type != "bike");
             bool showReverse = vehicle.IsReversing;
             bool showSignal = vehicle.SignalLampOn && vehicle.SignalDirection != 0;
-            bool showTail = nightK > 0.05 && vehicle.Type != "bike";
 
-            if (showBrake || showReverse || showSignal || showTail)
+            if (showBrake || showReverse || showSignal)
             {
                 // Lamba kökü ve içindeki ışıklar da kareler arasında korunur; hangi lambanın yandığı
                 // değiştiğinde yalnızca fazlalık kırpılır (bkz. LampAt/TrimChildren).
@@ -1258,11 +1308,11 @@ namespace AutoMotion
                 double rx = rearSign * lampHalfW * 0.95;
 
                 // Fren ya da gece park lambası: yumuşak hale + parlak çekirdek.
-                if (showBrake || showTail)
+                if (showBrake)
                 {
-                    double k = showBrake ? 1.0 : 0.45 * nightK;
+                    double k = vehicle.BrakeLevel;
                     var halo = LampAt(lampRoot, lampCount++);
-                    double hw = (showBrake ? 30 : 18) * lampScale;
+                    double hw = (18 + 14 * brakeK) * lampScale;
                     halo.Width = hw; halo.Height = hw * 0.6;
                     halo.Fill = BrakeLightBrush; halo.Opacity = 0.85 * k;
                     Canvas.SetLeft(halo, rx - hw / 2);

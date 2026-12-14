@@ -206,6 +206,7 @@ namespace AutoMotion.Utilities
     /// </summary>
     public enum ScenePool
     {
+        IconBump,
         PhysicsRamp,
         FuelCanCursor,
         StopSignRing,
@@ -226,7 +227,9 @@ namespace AutoMotion.Utilities
         WreckEmoji,
         TowTruck,
         UnderGlow,
+        HeadlightPool,
         HeadlightCone,
+        BrakeGlowPool,
         SignalLamp,
         Reflection,
         Wiper,
