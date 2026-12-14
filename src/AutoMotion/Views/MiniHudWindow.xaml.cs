@@ -22,6 +22,9 @@ namespace AutoMotion.Views
             PreviewMouseMove += Hud_EdgeMouseMove;
             PreviewMouseLeftButtonDown += Hud_EdgeMouseDown;
             PreviewMouseLeftButtonUp += Hud_EdgeMouseUp;
+            // Sürükleme ortasında fare yakalaması kaybolursa (Alt+Tab, UAC) boyutlandırma açık kalıp
+            // tuşa basılmadan fare hareketleriyle HUD'u ölçeklemeye devam ediyordu.
+            LostMouseCapture += (_, _) => { hudResizing = false; Cursor = null; };
         }
 
         // ───────────────────────────── KENARDAN BOYUTLANDIRMA ─────────────────────────────
@@ -35,10 +38,13 @@ namespace AutoMotion.Views
         private readonly ScaleTransform hudScale = new(1, 1);
         private bool hudResizing;
         private bool hudResizeHorizontal;
+        private bool hudResizeFromStartEdge; // sol ya da üst kenar: dışa çekmek negatif yönde
         private Point hudResizeStart;
         private double hudScaleAtStart;
 
-        private bool NearEdge(Point p, out bool horizontal)
+        private bool NearEdge(Point p, out bool horizontal) => NearEdge(p, out horizontal, out _);
+
+        private bool NearEdge(Point p, out bool horizontal, out bool fromStartEdge)
         {
             double w = RootBorder.ActualWidth * hudScale.ScaleX;
             double h = RootBorder.ActualHeight * hudScale.ScaleY;
@@ -47,6 +53,7 @@ namespace AutoMotion.Views
             bool top = p.Y <= EdgeGrab, bottom = p.Y >= h - EdgeGrab;
 
             horizontal = left || right;
+            fromStartEdge = horizontal ? left : top;
             return left || right || top || bottom;
         }
 
@@ -56,6 +63,9 @@ namespace AutoMotion.Views
             {
                 var now = e.GetPosition(this);
                 double delta = hudResizeHorizontal ? now.X - hudResizeStart.X : now.Y - hudResizeStart.Y;
+                // Sol/üst kenardan dışarı çekmek koordinatı küçültür; yön çevrilmezse HUD büyümek
+                // yerine küçülüyordu.
+                if (hudResizeFromStartEdge) delta = -delta;
                 double basis = hudResizeHorizontal ? RootBorder.ActualWidth : RootBorder.ActualHeight;
                 if (basis <= 0) return;
 
@@ -73,10 +83,11 @@ namespace AutoMotion.Views
         private void Hud_EdgeMouseDown(object sender, MouseButtonEventArgs e)
         {
             var p = e.GetPosition(this);
-            if (!NearEdge(p, out bool horiz)) return; // kenarda değilse pencere sürüklemeye kalsın
+            if (!NearEdge(p, out bool horiz, out bool fromStart)) return; // kenarda değilse pencere sürüklemeye kalsın
 
             hudResizing = true;
             hudResizeHorizontal = horiz;
+            hudResizeFromStartEdge = fromStart;
             hudResizeStart = p;
             hudScaleAtStart = hudScale.ScaleX;
             CaptureMouse();

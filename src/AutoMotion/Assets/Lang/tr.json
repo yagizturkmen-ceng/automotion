@@ -280,6 +280,7 @@
   "ui.iot_connected": "Bağlı: {0}:{1}",
   "ui.iot_connected_tls": "🔒 Bağlı (şifreli): {0}:{1}",
   "ui.iot_connecting": "Bağlanıyor...",
+  "ui.iot_disconnect": "📡 Kes",
   "ui.iot_kullanici_adi": "Kullanıcı adı (isteğe bağlı)",
   "ui.iot_kullanici_adi_ipucu": "Broker kimlik doğrulama istiyorsa doldurun; boş bırakılırsa anonim bağlanılır.",
   "ui.iot_mqtt_telemetri_deneysel": "📡 IoT/MQTT Telemetri (Deneysel)",

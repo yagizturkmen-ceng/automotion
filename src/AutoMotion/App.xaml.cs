@@ -63,10 +63,25 @@ public partial class App : Application
         var splash = new SplashWindow();
         splash.LoadingCompleted += (s, args) =>
         {
-            var main = new MainWindow();
-            MainWindow = main;
-            main.Show();
-            splash.Close();
+            // Ana pencere kurulurken atılan istisna genel işleyicide yutuluyordu: açılış ekranı
+            // "Hazır" yazısıyla sonsuza dek açık kalıyor, tek örnek kilidi de tutulduğu için uygulama
+            // süreç öldürülmeden bir daha başlatılamıyordu.
+            try
+            {
+                var main = new MainWindow();
+                MainWindow = main;
+                main.Show();
+            }
+            catch (Exception ex)
+            {
+                LogError(ex);
+                System.Windows.MessageBox.Show(ex.Message, "AutoMotion", MessageBoxButton.OK, MessageBoxImage.Error);
+                Shutdown(-1);
+            }
+            finally
+            {
+                splash.Close();
+            }
         };
         splash.Show();
     }

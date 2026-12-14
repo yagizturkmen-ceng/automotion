@@ -43,7 +43,12 @@ public partial class MainWindow
             }
 
             bool fullscreen = false;
-            if (GetWindowRect(fg, out RECT rect))
+            // Masaüstü (Progman/WorkerW) ve görev çubuğu da ekran boyutunda; masaüstüne tıklamak
+            // "tam ekran uygulama" sayılıp evcil hayvanı gizliyordu.
+            var fgClass = new System.Text.StringBuilder(64);
+            GetClassName(fg, fgClass, fgClass.Capacity);
+            bool isShell = ShellClasses.Contains(fgClass.ToString());
+            if (!isShell && GetWindowRect(fg, out RECT rect))
             {
                 fullscreen = PetContextRules.IsFullscreen(rect.Left, rect.Top, rect.Right, rect.Bottom,
                                                           GetSystemMetrics(SmCxScreen), GetSystemMetrics(SmCyScreen));
@@ -59,7 +64,9 @@ public partial class MainWindow
             }
 
             GetWindowThreadProcessId(fg, out uint pid);
-            string processName = System.Diagnostics.Process.GetProcessById((int)pid).ProcessName;
+            string processName;
+            using (var process = System.Diagnostics.Process.GetProcessById((int)pid))
+                processName = process.ProcessName;
             string key = PetContextRules.IdeReactionKey(processName);
             if (key != petLastIdeKey)
             {
