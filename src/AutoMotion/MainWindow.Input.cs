@@ -575,19 +575,28 @@ namespace AutoMotion
                 menu.Items.Add(useItem);
             }
 
-            var trailerMenu = new MenuItem { Header = Loc.T("ui.dorse_ekipman") };
-            foreach (var kv in Vehicle.TrailerCatalog)
+            // Dorse menüsü yalnızca çekebilen araçta ve yalnızca takılabilen dorselerle çıkar: tır
+            // çekicisinde yarı dorseler, tarım traktöründe römorklar (bkz. TrailerHitch.CanTow).
+            var allowedTrailers = TrailerHitch.AllowedTrailers(vehicle.Type, vehicle.Brand);
+            if (allowedTrailers.Count > 0)
             {
-                string trailerKey = kv.Key;
-                var trailerItem = new MenuItem { Header = $"{kv.Value.emoji} {Vehicle.TrailerLabel(trailerKey)}" };
-                trailerItem.Click += (s, e) => { vehicle.TrailerType = trailerKey; PlayUiClick(); };
-                trailerMenu.Items.Add(trailerItem);
+                var trailerMenu = new MenuItem { Header = Loc.T("ui.dorse_ekipman") };
+                foreach (var trailerKey in allowedTrailers)
+                {
+                    string key = trailerKey;
+                    var trailerItem = new MenuItem { Header = $"{Vehicle.TrailerCatalog[key].emoji} {Vehicle.TrailerLabel(key)}" };
+                    trailerItem.Click += (s, e) => { if (vehicle.TryAttachTrailer(key)) PlayUiClick(); };
+                    trailerMenu.Items.Add(trailerItem);
+                }
+                if (!string.IsNullOrEmpty(vehicle.TrailerType))
+                {
+                    trailerMenu.Items.Add(new Separator());
+                    var removeTrailerItem = new MenuItem { Header = "✕ " + Loc.T("ui.dorseyi_cikar") };
+                    removeTrailerItem.Click += (s, e) => { vehicle.TrailerType = ""; PlayUiClick(); };
+                    trailerMenu.Items.Add(removeTrailerItem);
+                }
+                menu.Items.Add(trailerMenu);
             }
-            trailerMenu.Items.Add(new Separator());
-            var removeTrailerItem = new MenuItem { Header = "✕ " + Loc.T("ui.dorseyi_cikar") };
-            removeTrailerItem.Click += (s, e) => { vehicle.TrailerType = ""; PlayUiClick(); };
-            trailerMenu.Items.Add(removeTrailerItem);
-            menu.Items.Add(trailerMenu);
 
             menu.Items.Add(new Separator());
 

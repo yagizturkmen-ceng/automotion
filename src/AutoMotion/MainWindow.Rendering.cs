@@ -1085,7 +1085,7 @@ namespace AutoMotion
         /// çekici araçla aynı hızda dönen bulanık jant animasyonuna sahiptir. Görsel ağacı araç
         /// yaşadığı sürece yeniden kullanılır (bkz. vehicleBodyCache üstündeki not).
         /// </summary>
-        private void DrawTrailerImage(Vehicle vehicle, VehicleVisual visual, double offsetX, bool flip, RotateTransform rotateTransform, double displayWidth, double displayHeight)
+        private void DrawTrailerImage(Vehicle vehicle, VehicleVisual visual, double centerX, double centerY, double mirrorScaleX, double angleDegrees, double displayWidth, double displayHeight)
         {
             var bitmap = GetVehicleArt(visual.ImagePath, -1, displayWidth);
             string artKey = VehicleArtKey(visual.ImagePath, -1, displayWidth);
@@ -1103,15 +1103,17 @@ namespace AutoMotion
             cache.Squash.ScaleX = 1;
             cache.Squash.ScaleY = 1; // dorsede sekme/çarpışma "squash" efekti yok
             ApplyNightTint(cache, vehicleNightTint);
-            cache.Mirror.ScaleX = flip ? -1 : 1;
-            cache.Rotate.Angle = rotateTransform.Angle;
+            cache.Mirror.ScaleX = mirrorScaleX;
+            cache.Rotate.Angle = angleDegrees;
 
             double travelSpeed = Math.Sqrt(vehicle.VelocityX * vehicle.VelocityX + vehicle.VelocityY * vehicle.VelocityY);
             foreach (var cw in cache.Wheels)
                 UpdateCachedWheel(cw, vehicle.WheelTravelDistance, travelSpeed);
 
-            Canvas.SetLeft(cache.Container, vehicle.X + offsetX - displayWidth / 2);
-            Canvas.SetTop(cache.Container, vehicle.Y + vehicle.Height / 2 - displayHeight);
+            // Konum bağlama geometrisinden gelir (bkz. TrailerHitch.Place): merkez, çekicinin bağlama
+            // noktasına oturacak şekilde hesaplanmış durumda.
+            Canvas.SetLeft(cache.Container, centerX - displayWidth / 2);
+            Canvas.SetTop(cache.Container, centerY - displayHeight / 2);
             scene.Place(cache.Container);
         }
 
@@ -1523,71 +1525,53 @@ namespace AutoMotion
             // 3.5 Dorse / Ekipman (Trailer/Equipment Attachment) - gerçek görsel varsa onu kullan
             if (!string.IsNullOrEmpty(vehicle.TrailerType) && Vehicle.TrailerCatalog.TryGetValue(vehicle.TrailerType, out var trailerInfo))
             {
-                double dirSign = Math.Cos(vehicle.Angle) >= 0 ? -1 : 1; // aracın arkasında kalacak yön
+                // Aracın arkasında kalacak yön: gövdeyle AYNI aynalama değerinden (MirrorScaleX, +1 sola
+                // bakıyor) türetilir; heading açısından türetmek dönüş anında dorseyi ters tarafa atıyordu.
+                double dirSign = vehicle.MirrorScaleX >= 0 ? 1 : -1;
                 var trailerVisual = TrailerVisuals.Get(vehicle.TrailerType);
                 var towingVisual = GetVisualForVehicle(vehicle);
 
-                if (trailerVisual != null && GetVehicleBitmap(trailerVisual.ImagePath) != null)
+                if (trailerVisual != null && towingVisual != null && GetVehicleBitmap(trailerVisual.ImagePath) != null
+                    && TrailerHitch.TryGetTowPoint(vehicle.Type, vehicle.Brand, out var towPoint)
+                    && TrailerHitch.TryGetTrailerPoint(vehicle.TrailerType, out var trailerPoint))
                 {
-                    // Çekicinin GERÇEK render boyutu (gerçek marka görselli araçlar 1.8x büyütülerek
-                    // çiziliyor - bkz. DrawVehicleImage; bunu hesaba katmadan eski kod dorseyi çekicinin
-                    // yarısına kadar içine gömüyordu). Dorsenin yüksekliği çekicinin GERÇEK gövde
-                    // yüksekliğiyle eşleştirilir (gerçek bir tır/traktör+dorse ikilisinde ikisi de aynı
-                    // şasi/zemin hizasında durur); genişlik ise dorsenin KENDİ gerçek en/boy oranından
-                    // türetilir - böylece dorse görseli esnetilmeden/sıkıştırılmadan doğru oranda ve
-                    // çekiciyle orantılı büyüklükte görünür (tır için daha büyük, traktör için daha küçük).
-                    double towingRealHalfWidth;
-                    double towingRealHeight;
-                    if (towingVisual != null)
-                    {
-                        double towingDisplayWidth = vehicle.Width * 1.8;
-                        towingRealHalfWidth = towingDisplayWidth / 2;
-                        towingRealHeight = towingDisplayWidth / towingVisual.AspectRatio;
-                    }
-                    else
-                    {
-                        towingRealHalfWidth = vehicle.Width / 2;
-                        towingRealHeight = vehicle.Height;
-                    }
-
-                    // Dorse uzunluğu da araçlarla AYNI gerçek-dünya ölçeğine oturur: 13.6 m'lik bir
-                    // açık dorse ile 7 m'lik bir kasalı römork artık aynı boyda çizilmiyor. Ekrandaki
-                    // metre karşılığı, çekicinin çizim ölçeğiyle birebir aynı tutulur (araç görselleri
-                    // Width'in 1.8 katıyla çiziliyor, Width de Scale'i içeriyor) - böylece dorse
-                    // çekiciyle tutarlı orantıda kalır. Yükseklik görselin kendi en/boy oranından
-                    // türetilir, yani görsel esnetilmez.
+                    // Çekici, DrawVehicleImage'daki gibi Width'in 1.8 katıyla çiziliyor; dorse de aynı
+                    // ekran-metre ölçeğinde, kendi gerçek uzunluğuyla (görsel esnetilmeden) çizilir.
+                    double towDisplayWidth = vehicle.Width * 1.8;
+                    double towDisplayHeight = towDisplayWidth / towingVisual.AspectRatio;
                     double onScreenPxPerMetre = Vehicle.PixelsPerMetre * vehicle.Scale * 1.8;
-                    double trailerDisplayWidth, trailerDisplayHeight;
+                    double trailerMetres = Vehicle.TrailerDrawLengthMetres(vehicle.TrailerType, trailerVisual.AspectRatio);
+                    double trailerDisplayWidth = !double.IsNaN(trailerMetres)
+                        ? trailerMetres * onScreenPxPerMetre
+                        : towDisplayHeight * 0.95 * trailerVisual.AspectRatio;
+                    double trailerDisplayHeight = trailerDisplayWidth / trailerVisual.AspectRatio;
 
-                    double trailerMetres = trailerVisual.AspectRatio > 0
-                        ? Vehicle.TrailerDrawLengthMetres(vehicle.TrailerType, trailerVisual.AspectRatio)
-                        : double.NaN;
-                    if (!double.IsNaN(trailerMetres))
-                    {
-                        trailerDisplayWidth = trailerMetres * onScreenPxPerMetre;
-                        trailerDisplayHeight = trailerDisplayWidth / trailerVisual.AspectRatio;
-                    }
-                    else
-                    {
-                        // Tabloda yoksa eski davranış: çekicinin gövde yüksekliğine oranla.
-                        trailerDisplayHeight = towingRealHeight * 0.95;
-                        trailerDisplayWidth = trailerDisplayHeight * trailerVisual.AspectRatio;
-                    }
+                    // Aks konumu (çeki tarafı solda): tekerleklerin zemine değdiği yer.
+                    double axleX = 0;
+                    foreach (var trailerWheel in trailerVisual.Wheels) axleX += trailerWheel.CxFrac;
+                    axleX = trailerVisual.Wheels.Length > 0 ? axleX / trailerVisual.Wheels.Length : 0.7;
+                    if (trailerVisual.HitchOnRight) axleX = 1 - axleX;
 
-                    // Çeki oku çekicinin arkasına hafif girecek şekilde küçük bir örtüşme payı (-3) -
-                    // gerçek bir tırın beşinci teker/çeki demiri bağlantısında olduğu gibi tam yapışık,
-                    // aralıksız bir görünüm (önceki kodda boşluk yerine ciddi bir iç içe geçme vardı).
-                    double offsetX = dirSign * (towingRealHalfWidth + trailerDisplayWidth / 2 - 3);
+                    // Çekici görselinin merkezi (gövde süspansiyonla oynar, bağlantı da onunla oynar).
+                    double towCenterX = vehicle.X;
+                    double towCenterY = vehicle.Y + vehicle.Height / 2 - towDisplayHeight / 2 + bodyOffsetY;
+                    double groundBelowCenter = towDisplayHeight / 2 - bodyOffsetY;
 
-                    // Görsellerde çeki oku sol tarafta: araç sağa bakıyorsa (dirSign<0, dorse solda kalır)
-                    // çeki okunun araca dönük olması için görsel aynalanır.
-                    bool flip = trailerVisual.HitchOnRight ? dirSign >= 0 : dirSign < 0;
-                    DrawTrailerImage(vehicle, trailerVisual, offsetX, flip, rotateTransform, trailerDisplayWidth, trailerDisplayHeight);
+                    // Beşinci teker / çeki kancası ile şahin / çeki gözü birebir çakışır; dorse bu nokta
+                    // etrafında tekerlekleri yere değecek kadar eğilir; bütün düzen gövde açısıyla döner.
+                    var place = TrailerHitch.Place(towDisplayWidth, towDisplayHeight, towPoint, groundBelowCenter,
+                        trailerDisplayWidth, trailerDisplayHeight, trailerPoint, axleX,
+                        vehicle.MirrorScaleX, rotateTransform.Angle);
+
+                    double trailerMirror = vehicle.MirrorScaleX * (trailerVisual.HitchOnRight ? -1 : 1);
+                    DrawTrailerImage(vehicle, trailerVisual, towCenterX + place.CenterX, towCenterY + place.CenterY,
+                        trailerMirror, place.AngleDegrees, trailerDisplayWidth, trailerDisplayHeight);
                 }
                 else
                 {
                     double trailerWidth = vehicle.Width * 0.9;
                     double trailerHeight = vehicle.Height * 0.75;
+                    // Yedek çizim (görsel yüklenemezse): basit kutu, aracın arkasında.
                     double offsetX = dirSign * (vehicle.Width / 2 + trailerWidth / 2 + 3);
                     var trailerRect = scene.Rent<Rectangle>(ScenePool.TrailerRect);
                     trailerRect.Width = trailerWidth;
