@@ -128,17 +128,10 @@ namespace AutoMotion
             // Sürülen araç her zaman önceliklidir: oyuncu onu kontrol ediyor, sesi de o vermeli.
             if (drivenVehicle != null && !drivenVehicle.IsDestroyed && drivenVehicle.Fuel > 0)
             {
-                double speed = Math.Sqrt(drivenVehicle.VelocityX * drivenVehicle.VelocityX
-                                       + drivenVehicle.VelocityY * drivenVehicle.VelocityY);
-                // N'de tepe hız tanımsız (0): referans olarak 1. vites kullanılır ve devir yüksüz
-                // motor gibi düşük tutulur.
-                int refGear = drivenVehicle.Gear == 0 ? 1 : drivenVehicle.Gear;
-                double gearTop = Math.Max(0.1, drivenVehicle.GearMaxSpeedFor(refGear));
-                double rpm = Math.Clamp(speed / gearTop, 0, 1);
-                if (drivenVehicle.Gear == 0) rpm *= 0.35;
-
-                // Boşta (N) veya dururken bile motor çalışıyor: rölantide taban bir ses kalır.
-                soundEngine.UpdateEngineTone(drivenVehicle.Type, rpm, 0.55 + rpm * 0.45);
+                // Ses, aracın gerçek motor devrinden üretilir: vites yükseltince devir ve ses düşer,
+                // N'de gaza basınca motor boşta bağırır, debriyaj anında kısa bir düşüş duyulur.
+                double load = drivenVehicle.EngineLoad;
+                soundEngine.UpdateEngine(drivenVehicle.Type, drivenVehicle.EngineRpm, load, 0.6 + load * 0.4);
                 return;
             }
 
@@ -160,7 +153,7 @@ namespace AutoMotion
 
             double ratio = Math.Clamp(loudestSpeed / Math.Max(0.1, loudest.GearMaxSpeedFor(Math.Max(1, loudest.Gear))), 0, 1);
             // Arka plandaki filo, sürülen araçtan belirgin daha kısık duyulur.
-            soundEngine.UpdateEngineTone(loudest.Type, ratio, ratio * 0.5);
+            soundEngine.UpdateEngine(loudest.Type, loudest.EngineRpm, loudest.EngineLoad, ratio * 0.5);
         }
 
         private DateTime lastSteamStatsPush = DateTime.MinValue;
@@ -374,14 +367,8 @@ namespace AutoMotion
                     ? new SolidColorBrush(Color.FromRgb(0xFF, 0x4B, 0x4B))
                     : new SolidColorBrush(Color.FromRgb(0xFF, 0xE6, 0x6D));
 
-                // Devir (RPM) barı: yeşilden (düşük devir) sarı/kırmızıya (redline) yumuşak geçiş
-                RpmBarFill.Width = speedRatio * 128;
-                RpmBarFill.Fill = new SolidColorBrush(speedRatio switch
-                {
-                    < 0.6 => Color.FromRgb(0x39, 0xFF, 0x14),
-                    < 0.85 => Color.FromRgb(0xFF, 0xE6, 0x6D),
-                    _ => Color.FromRgb(0xFF, 0x4B, 0x4B)
-                });
+                // Analog devir saati: ibre motorun gerçek devrini izler (bkz. MainWindow.Gearbox.cs).
+                UpdateTachometer(drivenVehicle, gameCore.DeltaFrames);
 
                 // Hız Hissi (Sense of Speed): vites tepe hızının %70'ini geçince, sürülen aracın
                 // rastgele bir kenarından geriye doğru hızla kayan ince beyaz çizgiler belirir -

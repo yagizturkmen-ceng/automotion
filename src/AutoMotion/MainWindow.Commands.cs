@@ -213,12 +213,30 @@ namespace AutoMotion
                     brand = tag.Substring(sep + 1);
                 }
 
-                var vehicle = new Vehicle(RenderCanvas.ActualWidth / 2, RenderCanvas.ActualHeight / 2, type, brand);
-                gameCore.AddAutoMotion(vehicle);
-                selectedVehicle = vehicle;
-                soundEngine.PlaySuccess();
+                SpawnVehicleOnGround(type, brand);
                 SpawnModal.Visibility = Visibility.Collapsed;
             }
+        }
+
+        /// <summary>
+        /// Yeni aracı zeminin hemen üstünde doğurur: araç kısa bir mesafeden yere oturur, süspansiyonu
+        /// yaylanır ve motoru marşla çalışır. Eskiden ekranın ortasında havada beliriyor, rastgele bir
+        /// yana savrularak yarım ekran yükseklikten düşüp sert çarpıyordu. Boyutu doğduğu andan
+        /// itibaren gerçek ölçüsündedir (bkz. Vehicle.RealDimensions).
+        /// </summary>
+        private Vehicle SpawnVehicleOnGround(string type, string brand)
+        {
+            double x = RenderCanvas.ActualWidth / 2;
+            double floor = multiMonitorMode && monitorFloors.Count > 1 ? FloorYForX(x) : RenderCanvas.ActualHeight;
+            var vehicle = new Vehicle(x, RenderCanvas.ActualHeight / 2, type, brand);
+            vehicle.Y = Math.Max(vehicle.Height / 2.0, floor - vehicle.Height / 2.0 - 18);
+            vehicle.VelocityX = 0;
+            vehicle.VelocityY = 0;
+            gameCore.AddAutoMotion(vehicle);
+            selectedVehicle = vehicle;
+            if (EngineVoice.For(type).IsSilent) soundEngine.PlaySuccess();
+            else soundEngine.PlayStarter(type);
+            return vehicle;
         }
 
         /// <summary>
@@ -276,10 +294,7 @@ namespace AutoMotion
                 };
                 customVisuals[brandKey] = visual;
 
-                var vehicle = new Vehicle(RenderCanvas.ActualWidth / 2, RenderCanvas.ActualHeight / 2, "car", brandKey);
-                gameCore.AddAutoMotion(vehicle);
-                selectedVehicle = vehicle;
-                soundEngine.PlaySuccess();
+                SpawnVehicleOnGround("car", brandKey);
                 ShowToast(Loc.T("msg.custom_vehicle_added", visual.Label));
             }
             catch (Exception ex)
