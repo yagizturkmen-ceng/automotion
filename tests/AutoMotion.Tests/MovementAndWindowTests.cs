@@ -52,7 +52,7 @@ public class MovementAndWindowTests
         double moto = new Vehicle(0, 0, "motorcycle").CruiseSpeed;
         double car = new Vehicle(0, 0, "car").CruiseSpeed;
         double bus = new Vehicle(0, 0, "bus").CruiseSpeed;
-        var truck = new Vehicle(0, 0, "truck");
+        var truck = new Vehicle(0, 0, "truck", "hauler"); // dorse yalnızca tır çekicisine takılır
         double solo = truck.CruiseSpeed;
         truck.TrailerType = "flatbed";
 

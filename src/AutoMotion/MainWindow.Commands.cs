@@ -472,7 +472,11 @@ namespace AutoMotion
             {
                 // Aynı dorse butonuna tekrar basılınca çıkar (toggle) - kullanıcı ayrı bir "✕ Çıkar"
                 // butonu aramadan, aynı butona ikinci kez basarak dorseyi kaldırabilsin.
-                selectedVehicle.TrailerType = (selectedVehicle.TrailerType == trailerType) ? "" : trailerType;
+                // Takma kuralı Vehicle tarafında zorlanır: araç bu dorseyi çekemiyorsa hiçbir şey olmaz.
+                if (selectedVehicle.TrailerType == trailerType || string.IsNullOrEmpty(trailerType))
+                    selectedVehicle.TrailerType = "";
+                else
+                    selectedVehicle.TryAttachTrailer(trailerType);
                 UpdateTrailerButtonHighlights();
                 PlayUiClick();
             }

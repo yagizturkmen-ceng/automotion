@@ -508,13 +508,14 @@ namespace AutoMotion
                     ? string.Join(", ", selectedVehicle.Upgrades.Select(id => Loc.TOrDefault($"item.upgrade.{id}", id)))
                     : Loc.T("ui.yok");
 
-                // Dorse / Ekipman paneli - sadece kamyon ve traktörlerde
-                bool isTruck = selectedVehicle.Type == "truck";
-                bool isTractor = selectedVehicle.Type == "tractor";
-                TrailerPanel.Visibility = (isTruck || isTractor) ? Visibility.Visible : Visibility.Collapsed;
-                TrailerFlatbedBtn.Visibility = isTruck ? Visibility.Visible : Visibility.Collapsed;
-                TrailerTankerBtn.Visibility = isTruck ? Visibility.Visible : Visibility.Collapsed;
-                TrailerEquipmentBtn.Visibility = isTractor ? Visibility.Visible : Visibility.Collapsed;
+                // Dorse / Ekipman paneli - yalnızca çekebildiği dorseler: tır çekicisinde yarı dorseler,
+                // tarım traktöründe römorklar; başka araçta panel hiç görünmez (bkz. TrailerHitch).
+                var allowedTrailers = TrailerHitch.AllowedTrailers(selectedVehicle.Type, selectedVehicle.Brand);
+                TrailerPanel.Visibility = allowedTrailers.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+                TrailerFlatbedBtn.Visibility = allowedTrailers.Contains("flatbed") ? Visibility.Visible : Visibility.Collapsed;
+                TrailerTankerBtn.Visibility = allowedTrailers.Contains("tanker") ? Visibility.Visible : Visibility.Collapsed;
+                TrailerEquipmentBtn.Visibility = allowedTrailers.Contains("equipment") ? Visibility.Visible : Visibility.Collapsed;
+                TrailerWagonBtn.Visibility = allowedTrailers.Contains("wagon") ? Visibility.Visible : Visibility.Collapsed;
                 UpdateTrailerButtonHighlights();
             }
             else
