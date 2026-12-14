@@ -59,8 +59,6 @@ namespace AutoMotion
             smoothedSteerInput = 0;
             SteeringWheelRotate.Angle = 0;
 
-            bool isTwoWheeler = drivenVehicle.Type == "bike" || drivenVehicle.Type == "motorcycle";
-            gearShifterIsTwoWheeler = isTwoWheeler;
             gearLastColumn = -1;
             BuildGearSlots(drivenVehicle);
 
@@ -68,8 +66,9 @@ namespace AutoMotion
             drivenVehicle.RangeHigh = true;
             UpdateRangeSwitchVisual();
 
-            drivenVehicle.Gear = 1;
-            SetGear(1, animateKnob: false);
+            int startGear = Drivetrain.StartGear(drivenVehicle.Drive);
+            drivenVehicle.Gear = startGear;
+            SetGear(startGear, animateKnob: false);
             GearVehicleNameTxt.Text = string.IsNullOrEmpty(drivenVehicle.Name) ? drivenVehicle.Emoji : $"{drivenVehicle.Emoji} {drivenVehicle.Name}";
 
             selectedVehicle = drivenVehicle;
@@ -107,181 +106,155 @@ namespace AutoMotion
             PlayUiClick();
         }
 
-        private readonly Dictionary<int, Point> gearSlotPoints = new();
+        // Aktif şanzımanın yerleşimi (bkz. Models/GearboxLayout): yuva konumları, kulvarlar, nötr
+        // kanalı ve kol mili. Araç türüne göre H düzeni, sıralı (ayak/el) ya da kademeli kol olur.
+        private GearboxLayout gearLayout = GearboxLayout.Build(GearboxStyle.Manual, 6);
         private readonly Dictionary<int, TextBlock> gearSlotLabels = new();
-        private readonly Dictionary<int, int> gearSlotColumns = new();
 
-        // Vites kolunun GERÇEK bir şanzıman gibi kısıtlı ("kılavuzlu") sürüklenmesi için gereken
-        // yuva geometrisi - bkz. GearKnob_MouseMove. Serbest 2D sürükleme yerine, kol sadece nötr
-        // hizasındayken yanlara kayabilir; bir kulvara girince o kulvarın X'ine kilitlenip sadece
-        // ileri/geri (Y) hareket edebilir - tıpkı gerçek bir H-pattern vites kolu gibi.
-        private readonly Dictionary<int, double> gearColumnXPositions = new();
-        private bool gearIsSequentialLayout;
-        private double gearNeutralY;
-        private double gearLaneTopY;
-        private double gearLaneBottomY;
+        // Vites kolunun GERÇEK bir şanzıman gibi kısıtlı ("kılavuzlu") sürüklenmesi: kol sadece nötr
+        // kanalındayken yanlara kayabilir; bir kulvara girince o kulvarın X'ine kilitlenip yalnızca
+        // ileri/geri hareket eder ve kulvarın bittiği yerden öteye gidemez (bkz. GearKnob_MouseMove).
         private int gearDragColumn = -1;
         private const double GearNeutralBandTolerance = 15.0;
 
-        /// <summary>Vites kolu topuzunun her geçerli vites için oturduğu konum (kutunun sol-üst köşesi, 26x26 topuz).</summary>
-        private Point GetGearSlotPoint(int gear, bool isTwoWheeler) =>
-            gearSlotPoints.TryGetValue(gear, out var p) ? p : new Point(58, 59);
+        /// <summary>Topuzun verilen viteste oturduğu konum (26x26 topuz kutusunun sol-üst köşesi).</summary>
+        private Point GetGearSlotPoint(int gear)
+        {
+            var slot = gearLayout.Slots.TryGetValue(gear, out var s) ? s : gearLayout.Slots[0];
+            return new Point(slot.X, slot.Y);
+        }
 
         /// <summary>
-        /// Vites kolu yuvasını (H-pattern veya sekans) aracın GERÇEK vites sayısına (TopGear) göre
-        /// baştan kurar - 6 viteslik bir otomobil ile 8 viteslik bir traktör/3 viteslik bir bisiklet
-        /// artık aynı sabit 4 pozisyonlu düzeni paylaşmıyor, her biri kendi gerçek şanzımanına uygun
-        /// bir yuva görüyor. İki tekerlekliler (motosiklet/bisiklet) gerçek bir sekans şanzıman gibi
-        /// TEK kulvarda "1 aşağı, geri kalanı yukarı" düzenini kullanır (gerçek motosiklet vites
-        /// pedalı mantığı); diğerleri klasik H-pattern kullanır (gerekirse birden fazla kulvar).
+        /// Vites kutusunu aracın türüne ve GERÇEK vites sayısına göre baştan kurar: otomobilde H
+        /// düzenli 6 ileri manuel, kamyonda menzilli ağır şanzıman, traktörde 8 ileri kutu,
+        /// motosiklette "1 aşağı, gerisi yukarı" ayak vitesi, bisiklette göbek vites kolu, trende
+        /// kademeli gaz kolu, helikopterde kolektif kol. Görünüm (BuildGearboxSkin) ve devir saati
+        /// (BuildTachometer) da aynı anda araca göre yeniden çizilir.
         /// </summary>
         private void BuildGearSlots(Vehicle vehicle)
         {
-            gearSlotPoints.Clear();
-            gearSlotColumns.Clear();
-            gearColumnXPositions.Clear();
             GearSlotLabelsCanvas.Children.Clear();
             gearSlotLabels.Clear();
             gearDragColumn = -1;
 
-            bool isTwoWheeler = vehicle.Type == "bike" || vehicle.Type == "motorcycle";
-            gearIsSequentialLayout = isTwoWheeler;
-            int topGear = Math.Max(1, vehicle.TopGear);
-            var pathData = new System.Text.StringBuilder();
-            // Path mini-dili ondalık ayırıcı olarak nokta bekler - Türkçe (tr-TR) gibi virgülü ondalık
-            // ayırıcı kullanan bir sistem kültüründe ToString() virgül üretip Geometry.Parse'ı
-            // bozabilirdi (virgül zaten koordinat ayırıcısı). Kültürden bağımsız biçimlendirme ile
-            // bu garanti altına alınıyor.
-            static string Inv(double v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var style = GearboxLayout.StyleFor(vehicle.Type);
+            gearLayout = GearboxLayout.Build(style, Math.Max(1, vehicle.TopGear), GearShifterCanvas.Width, GearShifterCanvas.Height);
+            GearTrackPath.Data = Geometry.Parse(gearLayout.TrackPathData);
 
-            if (isTwoWheeler)
+            foreach (var (gear, slot) in gearLayout.Slots)
             {
-                // Sekans şanzıman: tek dikey kulvar, alttan yukarı 1-N-2-3-4-5-6 (gerçek motosiklet
-                // vites pedalı düzeni - "bir aşağı vites (1), geri kalanı yukarı").
-                const double x = 68;
-                const double spacing = 20;
-                double bottomY = 130;
-
-                double Y(int slot) => bottomY - slot * spacing; // slot 0=gear1, 1=N, 2=gear2, ...
-
-                gearSlotPoints[1] = new Point(x, Y(0));
-                gearSlotPoints[0] = new Point(x, Y(1));
-                for (int g = 2; g <= topGear; g++)
-                    gearSlotPoints[g] = new Point(x, Y(g));
-
-                gearColumnXPositions[0] = x;
-                gearLaneTopY = Y(topGear);
-                gearLaneBottomY = Y(0);
-                gearNeutralY = Y(1);
-
-                pathData.Append($"M{Inv(x + 13)},{Inv(Y(0) + 13)} L{Inv(x + 13)},{Inv(Y(topGear) + 13)}");
-
-                AddGearLabel(1, x, Y(0), "#3DA9FC");
-                AddGearLabel(0, x, Y(1), "#95E1D3", 8);
-                for (int g = 2; g <= topGear; g++)
-                    AddGearLabel(g, x, Y(g), "#3DA9FC");
-            }
-            else
-            {
-                // Klasik H-pattern: her kulvarda 2 vites (tek sayı üstte, çift sayı altta) - gerçek
-                // bir manuel şanzımanın 1-2 / 3-4 / 5-6 (/ 7-8) düzeni. Geri vites (R) en sağdaki
-                // ekstra kulvarda, sadece üstte durur.
-                const double firstColX = 7;
-                const double colSpacing = 24;
-                const double rowTopY = 4;
-                const double rowBottomY = 113;
-                const double rowMidY = 59;
-
-                int colCountForGears = (topGear + 1) / 2; // ceil(topGear/2)
-                double ColX(double col) => firstColX + col * colSpacing;
-
-                gearLaneTopY = rowTopY;
-                gearLaneBottomY = rowBottomY;
-                gearNeutralY = rowMidY;
-
-                for (int g = 1; g <= topGear; g++)
-                {
-                    int col = (g - 1) / 2;
-                    bool top = g % 2 == 1;
-                    var pt = new Point(ColX(col), top ? rowTopY : rowBottomY);
-                    gearSlotPoints[g] = pt;
-                    gearSlotColumns[g] = col;
-                    gearColumnXPositions[col] = ColX(col);
-                    AddGearLabel(g, pt.X, pt.Y, "#3DA9FC");
-
-                    pathData.Append($"M{Inv(ColX(col) + 13)},{Inv(rowTopY + 13)} L{Inv(ColX(col) + 13)},{Inv(rowBottomY + 13)} ");
-                }
-
-                // Geri vites (R) - ayrı kulvar, sadece üstte
-                var rPoint = new Point(ColX(colCountForGears), rowTopY);
-                gearSlotPoints[-1] = rPoint;
-                gearSlotColumns[-1] = colCountForGears;
-                gearColumnXPositions[colCountForGears] = ColX(colCountForGears);
-                AddGearLabel(-1, rPoint.X, rPoint.Y, "#FF6B6B", 9, "R");
-                pathData.Append($"M{Inv(rPoint.X + 13)},{Inv(rowTopY + 13)} L{Inv(rPoint.X + 13)},{Inv(rowTopY + 13 + 30)} ");
-
-                // Nötr (N) - kulvarların ortasında yatay bağlantı üzerinde
-                double nCenterCol = (colCountForGears - 1) / 2.0;
-                var nPoint = new Point(ColX(nCenterCol), rowMidY);
-                gearSlotPoints[0] = nPoint;
-                gearSlotColumns[0] = -99; // N özel: kulvar değişimi tetiklemesin
-                AddGearLabel(0, nPoint.X, nPoint.Y, "#95E1D3", 8);
-
-                pathData.Append($"M{Inv(ColX(0) + 13)},{Inv(rowMidY + 13)} L{Inv(ColX(colCountForGears - 1) + 13)},{Inv(rowMidY + 13)}");
+                string text = gear switch { -1 => "R", 0 => "N", _ => gear.ToString() };
+                string color = gear switch { -1 => "#FF6B6B", 0 => "#95E1D3", _ => "#3DA9FC" };
+                AddGearLabel(gear, slot, text, color, besideLane: gearLayout.IsSingleLane);
             }
 
-            GearTrackPath.Data = Geometry.Parse(pathData.ToString());
+            BuildGearboxSkin(style);
+            GearboxTypeTxt.Text = Loc.T(GearboxNameKey(style), vehicle.TopGear);
+            BuildTachometer(vehicle);
         }
 
-        private void AddGearLabel(int gear, double x, double y, string color, double fontSize = 9, string text = null)
+        private static string GearboxNameKey(GearboxStyle style) => style switch
+        {
+            GearboxStyle.HeavyRange => "gearbox.heavy_range",
+            GearboxStyle.Tractor => "gearbox.tractor",
+            GearboxStyle.FootShift => "gearbox.foot_shift",
+            GearboxStyle.GripShift => "gearbox.grip_shift",
+            GearboxStyle.ThrottleNotch => "gearbox.throttle_notch",
+            GearboxStyle.Collective => "gearbox.collective",
+            _ => "gearbox.manual"
+        };
+
+        /// <summary>Yuva etiketi: H düzeninde yuvanın tam ortasına (plakaya kazınmış gibi), tek
+        /// kulvarlı kollarda kulvarın soluna hizalı yazılır.</summary>
+        private void AddGearLabel(int gear, GearSlot slot, string text, string color, bool besideLane)
         {
             var lbl = new TextBlock
             {
-                Text = text ?? gear.ToString(),
+                Text = text,
                 FontFamily = (FontFamily)FindResource("PixelFont"),
-                FontSize = fontSize,
+                FontSize = gear == 0 ? 8 : 9,
                 FontWeight = FontWeights.Bold,
-                Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color))
+                Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color)),
+                Width = besideLane ? 22 : GearboxLayout.KnobSize,
+                TextAlignment = besideLane ? TextAlignment.Right : TextAlignment.Center,
+                IsHitTestVisible = false
             };
-            Canvas.SetLeft(lbl, x);
-            Canvas.SetTop(lbl, y);
+            Canvas.SetLeft(lbl, besideLane ? slot.X - 26 : slot.X);
+            Canvas.SetTop(lbl, slot.Y + 8);
             GearSlotLabelsCanvas.Children.Add(lbl);
             gearSlotLabels[gear] = lbl;
         }
 
-        /// <summary>Aracın vitesini değiştirir; topuzu ilgili H-yuva konumuna hareket ettirir ve etiketleri günceller.
-        /// Kulvar değişimlerinde (ör. 1'den 3'e) gerçek bir şanzıman gibi önce nötre uğrar.</summary>
-        private void SetGear(int gear, bool animateKnob = true)
+        private bool IsNotchControl => gearLayout.Style is GearboxStyle.ThrottleNotch or GearboxStyle.Collective;
+
+        private void UpdateGearText()
         {
             if (drivenVehicle == null) return;
-            // Gerçek vites değişimi (ilk kurulum değil) ise kısa bir güç kesintisi uygulanır -
-            // gerçek bir manuel şanzımanda debriyaj/vites geçişinde hissedilen "boşluk" hissi.
-            if (animateKnob && drivenVehicle.Gear != gear)
+            int gear = drivenVehicle.Gear;
+            string range = drivenVehicle.HasRangeSplitter && gear > 0
+                ? Loc.T(drivenVehicle.RangeHigh ? "ui.range_kisa_yuksek" : "ui.range_kisa_dusuk")
+                : "";
+            string gearText = gear switch { -1 => "R", 0 => "N", _ => gear + range };
+            GearCurrentTxt.Text = Loc.T(IsNotchControl ? "ui.kademe_etiket" : "ui.vites_etiket") + ": " + gearText;
+        }
+
+        /// <summary>Vites geçişinde gücün kesildiği süre (kare): ağır şanzımanlarda kol uzun ve
+        /// senkromeç yavaş olduğu için geçiş daha uzun sürer, ayak vitesinde ise neredeyse anlıktır.
+        /// Kademeli kollarda (tren, helikopter) güç kesilmez.</summary>
+        private static double ShiftPauseFrames(GearboxStyle style) => style switch
+        {
+            GearboxStyle.HeavyRange => 24,
+            GearboxStyle.Tractor => 26,
+            GearboxStyle.FootShift => 7,
+            GearboxStyle.GripShift => 9,
+            GearboxStyle.ThrottleNotch or GearboxStyle.Collective => 0,
+            _ => 14
+        };
+
+        /// <summary>Kolun hareket hızı çarpanı: kamyon ve traktör kolları uzun ve ağırdır.</summary>
+        private static double ShiftAnimScale(GearboxStyle style) => style switch
+        {
+            GearboxStyle.HeavyRange => 1.45,
+            GearboxStyle.Tractor => 1.55,
+            GearboxStyle.FootShift or GearboxStyle.GripShift => 0.7,
+            _ => 1.0
+        };
+
+        /// <summary>Aracın vitesini değiştirir. H düzeninde kulvar değişirken topuz gerçek bir kol
+        /// gibi önce kulvardan nötr kanalına çıkar, kanal boyunca yana kayar, sonra yeni kulvara girer.</summary>
+        private void SetGear(int gear, bool animateKnob = true)
+        {
+            if (drivenVehicle == null || !gearLayout.Slots.ContainsKey(gear)) return;
+
+            bool changed = drivenVehicle.Gear != gear;
+            if (animateKnob && changed)
             {
-                drivenVehicle.GearShiftCooldown = 14;
+                double pause = ShiftPauseFrames(gearLayout.Style);
+                if (pause > 0) drivenVehicle.GearShiftCooldown = pause;
             }
             drivenVehicle.Gear = gear;
-            string rangeSuffix = drivenVehicle.HasRangeSplitter && gear > 0 ? (drivenVehicle.RangeHigh ? "Y" : "D") : "";
-            GearCurrentTxt.Text = gear switch
-            {
-                -1 => "Vites: R",
-                0 => "Vites: N",
-                _ => $"Vites: {gear}{rangeSuffix}"
-            };
-
+            UpdateGearText();
             HighlightActiveGearSlot(gear);
 
-            var target = GetGearSlotPoint(gear, gearShifterIsTwoWheeler);
+            var target = GetGearSlotPoint(gear);
             int currentColumn = GetGearColumn(gear);
-            if (animateKnob && !gearShifterIsTwoWheeler && currentColumn != gearLastColumn && gearLastColumn != -1 && currentColumn != -99 && gearLastColumn != -99)
+            double k = ShiftAnimScale(gearLayout.Style);
+            static TimeSpan Ms(double v) => TimeSpan.FromMilliseconds(v);
+
+            bool laneChange = animateKnob && !gearLayout.IsSingleLane
+                && gearLastColumn >= 0 && currentColumn >= 0 && currentColumn != gearLastColumn;
+            if (laneChange)
             {
-                // Kulvar değişiyor: topuz önce nötre, sonra hedef vitese hareket eder (gerçek H-shift hissi).
-                var neutral = GetGearSlotPoint(0, false);
-                AnimateKnobTo(neutral, TimeSpan.FromMilliseconds(90), () => AnimateKnobTo(target, TimeSpan.FromMilliseconds(110)));
+                double fromX = gearLayout.ColumnX.TryGetValue(gearLastColumn, out var fx) ? fx : target.X;
+                var outOfLane = new Point(fromX, gearLayout.NeutralY);
+                var acrossGate = new Point(target.X, gearLayout.NeutralY);
+                AnimateKnobTo(outOfLane, Ms(70 * k), () =>
+                    AnimateKnobTo(acrossGate, Ms(75 * k), () =>
+                        AnimateKnobTo(target, Ms(105 * k)), seat: false), seat: false);
             }
             else if (animateKnob)
             {
-                AnimateKnobTo(target, TimeSpan.FromMilliseconds(120));
+                AnimateKnobTo(target, Ms(120 * k));
             }
             else
             {
@@ -297,13 +270,11 @@ namespace AutoMotion
             gearLastColumn = currentColumn;
 
             PopAnimate(GearCurrentTxtScale);
-            soundEngine.PlayGearShift(); // vites geçiş "klik" sesi
+            if (animateKnob && changed) soundEngine.PlayGearShift(gearLayout.Style);
         }
 
-        /// <summary>Verilen vitesin hangi H-pattern kulvarında olduğunu döndürür (BuildGearSlots'ta
-        /// hesaplanıp gearSlotColumns'a kaydedilir) - kulvar değişimlerinde önce nötre uğrama animasyonu
-        /// tetiklemek için kullanılır. N için özel -99 değeri döner (kulvar değişimi saymaz).</summary>
-        private int GetGearColumn(int gear) => gearSlotColumns.TryGetValue(gear, out var c) ? c : -1;
+        /// <summary>Vitesin H düzenindeki kulvarı; N için -99, bilinmeyen için -1 döner.</summary>
+        private int GetGearColumn(int gear) => gearLayout.Slots.TryGetValue(gear, out var s) ? s.Column : -1;
 
         /// <summary>MudRunner tarzı "ağır" manuel vites kolu hissi: gerçek bir şanzıman kolu direnç
         /// gösterip hafifçe fazla gider (overshoot) sonra yuvaya oturur - basit bir ease-out yerine
@@ -311,16 +282,20 @@ namespace AutoMotion
         /// hissettirir. Vitese oturunca kısa bir mekanik "click/thunk" sarsıntısı (topuz burulması +
         /// hafif titreşim) eklenir - elle bastırıp yuvaya kilitlenen bir kolun hissi.
         /// </summary>
-        private void AnimateKnobTo(Point target, TimeSpan duration, Action onComplete = null)
+        private void AnimateKnobTo(Point target, TimeSpan duration, Action onComplete = null, bool seat = true)
         {
             // BackEase: hedefe varmadan önce kısa bir "fazla gitme" (overshoot) sonra geri toparlanma -
-            // ağır/dirençli bir mekanik kol hissi verir, düz ease-out'tan çok daha "gerçek".
-            var easing = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.65 };
+            // ağır/dirençli bir mekanik kol hissi verir, düz ease-out'tan çok daha "gerçek". Ara
+            // adımlarda (kulvardan çıkış, nötr kanalında kayma) aşma olmaz, kol kılavuzda kayar.
+            IEasingFunction easing = seat
+                ? new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.65 }
+                : new QuadraticEase { EasingMode = EasingMode.EaseInOut };
             var animX = new DoubleAnimation(target.X, duration) { EasingFunction = easing };
             var animY = new DoubleAnimation(target.Y, duration) { EasingFunction = easing };
             if (onComplete != null) animY.Completed += (s, e) => onComplete();
             GearKnob.BeginAnimation(Canvas.LeftProperty, animX);
             GearKnob.BeginAnimation(Canvas.TopProperty, animY);
+            if (!seat) return;
 
             // Topuz burulması (torque wobble): el kolu ittirirken hafifçe burulup yuvaya oturunca
             // düzelen bir dönüş - gerçek bir vites kolunun mekanik direncini/burulmasını taklit eder.
@@ -362,7 +337,6 @@ namespace AutoMotion
             }
         }
 
-        private bool gearShifterIsTwoWheeler;
         private int gearLastColumn = -1;
         private bool gearKnobDragging;
 
@@ -372,15 +346,20 @@ namespace AutoMotion
         {
             if (drivenVehicle == null || !drivenVehicle.HasRangeSplitter) return;
             drivenVehicle.RangeHigh = !drivenVehicle.RangeHigh;
+            // Menzil değişimi de gerçek kamyonda olduğu gibi kısa bir güç kesintisiyle olur.
+            if (drivenVehicle.Gear != 0) drivenVehicle.GearShiftCooldown = ShiftPauseFrames(gearLayout.Style);
             UpdateRangeSwitchVisual();
-            SetGear(drivenVehicle.Gear, animateKnob: false); // metni/vurguyu yenile, topuz yerinde kalır
-            PlayUiClick();
+            UpdateGearText();
+            soundEngine.PlayRangeShift();
         }
 
         private void UpdateRangeSwitchVisual()
         {
             if (drivenVehicle == null) return;
             RangeSwitchBtn.Content = Loc.T(drivenVehicle.RangeHigh ? "ui.aralik_yuksek" : "ui.range_low");
+            // Topuzun yanındaki menzil dili: yukarıda (sarı) yüksek, aşağıda (gri) düşük menzil.
+            GearKnobRangeTab.Background = new SolidColorBrush(drivenVehicle.RangeHigh ? Color.FromRgb(0xFB, 0xCA, 0x1F) : Color.FromRgb(0x5A, 0x63, 0x70));
+            GearKnobRangeTab.VerticalAlignment = drivenVehicle.RangeHigh ? VerticalAlignment.Top : VerticalAlignment.Bottom;
         }
 
         // MudRunner'daki fare ile tutulan vites kolunun "sallanan/ağır" hissi: kol imlece ANINDA
@@ -415,7 +394,7 @@ namespace AutoMotion
             // Sürüklemeye, elin şu an içinde bulunduğu kulvardan başlar (gerçek bir vitesi tutup
             // ittirmek gibi) - N'den başlamıyorsa hemen yanlara kaymaz, önce o kulvarda kalır.
             int startCol = GetGearColumn(drivenVehicle.Gear);
-            gearDragColumn = startCol == -99 ? -1 : startCol;
+            gearDragColumn = startCol == GearboxLayout.NeutralColumn ? -1 : startCol;
         }
 
         /// <summary>
@@ -429,41 +408,44 @@ namespace AutoMotion
         {
             if (!gearKnobDragging || drivenVehicle == null) return;
             var pos = e.GetPosition(GearShifterCanvas);
+            const double half = GearboxLayout.KnobSize / 2;
 
             double knobX, knobY;
-            if (gearIsSequentialLayout)
+            if (gearLayout.IsSingleLane)
             {
-                // Sekans şanzıman: tek kulvar, X her zaman sabit - sadece ileri/geri (Y) serbest.
-                knobX = gearColumnXPositions[0];
-                knobY = Math.Clamp(pos.Y - 13, gearLaneTopY, gearLaneBottomY);
+                // Sıralı kol / kademe kolu: tek kulvar, X sabit - yalnızca ileri/geri serbest.
+                knobX = gearLayout.ColumnX[0];
+                knobY = Math.Clamp(pos.Y - half, gearLayout.LaneTopY, gearLayout.LaneBottomY);
             }
             else
             {
-                bool nearNeutral = Math.Abs(pos.Y - 13 - gearNeutralY) < GearNeutralBandTolerance;
+                double minX = gearLayout.ColumnX.Values.Min();
+                double maxX = gearLayout.ColumnX.Values.Max();
+                bool nearNeutral = Math.Abs(pos.Y - half - gearLayout.NeutralY) < GearNeutralBandTolerance;
                 if (nearNeutral)
                 {
-                    // Nötr hizasında: kol yanlara serbestçe kayabilir (kulvar henüz seçilmedi).
+                    // Nötr kanalında: kol yanlara kayabilir ama kanalın uçlarından öteye gidemez.
                     gearDragColumn = -1;
-                    knobY = gearNeutralY;
-                    knobX = pos.X - 13;
-                }
-                else if (gearDragColumn == -1)
-                {
-                    // Nötr bardan yeni çıkılıyor: fareye en yakın kulvara "kilitlen".
-                    double mouseColX = pos.X - 13;
-                    gearDragColumn = gearColumnXPositions.OrderBy(kv => Math.Abs(kv.Value - mouseColX)).First().Key;
-                    knobX = gearColumnXPositions[gearDragColumn];
-                    knobY = Math.Clamp(pos.Y - 13, gearLaneTopY, gearLaneBottomY);
+                    knobY = gearLayout.NeutralY;
+                    knobX = Math.Clamp(pos.X - half, minX, maxX);
                 }
                 else
                 {
-                    // Zaten bir kulvarın içinde: X kilitli kalır, sadece ileri/geri hareket eder.
-                    knobX = gearColumnXPositions[gearDragColumn];
-                    knobY = Math.Clamp(pos.Y - 13, gearLaneTopY, gearLaneBottomY);
+                    if (gearDragColumn < 0)
+                    {
+                        // Kanaldan yeni çıkılıyor: fareye en yakın kulvara "kilitlen".
+                        double mouseX = pos.X - half;
+                        gearDragColumn = gearLayout.ColumnX.OrderBy(kv => Math.Abs(kv.Value - mouseX)).First().Key;
+                    }
+                    // Kulvarın içinde: X kilitli, Y yalnızca o kulvarın yuvaları kadar (ör. R kulvarı
+                    // aşağı inmez, tek vitesli son kulvar yarıda biter).
+                    knobX = gearLayout.ColumnX[gearDragColumn];
+                    var (top, bottom) = gearLayout.LaneRange(gearDragColumn);
+                    knobY = Math.Clamp(pos.Y - half, top, bottom);
                 }
             }
 
-            gearKnobTargetX = Math.Clamp(knobX, 0, GearShifterCanvas.Width - 26);
+            gearKnobTargetX = Math.Clamp(knobX, 0, GearShifterCanvas.Width - GearboxLayout.KnobSize);
             gearKnobTargetY = knobY;
         }
 
@@ -490,6 +472,40 @@ namespace AutoMotion
             // ışık yansımasını taklit eder.
             GearShaftHighlight.X1 = knobCenterX - 1.5;
             GearShaftHighlight.Y1 = knobCenterY + 2;
+
+            UpdateGearBoot(knobCenterX, knobCenterY);
+        }
+
+        /// <summary>
+        /// Kauçuk körük: tabanda geniş, kola doğru daralan bir koni. Kol eğildikçe koni de kolun
+        /// yönüne döner ve eğildiği tarafta hafifçe büzülür - gerçek bir vites körüğünün kıvrılması.
+        /// Noktalar yerinde güncellenir (her karede yeni nesne üretmez).
+        /// </summary>
+        private void UpdateGearBoot(double knobX, double knobY)
+        {
+            if (GearBootPath.Visibility != Visibility.Visible) return;
+            double px = gearLayout.PivotX, py = gearLayout.PivotY;
+            double dx = knobX - px, dy = knobY - py;
+            double len = Math.Sqrt(dx * dx + dy * dy);
+            if (len < 1) return;
+            double ux = dx / len, uy = dy / len;   // kol yönü
+            double nx = -uy, ny = ux;              // kola dik
+            double lean = Math.Clamp(ux, -1, 1);   // sağa/sola eğilme miktarı
+            double neck = Math.Min(len * 0.42, 42);
+            double baseHalf = 16, neckHalf = 6;
+
+            var pts = GearBootPath.Points;
+            if (pts.Count != 4)
+            {
+                pts.Clear();
+                for (int i = 0; i < 4; i++) pts.Add(new Point());
+            }
+            // Taban kenarı her zaman yatay (körük gövdeye vidalı), boyun kolu izler.
+            pts[0] = new Point(px - baseHalf * (1 + 0.15 * lean), py);
+            pts[1] = new Point(px + baseHalf * (1 - 0.15 * lean), py);
+            double cx = px + ux * neck, cy = py + uy * neck;
+            pts[2] = new Point(cx + nx * neckHalf, cy + ny * neckHalf);
+            pts[3] = new Point(cx - nx * neckHalf, cy - ny * neckHalf);
         }
 
         /// <summary>Her oyun karesinde (GameLoop_Tick'ten) çağrılır - vites kolunu bir yay-sönümleyici
@@ -525,21 +541,9 @@ namespace AutoMotion
             gearKnobDragging = false;
             GearKnob.ReleaseMouseCapture();
 
-            double curLeft = gearKnobActualX;
-            double curTop = gearKnobActualY;
-
-            int nearestGear = 0;
-            double bestDist = double.MaxValue;
-            foreach (var (g, slot) in gearSlotPoints)
-            {
-                double dist = Math.Pow(slot.X - curLeft, 2) + Math.Pow(slot.Y - curTop, 2);
-                if (dist < bestDist)
-                {
-                    bestDist = dist;
-                    nearestGear = g;
-                }
-            }
-
+            // Sürüklenen topuz zaten yeni kulvarda: bırakınca doğrudan en yakın yuvaya oturur.
+            gearLastColumn = -1;
+            int nearestGear = gearLayout.NearestGear(gearKnobActualX, gearKnobActualY);
             SetGear(nearestGear);
         }
 

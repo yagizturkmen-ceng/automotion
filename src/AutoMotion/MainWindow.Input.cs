@@ -648,10 +648,21 @@ namespace AutoMotion
                 else if (e.Key >= Key.D0 && e.Key <= Key.D9)
                 {
                     int gear = e.Key - Key.D0;
-                    if (gear <= drivenVehicle.TopGear && gearSlotPoints.ContainsKey(gear))
+                    if (gear <= drivenVehicle.TopGear && gearLayout.Slots.ContainsKey(gear))
                     {
                         SetGear(gear);
                     }
+                }
+                else if (e.Key is Key.Q or Key.E)
+                {
+                    // Sıralı vites: Q bir aşağı, E bir yukarı (R, N, 1, 2 ... düzeninde). Basılı tutunca
+                    // tekrar eden tuş vurumları vitesleri tek tek geçer, sekans şanzımandaki gibi.
+                    int next = gearLayout.Step(drivenVehicle.Gear, e.Key == Key.E ? 1 : -1);
+                    if (next != drivenVehicle.Gear) SetGear(next);
+                }
+                else if (e.Key == Key.R && !e.IsRepeat && gearLayout.Slots.ContainsKey(-1))
+                {
+                    SetGear(drivenVehicle.Gear == -1 ? 0 : -1);
                 }
                 else if (e.Key == Key.X && !e.IsRepeat)
                 {
