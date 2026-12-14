@@ -174,17 +174,17 @@ namespace AutoMotion.Models
         public string Effect { get; }
         public double Bonus { get; }
 
+        private static readonly Dictionary<string, (string name, string icon, string effect, double bonus, int cost)> UpgradeTypes = new()
+        {
+            { "speed", ("🚀 Hız Yükseltmesi", "🚀", "speed", 0.2, 100) },
+            { "acceleration", ("⚡ Hızlanma Yükseltmesi", "⚡", "acceleration", 0.15, 80) },
+            { "efficiency", ("💚 Verimlilik Yükseltmesi", "💚", "efficiency", 0.25, 60) },
+            { "durability", ("💪 Dayanıklılık Yükseltmesi", "💪", "durability", 0.3, 90) }
+        };
+
         public Upgrade(string upgradeType = "speed") : base("upgrade", "", "", "")
         {
-            var upgradeTypes = new Dictionary<string, (string name, string icon, string effect, double bonus, int cost)>
-            {
-                { "speed", ("🚀 Hız Yükseltmesi", "🚀", "speed", 0.2, 100) },
-                { "acceleration", ("⚡ Hızlanma Yükseltmesi", "⚡", "acceleration", 0.15, 80) },
-                { "efficiency", ("💚 Verimlilik Yükseltmesi", "💚", "efficiency", 0.25, 60) },
-                { "durability", ("💪 Dayanıklılık Yükseltmesi", "💪", "durability", 0.3, 90) }
-            };
-
-            if (upgradeTypes.TryGetValue(upgradeType, out var config))
+            if (UpgradeTypes.TryGetValue(upgradeType ?? "", out var config))
             {
                 UpgradeType = upgradeType;
                 // Açıklama eskiden iç efekt kimliğini ("speed +20%") doğrudan gösteriyordu - Türkçe
@@ -203,24 +203,37 @@ namespace AutoMotion.Models
                 return false;
 
             vehicle.Upgrades.Add(UpgradeType);
+            ApplyEffect(vehicle, Effect, Bonus);
+            return true;
+        }
 
-            switch (Effect)
+        private static void ApplyEffect(Vehicle vehicle, string effect, double bonus)
+        {
+            switch (effect)
             {
                 case "speed":
-                    vehicle.MaxSpeed *= (1 + Bonus);
+                    vehicle.MaxSpeed *= (1 + bonus);
                     break;
                 case "acceleration":
-                    vehicle.Acceleration *= (1 + Bonus);
+                    vehicle.Acceleration *= (1 + bonus);
                     break;
                 case "efficiency":
-                    vehicle.FuelConsumption *= (1 - Bonus);
+                    vehicle.FuelConsumption *= (1 - bonus);
                     break;
                 case "durability":
-                    vehicle.MaxHP = (int)(vehicle.MaxHP * (1 + Bonus));
+                    vehicle.MaxHP = (int)(vehicle.MaxHP * (1 + bonus));
                     break;
             }
+        }
 
-            return true;
+        /// <summary>Kayıttan yüklenen aracın yükseltme etkilerini (yalnızca adları kaydedilir) yeniden uygular.</summary>
+        public static void ApplyEffects(Vehicle vehicle, IEnumerable<string> upgradeTypes)
+        {
+            foreach (var type in upgradeTypes)
+            {
+                if (type != null && UpgradeTypes.TryGetValue(type, out var config))
+                    ApplyEffect(vehicle, config.effect, config.bonus);
+            }
         }
 
         public override ItemData Serialize()

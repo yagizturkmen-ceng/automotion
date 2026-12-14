@@ -280,6 +280,7 @@
   "ui.iot_connected": "Verbunden: {0}:{1}",
   "ui.iot_connected_tls": "🔒 Verbunden (verschlüsselt): {0}:{1}",
   "ui.iot_connecting": "Verbinde...",
+  "ui.iot_disconnect": "📡 Trennen",
   "ui.iot_kullanici_adi": "Benutzername (optional)",
   "ui.iot_kullanici_adi_ipucu": "Ausfüllen, wenn dein Broker eine Anmeldung verlangt; leer lassen für eine anonyme Verbindung.",
   "ui.iot_mqtt_telemetri_deneysel": "📡 IoT/MQTT-Telemetrie (experimentell)",

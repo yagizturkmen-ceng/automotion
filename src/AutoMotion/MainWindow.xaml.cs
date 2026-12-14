@@ -702,7 +702,10 @@ namespace AutoMotion
             expansionManager = new ExpansionManager();
             expansionManager.Register(new TrafficExpansion());
             expansionManager.Register(new EconomyExpansion());
-            missionExpansion = new MissionExpansion();
+            missionExpansion = new MissionExpansion
+            {
+                IsReserved = v => carMeetActive || activeCargoDeliveries.ContainsKey(v) || v == raceVehicle || v == raceRival
+            };
             missionExpansion.PackageCollected += () => soundEngine.PlaySuccess();
             missionExpansion.DeliveryCompleted += (reward, streak) =>
             {
@@ -1097,7 +1100,7 @@ namespace AutoMotion
         public System.Threading.Tasks.Task<bool> ShowDialogAsync(string message, string title, bool isYesNo)
         {
             dialogTcs = new System.Threading.Tasks.TaskCompletionSource<bool>();
-            CustomDialogTitle.Text = title.ToUpper();
+            CustomDialogTitle.Text = title.ToUpper(Loc.Instance.Culture);
             CustomDialogMessage.Text = message;
             
             if (isYesNo)

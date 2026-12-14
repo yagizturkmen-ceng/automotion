@@ -53,7 +53,8 @@ public partial class MainWindow
 
         if (closeRequestVehicle == null) return;
 
-        if (closeRequestVehicle.IsDestroyed || closeRequestVehicle.IsDragged || closeRequestVehicle.IsDriven)
+        if (!gameCore.AutoMotions.Contains(closeRequestVehicle)
+            || closeRequestVehicle.IsDestroyed || closeRequestVehicle.IsDragged || closeRequestVehicle.IsDriven)
         {
             ClearCloseRequest();
             return;

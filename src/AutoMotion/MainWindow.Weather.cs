@@ -37,6 +37,9 @@ namespace AutoMotion
         {
             if (!realWeatherEnabled) return;
             var kind = await WeatherService.FetchAsync(weatherCity);
+            // İstek sürerken gerçek hava kapatıldıysa sonucu uygulama: yoksa kapatılan efekt geri gelir
+            // ve zamanlayıcı durduğu için oturum boyunca kalırdı.
+            if (!realWeatherEnabled) return;
             if (kind is WeatherKind k) ApplyWeather(k);
         }
 

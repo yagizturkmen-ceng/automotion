@@ -93,4 +93,21 @@ public class ExpansionTests
         Assert.Equal("🟢", expansion.StatusIcon);
         Assert.Equal(AutoMotion.Services.Loc.T("ui.state_on"), expansion.StatusLabel);
     }
+
+    [Fact]
+    public void MissionExpansion_LeavesReservedVehiclesAlone()
+    {
+        var core = new GameCore();
+        var carrier = new Vehicle(100, 100, "car") { HasCargo = true, TargetX = 5, TargetY = 5 };
+        core.AddAutoMotion(carrier);
+        var mission = new MissionExpansion { IsReserved = v => v == carrier };
+
+        mission.Enable(core);
+        mission.StartNewMission(core, 800, 600);
+        mission.Tick(core, gameTime: 0, canvasWidth: 800, canvasHeight: 600);
+
+        Assert.True(carrier.HasCargo);
+        Assert.Equal(5, carrier.TargetX);
+        Assert.Equal(5, carrier.TargetY);
+    }
 }

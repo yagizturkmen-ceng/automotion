@@ -36,8 +36,13 @@ namespace AutoMotion.Models
         {
             get
             {
+                // Eski vuruşlar yalnızca yeni tuşa basılınca atılıyordu: yazmayı bırakan oyuncunun
+                // hızı sıfıra inmiyor, oyuncu yazmadan ilerlemeye devam ediyordu.
+                var now = DateTime.Now;
+                while (keystrokeTimes.Count > 0 && (now - keystrokeTimes.Peek()).TotalSeconds > 8)
+                    keystrokeTimes.Dequeue();
                 if (keystrokeTimes.Count < 3) return 0;
-                double windowSeconds = Math.Max(1.0, (DateTime.Now - keystrokeTimes.Peek()).TotalSeconds);
+                double windowSeconds = Math.Max(1.0, (now - keystrokeTimes.Peek()).TotalSeconds);
                 double words = keystrokeTimes.Count / 5.0;
                 return words / (windowSeconds / 60.0);
             }

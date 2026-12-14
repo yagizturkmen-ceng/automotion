@@ -495,7 +495,7 @@ namespace AutoMotion
 
             if (selectedVehicle != null)
             {
-                VehicleTypeTxt.Text = selectedVehicle.Emoji + " " + selectedVehicle.Type.ToUpper();
+                VehicleTypeTxt.Text = selectedVehicle.Emoji + " " + selectedVehicle.Type.ToUpperInvariant();
                 VehicleScaleTxt.Text = $"{(int)Math.Round(selectedVehicle.Scale * 100)}%";
                 HPTxt.Text = $"{selectedVehicle.HP}/{selectedVehicle.MaxHP}";
                 FuelTxt.Text = $"{(int)selectedVehicle.Fuel}/{(int)selectedVehicle.MaxFuel}";

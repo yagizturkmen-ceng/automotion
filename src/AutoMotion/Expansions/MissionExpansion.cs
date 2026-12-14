@@ -16,6 +16,15 @@ namespace AutoMotion.Expansions
         public event Action PackageCollected;
         public event Action<int, int> DeliveryCompleted; // (reward, yeni seri)
 
+        /// <summary>
+        /// Görevin dokunmaması gereken araçlar (dosya kargosu taşıyan, yarışan, buluşmadaki araçlar).
+        /// Eskiden görev her karede tüm araçların hedefini eziyordu: araba buluşması hiç toplanamıyor,
+        /// dosya kargosu teslimat noktasına sürülüp ödülsüz siliniyordu.
+        /// </summary>
+        public Func<Vehicle, bool> IsReserved { get; set; }
+
+        private bool Reserved(Vehicle vehicle) => IsReserved?.Invoke(vehicle) == true;
+
         public MissionExpansion()
             : base("mission", "📦 Kargo Görevleri", "Araçlar rastgele beliren paketleri toplayıp teslimat noktasına taşır", "📦")
         {
@@ -33,6 +42,7 @@ namespace AutoMotion.Expansions
 
             foreach (var vehicle in gameCore.AutoMotions)
             {
+                if (Reserved(vehicle)) continue;
                 vehicle.HasCargo = false;
                 vehicle.TargetX = -1;
                 vehicle.TargetY = -1;
@@ -85,6 +95,7 @@ namespace AutoMotion.Expansions
 
             foreach (var vehicle in gameCore.AutoMotions)
             {
+                if (Reserved(vehicle)) continue;
                 vehicle.HasCargo = false;
                 vehicle.TargetX = px;
                 vehicle.TargetY = py;
@@ -98,6 +109,8 @@ namespace AutoMotion.Expansions
 
             foreach (var vehicle in gameCore.AutoMotions)
             {
+                if (Reserved(vehicle)) continue;
+
                 if (!vehicle.HasCargo && package != null)
                 {
                     vehicle.TargetX = package.X;
@@ -110,6 +123,7 @@ namespace AutoMotion.Expansions
                     {
                         vehicle.HasCargo = true;
                         gameCore.Obstacles.Remove(package);
+                        package = null; // aynı karede ikinci bir araç aynı paketi almasın
                         PackageCollected?.Invoke();
 
                         if (delivery != null)
@@ -144,7 +158,8 @@ namespace AutoMotion.Expansions
                         StartNewMission(gameCore, canvasWidth, canvasHeight);
                     }
                 }
-                else if (!vehicle.HasCargo && package == null && delivery == null)
+                // Paket alındıktan sonra boştaki araçlar eski paket konumuna gitmeye devam etmesin.
+                else if (!vehicle.HasCargo && package == null)
                 {
                     vehicle.TargetX = -1;
                     vehicle.TargetY = -1;

@@ -273,4 +273,22 @@ public class SaveManagerTests : IDisposable
         Assert.Null(_saveManager.Load("olmayan-kayit"));
         Assert.False(string.IsNullOrEmpty(_saveManager.LastError));
     }
+
+    [Fact]
+    public void Load_FindsSave_WhenFolderMovedToAnotherProfile()
+    {
+        _saveManager.Save("tasindi", MakeSaveData());
+
+        // Liste başka bir kullanıcı klasöründe yazılmış gibi: tam yol artık bu klasörü göstermiyor.
+        string listPath = Path.Combine(_tempDir, "saves.json");
+        var list = System.Text.Json.JsonSerializer.Deserialize<System.Collections.Generic.List<SaveInfo>>(File.ReadAllText(listPath))!;
+        foreach (var save in list)
+            save.FilePath = Path.Combine(Path.GetTempPath(), "baska_profil", Path.GetFileName(save.FilePath));
+        File.WriteAllText(listPath, System.Text.Json.JsonSerializer.Serialize(list));
+
+        var moved = new SaveManager(_tempDir);
+
+        Assert.NotNull(moved.Load("tasindi"));
+        Assert.Single(moved.GetAllSaves());
+    }
 }
