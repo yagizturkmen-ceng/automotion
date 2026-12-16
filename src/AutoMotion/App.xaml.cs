@@ -67,6 +67,10 @@ public partial class App : Application
         // native DLL yok). Böyle bir durumda boş köprüye düşülür ve oyun birebir aynı çalışır.
         Services.SteamService.Initialize();
 
+        // Araç paketleri kayıt yüklenmeden önce kataloğa girmeli; yoksa kayıttaki paket araçları
+        // ilk karede görselsiz açılırdı. Hata olursa sessizce atlanır (bkz. VehiclePackService).
+        Services.VehiclePackService.LoadInstalled();
+
         var splash = new SplashWindow();
         splash.LoadingCompleted += (s, args) =>
         {

@@ -934,7 +934,8 @@ namespace AutoMotion.Models
         /// <summary>Marka görselli bir aracın ekrandaki uzunluğunun karşılığı (metre); tabloda yoksa NaN.</summary>
         public static double DrawLengthMetresFor(string type, string brand)
         {
-            if (!RealDimensions.TryGetValue(BrandSizeKey(type, brand), out var dim)) return double.NaN;
+            if (!RealDimensions.TryGetValue(BrandSizeKey(type, brand), out var dim)
+                && !VehicleVisuals.TryGetPackDimensions(type, brand, out dim)) return double.NaN;
             var visual = VehicleVisuals.Get(type, brand);
             return FittedLengthMetres(dim.Length, dim.Height, visual?.AspectRatio ?? 0);
         }
