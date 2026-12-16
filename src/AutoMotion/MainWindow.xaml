@@ -879,6 +879,8 @@
                         <TextBlock Text="{loc:Translate ui.sehir}" FontSize="10" Foreground="#CCD" VerticalAlignment="Center"/>
                         <TextBox Name="WeatherCityBox" Grid.Column="1" Width="110" FontSize="10" LostFocus="WeatherCityBox_LostFocus" AutomationProperties.Name="{loc:Translate ui.sehir}"/>
                     </Grid>
+                    <CheckBox Name="DesktopPranksCheckBox" Content="{loc:Translate ui.masaustu_sakalari}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="DesktopPranksCheckBox_Click" ToolTip="{loc:Translate ui.masaustu_sakalari_tooltip}"/>
+                    <Button Content="{loc:Translate ui.saka_klasoru_sec}" Style="{StaticResource ModernButton}" FontSize="10" Padding="8,3" Margin="0,0,0,4" HorizontalAlignment="Left" Click="DesktopPranksFolderBtn_Click"/>
                     <CheckBox Name="UpdateCheckBox" Content="{loc:Translate ui.guncelleme_denetle}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="UpdateCheckBox_Click" IsChecked="True" ToolTip="{loc:Translate ui.guncelleme_denetle_tooltip}"/>
                     <CheckBox Name="ExternalPluginsCheckBox" Content="{loc:Translate ui.dis_eklentiler}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="ExternalPluginsCheckBox_Click" ToolTip="{loc:Translate ui.dis_eklentiler_tooltip}"/>
                     <WrapPanel Margin="0,4,0,4">
