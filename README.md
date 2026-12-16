@@ -127,6 +127,20 @@ Uygulama yalnızca üst çubuktaki **✕** veya tepsi menüsündeki **Çıkış*
 görev çubuğundaki "Kapat" pencereyi tepsiye gizler; böylece tam ekran bir oyun açılırken yanlışlıkla
 kapanmaz.
 
+### Komut satırı
+
+Kısayol ya da betikten çalışan uygulamaya komut gönderilebilir. Uygulama zaten açıksa komut o
+örneğe iletilir ve yeni pencere açılmaz; kapalıysa uygulama açılır ve komutu uygular.
+
+| Komut | Sonuç |
+|---|---|
+| `--add-car [tür[:marka]]` | Araç ekler (ör. `--add-car truck:hauler`; tür verilmezse otomobil, marka verilmezse rastgele) |
+| `--horn` | Seçili aracın (yoksa ilk aracın) kornasını çalar |
+| `--stop` | Araçları durdurur |
+| `--resume` | Araçları yeniden hareket ettirir |
+
+Örnek: `AutoMotion.exe --add-car bus --horn`
+
 ## Geliştirme
 
 ### Derleme ve test
