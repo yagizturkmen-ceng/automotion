@@ -855,6 +855,7 @@
                     <CheckBox Name="CollisionFxCheckBox" Content="{loc:Translate ui.carpisma_efekti}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="CollisionFxCheckBox_Click" IsChecked="True"/>
                     <CheckBox Name="TaskbarRoadCheckBox" Content="{loc:Translate ui.gorev_cubugu_yolu}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="TaskbarRoadCheckBox_Click"/>
                     <CheckBox Name="HeadlightsCheckBox" Content="{loc:Translate ui.farlar_hep_acik}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="HeadlightsCheckBox_Click" ToolTip="{loc:Translate ui.farlar_hep_acik_tooltip}"/>
+                    <CheckBox Name="GameHudCheckBox" Content="{loc:Translate ui.oyun_hud_seridi}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="GameHudCheckBox_Click" IsChecked="True" ToolTip="{loc:Translate ui.oyun_hud_seridi_tooltip}"/>
                     <CheckBox Name="DesktopModeCheckBox" Content="{loc:Translate ui.masaustu_modu}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="DesktopModeCheckBox_Click" ToolTip="{loc:Translate ui.masaustu_modu_tooltip}"/>
                     <CheckBox Name="PixelArtCheckBox" Content="{loc:Translate ui.pixel_art}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="PixelArtCheckBox_Click" ToolTip="{loc:Translate ui.pixel_art_tooltip}"/>
                     <CheckBox Name="RealWeatherCheckBox" Content="{loc:Translate ui.gercek_hava}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="RealWeatherCheckBox_Click" ToolTip="{loc:Translate ui.gercek_hava_tooltip}"/>
@@ -1044,6 +1045,30 @@
         </Border>
 
         </Canvas>
+
+        <!-- Oyun HUD şeridi: sol üstte para, araç sayısı ve seçili (ya da sürülen) aracın yakıt, sağlık ve
+             hız bilgisi. Tıklamaları geçirir, masaüstü kullanımını engellemez. Ayarlar > Görünüm'den
+             açılıp kapanır (bkz. MainWindow.GameHud.cs). -->
+        <Border Name="GameHudStrip" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,10,0,0" Padding="10,6"
+                Background="#E6152028" BorderBrush="#000000" BorderThickness="3" IsHitTestVisible="False" Visibility="Collapsed">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Name="GameHudMoneyTxt" Text="$0" Foreground="{StaticResource AccentBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBlock Name="GameHudCountTxt" Foreground="#FFFFFF" FontSize="10" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <Rectangle Width="2" Fill="#55FFFFFF" Margin="0,1,10,1"/>
+                <TextBlock Name="GameHudVehicleTxt" Foreground="#FFFFFF" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" MaxWidth="140" TextTrimming="CharacterEllipsis" Margin="0,0,10,0"/>
+                <StackPanel Name="GameHudVehicleStats" Orientation="Horizontal">
+                <TextBlock Text="{loc:Translate hud.fuel}" Foreground="#C9D6E8" FontSize="10" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <Border Width="64" Height="10" Background="#33FFFFFF" BorderBrush="#000000" BorderThickness="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                    <Border Name="GameHudFuelFill" HorizontalAlignment="Left" Width="0" Background="{StaticResource AccentBrush}"/>
+                </Border>
+                <TextBlock Text="{loc:Translate hud.health}" Foreground="#C9D6E8" FontSize="10" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <Border Width="64" Height="10" Background="#33FFFFFF" BorderBrush="#000000" BorderThickness="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                    <Border Name="GameHudHpFill" HorizontalAlignment="Left" Width="0" Background="{StaticResource AccentBrush}"/>
+                </Border>
+                    <TextBlock Name="GameHudSpeedTxt" Foreground="#FFFFFF" FontSize="10" VerticalAlignment="Center"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
 
         <!-- Kenar çekmecesi tutamacı: sağ kenarda dikey duran düğme, paneli sağ kenara yaslı açar/kapatır.
              Panellerin dışında durur ki paneller gizliyken de erişilebilsin (bkz. MainWindow.LayoutModes.cs). -->

@@ -77,6 +77,9 @@ namespace AutoMotion.Services
         /// <summary>Arayüz düzeni: "dock" (Akıllı Dock, varsayılan) ya da "classic" (bkz. UiLayoutRules).</summary>
         public string UiLayout { get; set; } = "dock";
 
+    /// <summary>Sol üstteki oyun HUD şeridi (para, araç sayısı, seçili aracın yakıt/sağlık/hız) açık mı.</summary>
+    public bool GameHud { get; set; } = true;
+
         /// <summary>İlk açılış rehberi gösterildi mi?</summary>
         public bool OnboardingDone { get; set; }
 

@@ -36,4 +36,14 @@ public class UiLayoutRulesTests
         Assert.Equal((650.0, UiLayoutRules.TopMargin + 20), UiLayoutRules.PanelPlacement(UiLayout.ControlCenter, 1920, 620));
         Assert.Equal((1920 - 340 - UiLayoutRules.DrawerHandleWidth, UiLayoutRules.TopMargin), UiLayoutRules.PanelPlacement(UiLayout.EdgeDrawer, 1920, 340));
     }
+
+    [Theory]
+    [InlineData(50, 100, 0.5)]
+    [InlineData(150, 100, 1)]
+    [InlineData(-5, 100, 0)]
+    [InlineData(10, 0, 0)]
+    public void BarFraction_IsClampedBetweenZeroAndOne(double value, double max, double expected)
+    {
+        Assert.Equal(expected, UiLayoutRules.BarFraction(value, max), 6);
+    }
 }
