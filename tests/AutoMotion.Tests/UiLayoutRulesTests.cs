@@ -8,6 +8,8 @@ public class UiLayoutRulesTests
     [Theory]
     [InlineData("classic", UiLayout.Classic)]
     [InlineData("dock", UiLayout.SmartDock)]
+    [InlineData("center", UiLayout.ControlCenter)]
+    [InlineData("drawer", UiLayout.EdgeDrawer)]
     [InlineData("", UiLayout.SmartDock)]
     [InlineData("bilinmeyen", UiLayout.SmartDock)]
     public void FromKey_ParsesAndFallsBack(string key, UiLayout expected)
@@ -25,5 +27,13 @@ public class UiLayoutRulesTests
         Assert.Equal(-100, top.dy, 6);
         Assert.Equal(100, right.dx, 6);
         Assert.Equal(0, right.dy, 6);
+    }
+
+    [Fact]
+    public void PanelPlacement_CentersOrDocksRight_AndLeavesFreeLayoutsAlone()
+    {
+        Assert.Null(UiLayoutRules.PanelPlacement(UiLayout.SmartDock, 1920, 340));
+        Assert.Equal((650.0, UiLayoutRules.TopMargin + 20), UiLayoutRules.PanelPlacement(UiLayout.ControlCenter, 1920, 620));
+        Assert.Equal((1920 - 340 - UiLayoutRules.DrawerHandleWidth, UiLayoutRules.TopMargin), UiLayoutRules.PanelPlacement(UiLayout.EdgeDrawer, 1920, 340));
     }
 }

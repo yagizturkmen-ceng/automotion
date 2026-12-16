@@ -33,17 +33,11 @@ namespace AutoMotion
             MasterPanel.IsVisibleChanged += MasterPanel_IsVisibleChanged;
 
             ApplyUiLayout(layout);
-            // Akıllı düzende açılışta panel kapalı başlar: masaüstünde yalnızca dock ve araçlar kalır,
-            // panel bir bölüme basılınca açılır.
-            if (layout == UiLayout.SmartDock) MasterPanel.Visibility = Visibility.Collapsed;
+            // Klasik dışındaki düzenlerde açılışta panel kapalı başlar: masaüstünde yalnızca dock ve
+            // araçlar kalır, panel bir düğmeye basılınca açılır.
+            if (layout != UiLayout.Classic) MasterPanel.Visibility = Visibility.Collapsed;
         }
 
-        private void ApplyUiLayout(UiLayout layout)
-        {
-            uiLayout = layout;
-            SmartDockBar.Visibility = layout == UiLayout.SmartDock ? Visibility.Visible : Visibility.Collapsed;
-            UpdateSmartDockHighlights();
-        }
 
         private void UiLayoutCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
@@ -108,13 +102,17 @@ namespace AutoMotion
         {
             if (SmartDockBar == null) return;
             bool open = !closing && uiLayout == UiLayout.SmartDock && MasterPanel.IsVisible;
+            bool panelOpen = !closing && MasterPanel.IsVisible;
             foreach (var button in new[] { DockGarageBtn, DockShopBtn, DockSettingsBtn, DockExpansionsBtn })
-            {
-                if (open && MasterTabControl.SelectedItem == SectionTab(button))
-                    button.Background = (System.Windows.Media.Brush)FindResource("AccentBrush");
-                else
-                    button.ClearValue(BackgroundProperty);
-            }
+                SetDockHighlight(button, open && MasterTabControl.SelectedItem == SectionTab(button));
+            SetDockHighlight(DockCenterBtn, panelOpen && uiLayout == UiLayout.ControlCenter);
+            SetDockHighlight(DrawerHandleBtn, panelOpen && uiLayout == UiLayout.EdgeDrawer);
+        }
+
+        private void SetDockHighlight(Button button, bool on)
+        {
+            if (on) button.Background = (System.Windows.Media.Brush)FindResource("AccentBrush");
+            else button.ClearValue(BackgroundProperty);
         }
 
         /// <summary>Dock'taki para ve araç sayısı göstergesi (UpdateUI içinden).</summary>
