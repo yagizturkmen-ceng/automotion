@@ -151,6 +151,9 @@
                         </Popup>
                     </StackPanel>
 
+                    <!-- Kontrol Merkezi düzeninin tek düğmesi: tüm bölümleri ortadaki geniş pencerede açar. -->
+                    <Button Name="DockCenterBtn" Tag="&#xE80F;" Content="{loc:Translate dock.control_center}" Click="LayoutPanelToggle_Click" Visibility="Collapsed" Style="{StaticResource DockSectionButton}" ToolTip="{loc:Translate dock.control_center_tooltip}" AutomationProperties.Name="{loc:Translate dock.control_center}"/>
+
                     <!-- Katlanabilir ikon grubu -->
                     <StackPanel Name="DockIcons" Orientation="Horizontal" Visibility="Collapsed">
                         <Button Name="ThemeBtn" Content="🎨" Click="ThemeBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.tema_degistir_t}" AutomationProperties.Name="{loc:Translate ui.tema_degistir_t}"/>
@@ -827,6 +830,8 @@
                         <TextBlock Text="{loc:Translate ui.arayuz_duzeni}" FontSize="10" Foreground="#CCD" VerticalAlignment="Center"/>
                         <ComboBox Name="UiLayoutCombo" Grid.Column="1" Width="110" SelectionChanged="UiLayoutCombo_SelectionChanged" AutomationProperties.Name="{loc:Translate ui.arayuz_duzeni}">
                             <ComboBoxItem Content="{loc:Translate ui.duzen_akilli_dock}" Tag="dock"/>
+                            <ComboBoxItem Content="{loc:Translate ui.duzen_kontrol_merkezi}" Tag="center"/>
+                            <ComboBoxItem Content="{loc:Translate ui.duzen_kenar_cekmecesi}" Tag="drawer"/>
                             <ComboBoxItem Content="{loc:Translate ui.duzen_klasik}" Tag="classic"/>
                         </ComboBox>
                     </Grid>
@@ -1039,6 +1044,16 @@
         </Border>
 
         </Canvas>
+
+        <!-- Kenar çekmecesi tutamacı: sağ kenarda dikey duran düğme, paneli sağ kenara yaslı açar/kapatır.
+             Panellerin dışında durur ki paneller gizliyken de erişilebilsin (bkz. MainWindow.LayoutModes.cs). -->
+        <Button Name="DrawerHandleBtn" Tag="&#xE700;" Content="{loc:Translate dock.drawer}" Click="LayoutPanelToggle_Click" Visibility="Collapsed"
+                HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,4,0" Style="{StaticResource DockSectionButton}"
+                ToolTip="{loc:Translate dock.drawer_tooltip}" AutomationProperties.Name="{loc:Translate dock.drawer}">
+            <Button.LayoutTransform>
+                <RotateTransform Angle="-90"/>
+            </Button.LayoutTransform>
+        </Button>
 
         <!-- Bildirim/Uyarı Toast'u (yakıt/hasar/başarım bildirimleri) -->
         <Border Name="ToastPanel" Background="#F0001F5B" BorderThickness="3" BorderBrush="#000000" CornerRadius="0"

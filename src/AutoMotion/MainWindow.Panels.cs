@@ -238,11 +238,13 @@ namespace AutoMotion
                 var layout = new Dictionary<string, PanelLayoutEntry>();
                 foreach (var (panel, pinBtn) in AllLayoutTrackedPanels())
                 {
+                    // Kontrol Merkezi/çekmece düzeninde panelin yeri sabittir; kullanıcının serbest konumu yazılır.
+                    var (left, top) = panel == MasterPanel ? MasterPanelSavePosition() : (Canvas.GetLeft(panel), Canvas.GetTop(panel));
                     layout[panel.Name] = new PanelLayoutEntry
                     {
                         Scale = GetPanelScale(panel),
-                        Left = Canvas.GetLeft(panel),
-                        Top = Canvas.GetTop(panel),
+                        Left = left,
+                        Top = top,
                         Pinned = pinnedPanels.Contains(panel)
                     };
                 }
