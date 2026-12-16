@@ -189,6 +189,7 @@ namespace AutoMotion
         private bool IsPointOverVehicleOrObstacle(Point pt)
         {
             const double margin = 6;
+            if (IsPointOverThrowToy(pt)) return true;
             foreach (var vehicle in gameCore.AutoMotions)
             {
                 if (pt.X >= vehicle.X - vehicle.Width / 2 - margin && pt.X <= vehicle.X + vehicle.Width / 2 + margin &&

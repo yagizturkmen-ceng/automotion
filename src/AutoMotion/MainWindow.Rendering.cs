@@ -140,7 +140,7 @@ namespace AutoMotion
         private bool HasAnythingToRender()
         {
             return gameCore.AutoMotions.Count > 0
-                || gameCore.Obstacles.Count > 0
+                || gameCore.Obstacles.Count > 0 || throwToys.Count > 0
                 || particles.Count > 0 || skidMarks.Count > 0 || exhaustPuffs.Count > 0 || damageSmoke.Count > 0
                 || speedLines.Count > 0 || greetingPops.Count > 0 || physicsRamps.Count > 0
                 || rainDrops.Count > 0 || rainSplashes.Count > 0 || snowFlakes.Count > 0
@@ -479,6 +479,8 @@ namespace AutoMotion
                 Canvas.SetLeft(obsBorder, obs.X - obs.Width / 2);
                 Canvas.SetTop(obsBorder, obs.Y - obs.Height / 2);
             }
+
+            DrawThrowToys();
 
             // Parçacıkları Güncelle ve Çiz (Neon Trail)
             for (int i = particles.Count - 1; i >= 0; i--)
