@@ -374,6 +374,7 @@ namespace AutoMotion
             ApplyLightAndDesktopPreferences(prefs);
             ApplyPersistedUiLayout(prefs);
             ApplyGameHudPreference(prefs);
+            ApplyUpdatePreference(prefs);
             ApplyExternalPluginsPreference(prefs);
 
             // ── Otomatik kayıt aralığı. Liste seçimi olay işleyicisi ÇIKARILARAK yapılır: aksi halde
