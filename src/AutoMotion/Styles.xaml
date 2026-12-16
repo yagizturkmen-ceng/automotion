@@ -214,6 +214,90 @@
     </Style>
 
     <!-- ============ Icon Button (dock + panel başlıkları) ============ -->
+    <!-- Akıllı Dock bölüm düğmesi: ikon (Tag, Segoe MDL2 glifi) + yazı. Etkin bölümde arka plan
+         sarıya döner (bkz. MainWindow.SmartDock.cs UpdateSmartDockHighlights). -->
+    <Style x:Key="DockSectionButton" TargetType="Button">
+        <Setter Property="Foreground" Value="#000000"/>
+        <Setter Property="Background" Value="{StaticResource LightBgBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource TextBlackBrush}"/>
+        <Setter Property="BorderThickness" Value="2"/>
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="Margin" Value="3,0"/>
+        <Setter Property="Padding" Value="8,0,10,0"/>
+        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="ToolTipService.InitialShowDelay" Value="200"/>
+        <Setter Property="ToolTipService.ShowDuration" Value="8000"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#000000" BlurRadius="0" ShadowDepth="3" Opacity="1" Direction="315"/>
+                            </Border.Effect>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="Segoe MDL2 Assets" FontSize="14" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <ContentPresenter VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="bd" Property="RenderTransform">
+                                <Setter.Value>
+                                    <TranslateTransform X="2" Y="2"/>
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Halka menü dilimi: yuvarlak, siyah kontur ve sert gölge. Tag="danger" olan dilim (Sil) kırmızıdır
+         (bkz. MainWindow.RadialMenu.cs). -->
+    <Style x:Key="RadialButton" TargetType="Button">
+        <Setter Property="Foreground" Value="#000000"/>
+        <Setter Property="Background" Value="{StaticResource LightBgBrush}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="root">
+                        <Ellipse Fill="#000000" Margin="4,4,-4,-4"/>
+                        <Ellipse x:Name="disc" Fill="{TemplateBinding Background}" Stroke="#000000" StrokeThickness="3"/>
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="disc" Property="Fill" Value="{StaticResource AccentBrush}"/>
+                        </Trigger>
+                        <Trigger Property="Tag" Value="danger">
+                            <Setter TargetName="disc" Property="Fill" Value="#E8483C"/>
+                            <Setter Property="Foreground" Value="#FFFFFF"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="root" Property="RenderTransform">
+                                <Setter.Value>
+                                    <TranslateTransform X="2" Y="2"/>
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="IconButton" TargetType="Button">
         <Setter Property="Foreground" Value="#000000"/>
         <Setter Property="Background" Value="{StaticResource BeykentBlueBrush}"/>
