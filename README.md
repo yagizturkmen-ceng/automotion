@@ -4,12 +4,13 @@
 
 # AutoMotion
 
-**Masaüstünde yaşayan minyatür araçlar — Windows için şeffaf, fizik tabanlı bir "desktop pet" simülatörü.**
+**Masaüstünde yaşayan minyatür araçlar. Windows için şeffaf, fizik tabanlı bir "desktop pet" simülatörü.**
 
+[![Sürüm](https://img.shields.io/github/v/release/yagizturkmen-ceng/automotion?label=s%C3%BCr%C3%BCm)](https://github.com/yagizturkmen-ceng/automotion/releases/latest)
+[![CI](https://github.com/yagizturkmen-ceng/automotion/actions/workflows/ci.yml/badge.svg)](https://github.com/yagizturkmen-ceng/automotion/actions/workflows/ci.yml)
 ![.NET](https://img.shields.io/badge/.NET-9.0-512BD4?logo=dotnet&logoColor=white)
 ![WPF](https://img.shields.io/badge/UI-WPF-0C54C2)
-![C#](https://img.shields.io/badge/C%23-239120?logo=csharp&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-395-brightgreen)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 <br>
@@ -25,9 +26,10 @@
 - [Hakkında](#hakkında)
 - [Ekran görüntüleri](#ekran-görüntüleri)
 - [Özellikler](#özellikler)
-- [Araçlar](#araçlar)
 - [Kurulum](#kurulum)
 - [Kullanım](#kullanım)
+- [Araç paketleri](#araç-paketleri)
+- [Dış eklentiler](#dış-eklentiler)
 - [Geliştirme](#geliştirme)
 - [Kullanıcı verileri](#kullanıcı-verileri)
 - [Proje yapısı](#proje-yapısı)
@@ -36,21 +38,25 @@
 ## Hakkında
 
 AutoMotion, ekranınızda serbestçe dolaşan, yerçekimine tabi, sürüklenip fırlatılabilen araçlar
-(araba, kamyon, otobüs, motosiklet, traktör, helikopter…) ekleyen bir masaüstü uygulamasıdır.
-*VPet-Simulator*, *Desktop Goose* ve *Shimeji* gibi masaüstü arkadaşı uygulamalarından esinlenmiştir;
-evcil hayvan yerine araç simüle eder.
+(otomobil, kamyon, otobüs, motosiklet, traktör, helikopter ve daha fazlası) ekleyen bir masaüstü
+uygulamasıdır. *VPet-Simulator*, *Desktop Goose* ve *Shimeji* gibi masaüstü arkadaşı uygulamalarından
+esinlenmiştir; evcil hayvan yerine araç simüle eder.
 
-Araçlar kendi başına gezinir, yakıt tüketir, hasar alır, kargo teslim edip para kazanır; ekran
-kenarlarına ve odaktaki pencerenin üstüne "tırmanabilir". Uygulama şeffaf bir katman olarak çalışır,
-masaüstünüzü kullanmaya devam ederken arka planda yaşar.
+Araçlar kendi başına gezinir, yakıt tüketir, kirlenir, hasar alır, kargo teslim edip para kazanır;
+ekran kenarlarına ve odaktaki pencerenin üstüne tırmanabilir. İstenirse klavyeyle vitesli olarak
+sürülür. Uygulama şeffaf bir katman olarak çalışır; siz masaüstünüzü kullanmaya devam ederken arka
+planda yaşar, tam ekran bir oyun ya da sunum açıldığında kendini gizler.
+
+Güncel sürüm **1.1.0**.
 
 **Öne çıkanlar**
 
-- Gerçek fizik: yerçekimi, sönümlü sekme, sürükle-fırlat, pencere üstünde sürüş
-- Kendi kendine karar veren araçlar: gezinme, kovalama, kaçma ve Q-Learning ajanı
+- Gerçek fizik: yerçekimi, sönümlü sekme, sürükle-fırlat, pencere üstünde sürüş, gerçek ölçülere yakın araç boyları
+- Klavyeyle sürüş: manuel ya da sıralı vites kutusu, devir saati ve araca göre motor sesi
+- Dört arayüz düzeni, araç üstünde halka menü ve devir, vites, yakıt gösteren oyun HUD'u
 - Ekonomi ve görev döngüsü: kargo teslimatı, para, yükseltmeler, dorse ve ekipman
-- 11 tema, gece-gündüz döngüsü, gerçek hava durumu
-- Türkçe, İngilizce ve Almanca arayüz; Steamworks ve MQTT entegrasyonu
+- Paylaşılabilir araç paketleri ve uygulama içi paket düzenleyicisi
+- 11 tema, gece-gündüz döngüsü, gerçek hava durumu; Türkçe, İngilizce ve Almanca arayüz
 
 ## Ekran görüntüleri
 
@@ -62,29 +68,36 @@ masaüstünüzü kullanmaya devam ederken arka planda yaşar.
 <table>
   <tr>
     <td align="center" width="30%"><img src="docs/images/panel.png" alt="Kontrol paneli" /><br><sub>Kontrol paneli</sub></td>
-    <td align="center"><img src="docs/images/arac-galerisi.png" alt="Araç paketi ve ekipman galerisi" /><br><sub>Araç paketi ve ekipman galerisi</sub></td>
+    <td align="center"><img src="docs/images/arac-galerisi.png" alt="Araç ve ekipman galerisi" /><br><sub>Araç ve ekipman galerisi</sub></td>
   </tr>
 </table>
+
+<p align="center">
+  <img src="docs/images/araclar.png" alt="AutoMotion araçları" width="720" />
+  <br><sub>Araçlardan bir bölümü (görseller <code>src/AutoMotion/Assets/Vehicles/</code> altında)</sub>
+</p>
 
 ## Özellikler
 
 | Alan | Neler var |
 |---|---|
-| **Fizik** | Yerçekimi ve sönümlü sekme, sürükle-fırlat, kenar tırmanma (momentum korumalı), aktif pencere üzerinde sürüş, uçuş modu |
-| **Yapay zekâ** | Gezinme / kovalama / kaçma durumları, Q-Learning ajanı, Shift ile rota çizme ve hedef pini, çoklu seçim ve grup komutu |
-| **Oyun döngüsü** | Yakıt, hasar ve onarım; kargo teslimat görevleri; trafik ışıkları; yağmur ve gece-gündüz döngüsü |
-| **Ekonomi** | Para sistemi, kalıcı yükseltmeler (hız, hızlanma, verimlilik, dayanıklılık), dekorasyonlar, dorse/ekipman |
-| **Eklentiler** | `Expansion` tabanlı mod mimarisi; Trafik, Ekonomi ve Görev eklentileri hazır gelir |
-| **Kişiselleştirme** | 11 tema ve aralarında yumuşak geçiş, kendi araç görselini içe aktarma (otomatik arka plan temizleme), ölçeklenebilir panel arayüzü (piksel-keskin 8px ızgara), araç boyama sistemi |
+| **Fizik** | Yerçekimi ve sönümlü sekme, sürükle-fırlat, kenar tırmanma (momentum korumalı), aktif pencere üzerinde sürüş, uçuş modu, dorse ve römork bağlama |
+| **Sürüş** | WASD veya ok tuşlarıyla sürüş; H düzenli manuel ya da sıralı vites kutusu, geri vites, devir saati, araç türüne göre motor sesi |
+| **Yapay zekâ** | Gezinme, kovalama ve kaçma durumları; Q-Learning ajanı; Shift ile rota çizme ve hedef pini; çoklu seçim ve grup komutu |
+| **Masaüstü** | Masaüstü modu (araçlar ikonların arasında dolaşır, üstlerinden geçmez), tam ekranda otomatik gizlenme, isteğe bağlı masaüstü şakaları |
+| **Oyuncaklar** | Masaüstüne top ve trafik konisi fırlatma; yakındaki araçlar peşinden gidip çarptıkça oyuncak sekerek kaçar |
+| **Oyun döngüsü** | Yakıt, kirlenme, hasar ve onarım; kargo teslimat görevleri; trafik ışıkları; yağmur ve gece-gündüz döngüsü |
+| **Ekonomi** | Para sistemi, kalıcı yükseltmeler (hız, hızlanma, verimlilik, dayanıklılık), dekorasyonlar, dorse ve ekipman |
+| **Arayüz** | Dört düzen: klasik (simge çubuğu ve sekmeli panel), Akıllı Dock, Kontrol Merkezi, Kenar çekmecesi. Araca sağ tıkla açılan halka menü; hız, devir, vites, yakıt ve sağlığı gösteren oyun HUD'u |
+| **Davranış profilleri** | Sakin, Günlük ve Oyuncu: ses, efektler, kirlenme ve yakıt tüketimini tek tıkla birlikte ayarlar |
+| **Erişilebilirlik** | "Hareketi azalt" ayarı: sekme, sarsıntı, titreme ve far parlamalarını kısar; fizik ve sürüş aynı kalır |
+| **Kişiselleştirme** | 11 tema ve aralarında yumuşak geçiş, araç boyama, kendi araç görselini içe aktarma (otomatik arka plan temizleme), ölçeklenebilir ve piksel keskin panel arayüzü |
+| **Araç paketleri** | Paylaşılabilir `pack.json` ya da `.zip` araç paketleri ve uygulama içinden paket hazırlayan düzenleyici ([ayrıntılar](#araç-paketleri)) |
+| **Eklentiler** | `Expansion` tabanlı mod mimarisi; Trafik, Ekonomi ve Görev eklentileri hazır gelir; isteğe bağlı dış DLL eklentileri ([ayrıntılar](#dış-eklentiler)) |
 | **Kalıcılık** | JSON kayıt sistemi (diske zorlanmış atomik yazım), ayarlanabilir otomatik kayıt, kayıt yönetim ekranı |
-| **Entegrasyon** | Sistem tepsisi, mini HUD widget'ı, MQTT ile IoT filo telemetrisi (Home Assistant / Mosquitto), Steamworks |
+| **Entegrasyon** | Sistem tepsisi, mini HUD widget'ı, MQTT ile IoT filo telemetrisi (Home Assistant / Mosquitto), Steamworks, komut satırı |
+| **Güncelleme** | Açılışta GitHub Releases üzerinden yeni sürüm denetimi (kapatılabilir) ve elle denetleme düğmesi |
 | **Yerelleştirme** | Türkçe, İngilizce ve Almanca arayüz, anlık dil değişimi |
-
-## Araçlar
-
-Uygulamadaki araçlardan bir bölümü (görseller `src/AutoMotion/Assets/Vehicles/` altında):
-
-![AutoMotion araçları](docs/images/araclar.png)
 
 ## Kurulum
 
@@ -92,17 +105,22 @@ Uygulamadaki araçlardan bir bölümü (görseller `src/AutoMotion/Assets/Vehicl
 
 | Amaç | Gerekli |
 |---|---|
-| Çalıştırma | Windows 10/11 x64 (paket .NET çalışma zamanını içinde taşır) |
+| Çalıştırma | Windows 10/11 x64 (paket .NET çalışma zamanını içinde taşır, ayrıca kurulum gerekmez) |
 | Geliştirme | [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0), Visual Studio 2022 (17.12+) veya Rider |
 | Steam'e yükleme (isteğe bağlı) | [SteamCMD](https://developer.valvesoftware.com/wiki/SteamCMD) |
 
-### Otomatik kurulum (önerilen)
+### Kurulum aracıyla (önerilen)
 
 [**AutoMotionKurulum.exe**](https://github.com/yagizturkmen-ceng/automotion/releases/latest/download/AutoMotionKurulum.exe)
 dosyasını indirip çift tıklayın. Kurulum aracı en son sürümü indirir, `%LocalAppData%\Programs\AutoMotion`
-klasörüne açar, Masaüstü ve Başlat menüsü kısayollarını oluşturur. .NET kurulu olması gerekmez.
+klasörüne açar, Masaüstü ve Başlat menüsü kısayollarını oluşturur.
 
-Tüm sürümler: [Releases sayfası](https://github.com/yagizturkmen-ceng/automotion/releases)
+### Taşınabilir zip
+
+[Releases sayfasından](https://github.com/yagizturkmen-ceng/automotion/releases/latest)
+`AutoMotion-win-x64.zip` dosyasını indirip bir klasöre açın ve `AutoMotion.exe` dosyasını çalıştırın.
+
+Yeni sürüm çıktığında uygulama açılışta haber verir. Bu denetim Ayarlar'dan kapatılabilir.
 
 ### Kaynak koddan çalıştırma
 
@@ -114,14 +132,56 @@ dotnet run --project src/AutoMotion
 
 ## Kullanım
 
+### Fare
+
 | Eylem | Sonuç |
 |---|---|
 | **Sürükle-bırak** | Aracı tutup fırlatır |
-| **Sağ tık** | Bağlam menüsünü açar |
+| **Araca sağ tık** | Halka menüyü açar (kilit, uçuş, dorse, yakıt, tamir, eşya, sür, sil) |
 | **Shift + sürükle** | Rota çizer, hedef pini otomatik görünür |
 | **Shift + tık / alan seçimi** | Birden fazla aracı seçip birlikte yönlendirir |
-| **Delete** | Seçili aracı siler |
 | **Tepsi simgesi** | Paneli açar/kapatır, hızlıca araç ekler |
+
+Arayüz düzeni, davranış profili, "Hareketi azalt", masaüstü şakaları ve dış eklentiler Ayarlar
+bölümünden seçilir.
+
+### Klavye kısayolları
+
+Tek tuşlu kısayollar ayarlardan topluca kapatılabilir; bir metin kutusuna yazarken çalışmazlar.
+
+| Tuş | Sonuç |
+|---|---|
+| `R` | Araç ve ekipman galerisini açar |
+| `1` - `8` | Seçili araçta halka menü işlemleri: kilit, uç, dorse, yakıt, tamir, eşya, sür, sil |
+| `Boşluk` | Seçili aracı sürmeye başlar |
+| `Ctrl+S` / `L` | Kaydeder / kayıt yükler |
+| `F` / `H` | Yakıt / tamir kiti satın alır |
+| `Q` | Seçili aracı imlecin olduğu yere çağırır |
+| `E` | Eklentiler |
+| `T` / `M` | Tema değiştirir / sesi açıp kapatır |
+| `V` / `K` / `B` / `A` | Uçuş / kilit / öğrenen yapay zekâ / otomatik hareket |
+| `G` | Tüm arayüzü gizler veya gösterir |
+| `P` (basılı) | İmleç "Dur" işaretine döner, yakındaki araçlar fren yapar |
+| `W` (basılı) | Yıkama: fareyi aracın üstünde gezdirince kir azalır |
+| `C` | Tüm araçları siler (onay sorar) |
+| `Delete` | Seçili aracı siler |
+
+### Sürüş modu
+
+Sürüş açıkken klavye yalnızca aracı kontrol eder.
+
+| Tuş | Sonuç |
+|---|---|
+| `W A S D` / ok tuşları | Gaz, fren ve yön |
+| `0` - `9` | Vitese doğrudan geçer (`0` boş) |
+| `Q` / `E` | Bir vites aşağı / yukarı (sıralı) |
+| `R` | Geri vites |
+| `X` | Düşük/yüksek vites aralığı (destekleyen araçlarda) |
+| `H` | Korna |
+| `Tab` | Sıradaki araca geçer |
+| `Boşluk` / `Esc` | Sürüşü bırakır |
+
+### Kapatma
 
 Uygulama yalnızca üst çubuktaki **✕** veya tepsi menüsündeki **Çıkış** ile kapanır. Alt+F4 ya da
 görev çubuğundaki "Kapat" pencereyi tepsiye gizler; böylece tam ekran bir oyun açılırken yanlışlıkla
@@ -141,6 +201,34 @@ Kısayol ya da betikten çalışan uygulamaya komut gönderilebilir. Uygulama za
 
 Örnek: `AutoMotion.exe --add-car bus --horn`
 
+## Araç paketleri
+
+Kendi aracınızı tek bir klasör ya da `.zip` olarak paylaşabilirsiniz. Paket bir `pack.json` ile gövde,
+isteğe bağlı tekerlek ve ön parça PNG dosyalarından oluşur.
+
+- **Araç Paketi Ekle**: `pack.json` ya da `.zip` seçilir, paket doğrulanır, `%AppData%\AutoMotion\VehiclePacks\`
+  altına kurulur ve araç ekrana çıkar.
+- **Araç Paketi Hazırla**: Düzenleyicide gövde görseli seçilir, tekerlek merkezlerine tıklanır, ad, tür ve
+  isteğe bağlı gerçek ölçüler girilir. Paket doğrudan oyuna kurulur ya da `.zip` olarak kaydedilir.
+
+Biçimin tamamı ve alan kuralları: [docs/arac-paketi.md](docs/arac-paketi.md)
+
+**Steam Atölyesi** desteği kodda hazırdır ama şu an **kapalıdır**. `SteamService.AppId` hâlâ Valve'ın
+test kimliği (480) olduğu için, gerçek App ID girilip Atölye iş ortağı panelinde açılana kadar etkin
+olmaz; yükleme düğmesi de o zaman arayüze eklenecek.
+
+## Dış eklentiler
+
+Hazır gelen eklentilerin yanında, `Expansion` sınıfından türeyen ve parametresiz public kurucusu olan
+sınıflar içeren DLL'ler eklenti olarak yüklenebilir.
+
+1. Ayarlar'da **Dış eklentiler (DLL)** seçeneğini açın (varsayılan kapalı).
+2. DLL dosyalarını `%AppData%\AutoMotion\Plugins\` klasörüne koyun (ayarlardaki **Eklenti klasörü** düğmesi bu klasörü açar).
+3. Uygulama yüklenecek DLL'leri listeleyip onay ister; yüklenen eklentiler Eklenti sekmesinden açılır.
+
+Dış eklentiler AutoMotion ile aynı yetkiyle kod çalıştırır; yalnızca güvendiğiniz kaynaklardan kullanın.
+Bozuk bir DLL ya da hata veren bir eklenti uygulamayı durdurmaz, yalnızca o eklenti kapatılır.
+
 ## Geliştirme
 
 ### Derleme ve test
@@ -150,7 +238,8 @@ dotnet build
 dotnet test
 ```
 
-Testler xUnit ile yazılmıştır ve `tests/AutoMotion.Tests` altındadır.
+Testler xUnit ile yazılmıştır ve `tests/AutoMotion.Tests` altındadır. `main` dalına açılan her PR'da
+GitHub Actions (`.github/workflows/ci.yml`) Windows üzerinde derleme ve testleri çalıştırır.
 
 ### Dağıtım paketi
 
@@ -160,6 +249,10 @@ Self-contained ve win-x64 ayarları `AutoMotion.csproj` içinde sabittir; ek bay
 dotnet publish src/AutoMotion -c Release
 # çıktı: src/AutoMotion/bin/Release/net9.0-windows/win-x64/publish/
 ```
+
+Sürüm numarası yalnızca `AutoMotion.csproj` içindeki `<Version>` değerinden okunur; kurulum aracı ve
+güncelleme denetimi de bunu kullanır. Yayın dosyaları (`AutoMotion-win-x64.zip`, `AutoMotionKurulum.exe`)
+`.github/workflows` altındaki kurulum iş akışlarıyla üretilir.
 
 ### Steam'e yükleme
 
@@ -184,7 +277,8 @@ olduğunu ve kodda kullanıcıya görünen sabit Türkçe metin kalmadığını 
 
 ### Kod kuralları
 
-- Kullanıcıya görünen her metin `Loc.T("anahtar")` ile yazılır.
+- Kullanıcıya görünen her metin `Loc.T("anahtar")` ile yazılır ve üç dil dosyasına birden eklenir.
+- Oyun kuralları `Models/` altında Win32'den bağımsız, test edilebilir sınıflarda tutulur.
 - Yeni davranışlar için birim testi eklenir; `dotnet test` geçmeden değişiklik birleştirilmez.
 - Yayın çıktısı proje klasörünün içine yazılmaz.
 
@@ -192,32 +286,39 @@ olduğunu ve kodda kullanıcıya görünen sabit Türkçe metin kalmadığını 
 
 Tümü `%AppData%\AutoMotion\` altında, yalnızca yerelde:
 
-| Dosya | İçerik |
+| Dosya / klasör | İçerik |
 |---|---|
 | `settings.json` | Tüm tercihler (sürümlü şema, atomik yazım; MQTT parolası yazılmaz) |
 | `Saves\` | Kayıtlar ve otomatik kayıt |
+| `VehiclePacks\` | Kurulan araç paketleri |
+| `Plugins\` | Dış eklenti DLL'leri |
 | `error.log` | Hata günlüğü (5 MB'ta döndürülür) |
-| `session.log` | Çıkış sebepleri ve 30 dakikada bir sağlık satırı (bellek, handle, thread) — uzun süreli çalışmada sızıntı takibi için |
+| `session.log` | Çıkış sebepleri ve 30 dakikada bir sağlık satırı (bellek, handle, thread); uzun süreli çalışmada sızıntı takibi için |
+
+Masaüstü şakaları seçtiğiniz görsel klasörünü yalnızca okur; hiçbir dosya taşınmaz, değiştirilmez
+ya da silinmez. Yazma hızı tepkileri yalnızca tuş vuruşlarının zamanını sayar, hangi tuşa basıldığını
+kaydetmez.
 
 ## Proje yapısı
 
 ```
 src/AutoMotion/
-├── MainWindow.*.cs  # Ana pencere, sorumluluğa göre partial dosyalar: GameLoop, Rendering,
-│                    # Input, Panels, World, Commands, Driving, Preferences, Tray, Interop, IoT, Capture, Health
-├── Models/        # Araç, eşya, oyun verisi modelleri
-├── Services/      # Kayıt, ayarlar, tema, ses, yerelleştirme, IoT, Steam
-├── Expansions/    # Eklenti (mod) sistemi
-├── Views/         # Pencereler ve diyaloglar
-├── Utilities/     # Yardımcı sınıflar
-└── Assets/        # Araç görselleri, fontlar, dil dosyaları
+├── MainWindow.*.cs  # Ana pencere, sorumluluğa göre partial dosyalar (GameLoop, Rendering, Input,
+│                    # Driving, Gearbox, GameHud, RadialMenu, SmartDock, Toys, VehiclePacks, Plugins...)
+├── Models/          # Araç modelleri, oyun kuralları ve saf mantık sınıfları (testli)
+├── Services/        # Kayıt, ayarlar, tema, ses, yerelleştirme, güncelleme, eklenti, araç paketi, IoT, Steam
+├── Expansions/      # Hazır gelen eklentiler
+├── Views/           # Pencereler ve diyaloglar
+├── Utilities/       # Yardımcı sınıflar
+└── Assets/          # Araç görselleri, fontlar, dil dosyaları
 tests/AutoMotion.Tests/   # xUnit testleri
 steam/                    # SteamPipe yükleme betiği ve şablonları
-tools/                    # Kurulum aracı (installer) ve görsel yardımcıları
-docs/                     # Gereksinimler, teknik raporlar ve README görselleri
+tools/                    # Kurulum aracı (installer) ve araç görseli yardımcıları
+docs/                     # Gereksinimler, araç paketi biçimi, teknik raporlar ve README görselleri
 ```
 
-Ayrıntılı mimari açıklaması için [docs/AutoMotion_Proje_Raporu.md](docs/AutoMotion_Proje_Raporu.md) dosyasına bakın.
+Ayrıntılı mimari açıklaması için [docs/AutoMotion_Proje_Raporu.md](docs/AutoMotion_Proje_Raporu.md),
+gereksinimler için [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) dosyasına bakın.
 
 ## Lisans
 
