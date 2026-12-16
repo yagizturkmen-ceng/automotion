@@ -61,4 +61,22 @@ public class VehiclePackTests : IDisposable
         string game = Path.Combine(root, "steamapps", "common", "AutoMotion");
         Assert.Equal(Path.Combine(root, "steamapps", "workshop", "content", "123"), WorkshopService.ContentRoot(game, 123));
     }
+
+    [Fact]
+    public void Builder_WritesValidZip_WithSharedWheelImage()
+    {
+        Directory.CreateDirectory(root);
+        string body = Path.Combine(root, "govde.png"), wheel = Path.Combine(root, "teker.png");
+        WritePng(body, 400, 100);
+        WritePng(wheel, 64, 64);
+        var draft = new VehiclePackDraft { Id = VehiclePackBuilder.SuggestId("Kırmızı Van!"), Name = "Kırmızı Van", BodyImagePath = body, WheelImagePath = wheel, LengthMetres = 5, HeightMetres = 2 };
+        draft.Wheels.Add(new WheelDraft(0.2, 0.8, 0.15));
+        draft.Wheels.Add(new WheelDraft(0.8, 0.8, 0.15));
+        Assert.Equal("kirmizi-van", draft.Id);
+
+        string zip = Path.Combine(root, "van.zip");
+        Assert.True(VehiclePackBuilder.TryWriteZip(draft, zip, out string error), error);
+        Assert.True(VehiclePackService.TryInstall(zip, Path.Combine(root, "packs"), out var pack, out error), error);
+        Assert.Equal(new[] { "body_w0.png", "body_w1.png" }, pack.WheelFiles);
+    }
 }
