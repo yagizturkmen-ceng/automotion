@@ -13,7 +13,7 @@ namespace AutoMotion.Models
         public double HeadlightLevel { get; private set; }
 
         /// <summary>Çizilecek far parlaklığı: yumuşak seviye, far kırpma anında keskin yanar.</summary>
-        public double HeadlightIntensity => System.Math.Max(HeadlightLevel, System.Math.Clamp(HeadlightFlash / 10.0, 0, 1));
+        public double HeadlightIntensity => System.Math.Max(HeadlightLevel, MotionComfort.Damp(System.Math.Clamp(HeadlightFlash / 10.0, 0, 1)));
 
         /// <summary>Stop lambalarının anlık parlaklığı (0-1).</summary>
         public double BrakeLevel { get; private set; }

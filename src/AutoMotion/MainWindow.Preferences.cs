@@ -295,6 +295,14 @@ namespace AutoMotion
             trailerBodyCache.Clear();
         }
 
+        private void ReduceMotionCheckBox_Click(object sender, RoutedEventArgs e)
+        {
+            MotionComfort.Reduced = ReduceMotionCheckBox.IsChecked == true;
+            settings.Current.ReduceMotion = MotionComfort.Reduced;
+            settings.Save();
+            PlayUiClick();
+        }
+
         private void DirtEffectCheckBox_Click(object sender, RoutedEventArgs e)
         {
             SetDirtEffectEnabled(DirtEffectCheckBox.IsChecked == true);
@@ -356,6 +364,8 @@ namespace AutoMotion
             if (prefs.PixelArtVehicles) SetPixelArtVehicles(true);
             collisionEffectsEnabled = prefs.CollisionEffects;
             taskbarRoadEnabled = prefs.TaskbarRoad;
+            MotionComfort.Reduced = prefs.ReduceMotion;
+            if (ReduceMotionCheckBox != null) ReduceMotionCheckBox.IsChecked = prefs.ReduceMotion;
             InitRealWeather(prefs.RealWeather, prefs.WeatherCity);
             Dispatcher.BeginInvoke(new Action(ShowOnboardingIfNeeded), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             if (CollisionFxCheckBox != null) CollisionFxCheckBox.IsChecked = collisionEffectsEnabled;

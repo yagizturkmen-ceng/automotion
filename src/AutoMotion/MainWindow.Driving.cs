@@ -299,7 +299,7 @@ namespace AutoMotion
 
             // Topuz burulması (torque wobble): el kolu ittirirken hafifçe burulup yuvaya oturunca
             // düzelen bir dönüş - gerçek bir vites kolunun mekanik direncini/burulmasını taklit eder.
-            double wobbleDir = Random.Shared.NextDouble() < 0.5 ? 1 : -1;
+            double wobbleDir = MotionComfort.Damp(Random.Shared.NextDouble() < 0.5 ? 1 : -1);
             var rotWobble = new DoubleAnimationUsingKeyFrames();
             rotWobble.KeyFrames.Add(new EasingDoubleKeyFrame(14 * wobbleDir, KeyTime.FromPercent(0.35), new QuadraticEase()));
             rotWobble.KeyFrames.Add(new EasingDoubleKeyFrame(-6 * wobbleDir, KeyTime.FromPercent(0.65), new QuadraticEase()));
@@ -531,7 +531,7 @@ namespace AutoMotion
 
             // Sallanma (sway): kol hızlı hareket ettirilince ağırlığıyla hafifçe geriden "salınır" -
             // MudRunner'daki elle tutulup sallanan kol hissi.
-            double sway = Math.Clamp(-gearKnobVelX * 3.5, -22, 22);
+            double sway = MotionComfort.Damp(Math.Clamp(-gearKnobVelX * 3.5, -22, 22));
             GearKnobRotate.Angle = sway;
         }
 

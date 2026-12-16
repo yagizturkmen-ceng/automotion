@@ -707,7 +707,7 @@ namespace AutoMotion
                 var shaken = gameCore.AutoMotions[Random.Shared.Next(gameCore.AutoMotions.Count)];
                 if (!shaken.IsDragged && !shaken.IsLocked)
                 {
-                    shaken.VelocityY -= 0.8;
+                    shaken.VelocityY -= MotionComfort.Damp(0.8);
                 }
             }
         }

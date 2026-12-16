@@ -313,6 +313,8 @@
   "ui.gorunum": "Appearance",
   "ui.h_korna_tab_degistir": "H: Horn  Tab: Switch",
   "ui.h_onar": "H: Repair",
+  "ui.hareketi_azalt": "Reduce motion",
+  "ui.hareketi_azalt_tooltip": "Tones down bouncing, shaking, jitter and headlight flashes",
   "ui.hata_ozeti": "Error summary",
   "ui.hayir": "NO",
   "ui.hiz_upgradi_20": "Speed Upgrade +20%",
