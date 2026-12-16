@@ -1,6 +1,6 @@
 # AutoMotion — Teknik Proje Raporu
 
-> Bu doküman, `C:\Users\yagiz\Documents\Claude\AutoMotion` klasöründeki (ve kök `AutoMotion.sln`
+> Bu doküman, proje kök klasöründeki (ve kök `AutoMotion.sln`
 > solüsyonundaki) **AutoMotion** projesinin kod tabanı taranarak hazırlanmıştır. Amaç, bu projeyi
 > hiç görmemiş bir yapay zekâya (ör. Gemini) tam bağlam sağlamaktır. Rapor Türkçedir.
 
