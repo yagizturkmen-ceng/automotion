@@ -61,6 +61,9 @@ namespace AutoMotion.Services
         /// <summary>Çarpışmada kıvılcım efekti.</summary>
         public bool CollisionEffects { get; set; } = true;
 
+        /// <summary>Son seçilen davranış profili (calm/daily/gamer); boşsa hiçbiri.</summary>
+        public string BehaviorProfile { get; set; } = "";
+
         /// <summary>Görev çubuğu üstünde şerit çizgili yol.</summary>
         public bool TaskbarRoad { get; set; }
 
@@ -100,6 +103,12 @@ namespace AutoMotion.Services
         public string IoTUsername { get; set; } = "";
         public bool IoTUseTls { get; set; }
         public bool IoTAllowUntrustedCertificate { get; set; }
+
+        /// <summary>Eklenti klasöründeki dış DLL eklentileri yüklensin mi (varsayılan kapalı).</summary>
+        public bool ExternalPluginsEnabled { get; set; }
+
+        /// <summary>Kullanıcının yükleme uyarısını onayladığı DLL'ler ("dosya|sha256", bkz. PluginLoader).</summary>
+        public List<string> ApprovedPlugins { get; set; } = new();
 
         /// <summary>Panel adı → konum/büyüklük/sabitleme (eski panel_layout.json).</summary>
         public Dictionary<string, PanelLayoutEntry> PanelLayout { get; set; } = new();
@@ -180,6 +189,7 @@ namespace AutoMotion.Services
                     {
                         Migrate(settings);
                         settings.PanelLayout ??= new Dictionary<string, PanelLayoutEntry>();
+                        settings.ApprovedPlugins ??= new List<string>();
                         LastError = null;
                         return settings;
                     }

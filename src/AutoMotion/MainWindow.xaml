@@ -142,6 +142,8 @@
                                     <Button Content="{loc:Translate ui.trafik_isigi_yerlestir}" Click="AddTrafficLightBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3"/>
                                     <Button Content="{loc:Translate ui.istasyon_yerlestir}" Click="AddStationBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3"/>
                                     <Button Content="{loc:Translate ui.yol_calismasi_ekle}" Click="AddConeBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3"/>
+                                    <Button Content="{loc:Translate ui.top_firlat}" Click="ThrowBallBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3" ToolTip="{loc:Translate ui.firlat_ipucu}"/>
+                                    <Button Content="{loc:Translate ui.koni_firlat}" Click="ThrowConeBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3" ToolTip="{loc:Translate ui.firlat_ipucu}"/>
                                     <Button Content="{loc:Translate ui.trafik_polisi_ekle}" Click="AddPoliceBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3"/>
                                     <Button Content="{loc:Translate ui.geri_donusum_kamyonu}" Click="AddRecycleTruckBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3"/>
                                     <Button Content="{loc:Translate ui.bidonla_manuel_doldur}" Click="AddFuelCanBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3"/>
@@ -838,6 +840,14 @@
 
                     <!-- Ses seviyeleri: eski ses sistemi yalnızca topyekûn sustur sunuyordu.
                          Ana/Efekt/Müzik ayrımı ticari bir oyunda standart beklentidir. -->
+                    <!-- Davranış profili: ses, efekt ve kirlenme/yakıt ayarlarını tek tıkla değiştirir. -->
+                    <TextBlock Text="{loc:Translate ui.davranis_profili}" Style="{StaticResource SettingLabel}" Margin="1,10,0,4" Foreground="#AAB"/>
+                    <WrapPanel Name="BehaviorProfilePanel" Margin="0,0,0,2">
+                        <Button Tag="calm" Content="{loc:Translate ui.profil_sakin}" Style="{StaticResource ModernButton}" FontSize="10" Padding="8,3" Margin="0,0,6,4" Click="BehaviorProfileBtn_Click" ToolTip="{loc:Translate ui.profil_sakin_tooltip}"/>
+                        <Button Tag="daily" Content="{loc:Translate ui.profil_gunluk}" Style="{StaticResource ModernButton}" FontSize="10" Padding="8,3" Margin="0,0,6,4" Click="BehaviorProfileBtn_Click" ToolTip="{loc:Translate ui.profil_gunluk_tooltip}"/>
+                        <Button Tag="gamer" Content="{loc:Translate ui.profil_oyuncu}" Style="{StaticResource ModernButton}" FontSize="10" Padding="8,3" Margin="0,0,6,4" Click="BehaviorProfileBtn_Click" ToolTip="{loc:Translate ui.profil_oyuncu_tooltip}"/>
+                    </WrapPanel>
+
                     <TextBlock Text="{loc:Translate ui.ses_seviyeleri}" Style="{StaticResource SettingLabel}" Margin="1,10,0,4" Foreground="#AAB"/>
 
                     <TextBlock Style="{StaticResource SettingLabel}">
@@ -869,9 +879,11 @@
                     </Grid>
                     <CheckBox Name="DesktopPranksCheckBox" Content="{loc:Translate ui.masaustu_sakalari}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="DesktopPranksCheckBox_Click" ToolTip="{loc:Translate ui.masaustu_sakalari_tooltip}"/>
                     <Button Content="{loc:Translate ui.saka_klasoru_sec}" Style="{StaticResource ModernButton}" FontSize="10" Padding="8,3" Margin="0,0,0,4" HorizontalAlignment="Left" Click="DesktopPranksFolderBtn_Click"/>
+                    <CheckBox Name="ExternalPluginsCheckBox" Content="{loc:Translate ui.dis_eklentiler}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="ExternalPluginsCheckBox_Click" ToolTip="{loc:Translate ui.dis_eklentiler_tooltip}"/>
                     <WrapPanel Margin="0,4,0,4">
                         <Button Content="{loc:Translate ui.rehberi_goster}" Style="{StaticResource ModernButton}" FontSize="10" Padding="8,3" Margin="0,0,6,4" Click="ShowOnboardingBtn_Click"/>
                         <Button Content="{loc:Translate ui.hata_ozeti}" Style="{StaticResource ModernButton}" FontSize="10" Padding="8,3" Margin="0,0,6,4" Click="ErrorSummaryBtn_Click"/>
+                        <Button Content="{loc:Translate ui.eklenti_klasorunu_ac}" Style="{StaticResource ModernButton}" FontSize="10" Padding="8,3" Margin="0,0,6,4" Click="OpenPluginFolder_Click"/>
                     </WrapPanel>
 
                     <TextBlock Style="{StaticResource SettingLabel}">
@@ -904,6 +916,8 @@
                     <Button Name="AddTrafficLightBtn" Content="{loc:Translate ui.trafik_isigi_yerlestir}" Click="AddTrafficLightBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3"/>
                     <Button Name="AddStationBtn" Content="{loc:Translate ui.istasyon_yerlestir}" Click="AddStationBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3" ToolTip="{loc:Translate ui.yakinina_gelen_araclari_otomatik_yakit_doldurur}"/>
                     <Button Name="AddConeBtn" Content="{loc:Translate ui.yol_calismasi_ekle}" Click="AddConeBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3" ToolTip="{loc:Translate ui.yakinindan_gecen_araclari_yavaslatir}"/>
+                    <Button Name="ThrowBallBtn" Content="{loc:Translate ui.top_firlat}" Click="ThrowBallBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3" ToolTip="{loc:Translate ui.firlat_ipucu}"/>
+                    <Button Name="ThrowConeBtn" Content="{loc:Translate ui.koni_firlat}" Click="ThrowConeBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3" ToolTip="{loc:Translate ui.firlat_ipucu}"/>
                     <Button Name="AddPoliceBtn" Content="{loc:Translate ui.trafik_polisi_ekle}" Click="AddPoliceBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3" ToolTip="{loc:Translate ui.yolu_keser_bakimi_dusuk_hp_lt}"/>
                     <Button Name="AddRecycleTruckBtn" Content="{loc:Translate ui.geri_donusum_kamyonu}" Click="AddRecycleTruckBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3" ToolTip="{loc:Translate ui.gorsel_bir_olay_gercek_geri_donusum}"/>
                     <Button Name="AddFuelCanBtn" Content="{loc:Translate ui.bidonla_manuel_doldur}" Click="AddFuelCanBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3" ToolTip="{loc:Translate ui.bidonu_al_bir_araca_tikla_iptal}"/>
