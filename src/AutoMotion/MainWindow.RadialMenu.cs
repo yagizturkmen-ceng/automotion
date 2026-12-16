@@ -24,7 +24,7 @@ namespace AutoMotion
 
         private sealed record RadialAction(string Label, string Sub, Action Run, bool Danger = false, bool KeepOpen = false);
 
-        private void ShowVehicleRadialMenu(Vehicle vehicle)
+        private void ShowVehicleRadialMenu(Vehicle vehicle, bool trailerRing = false)
         {
             CloseRadialMenu();
 
@@ -44,7 +44,8 @@ namespace AutoMotion
             canvas.KeyDown += (s, e) => { if (e.Key == Key.Escape) CloseRadialMenu(); };
             radialPopup.Child = canvas;
 
-            FillMainRing(canvas, vehicle);
+            if (trailerRing) FillTrailerRing(canvas, vehicle);
+            else FillMainRing(canvas, vehicle);
             radialPopup.IsOpen = true;
             canvas.Focus();
         }
@@ -58,20 +59,8 @@ namespace AutoMotion
         {
             var actions = new List<RadialAction>
             {
-                new(Loc.T(vehicle.IsLocked ? "radial.unlock" : "radial.lock"), "", () =>
-                {
-                    vehicle.IsLocked = !vehicle.IsLocked;
-                    // Kilit aracı olduğu yerde dondurur (garaj ızgarasına ışınlamaz, bkz. ToggleLockBtn_Click).
-                    vehicle.DockX = -1;
-                    vehicle.DockY = -1;
-                    PlayUiClick();
-                }),
-                new(Loc.T(vehicle.IsFlying ? "radial.fly_off" : "radial.fly_on"), "", () =>
-                {
-                    vehicle.IsFlying = !vehicle.IsFlying;
-                    if (vehicle.IsFlying) vehicle.IsLocked = false;
-                    PlayUiClick();
-                }),
+                new(Loc.T(vehicle.IsLocked ? "radial.unlock" : "radial.lock"), "", () => ToggleVehicleLock(vehicle)),
+                new(Loc.T(vehicle.IsFlying ? "radial.fly_off" : "radial.fly_on"), "", () => ToggleVehicleFly(vehicle)),
             };
 
             // Dorse dilimi yalnızca çekebilen araçta çıkar (tır çekicisinde yarı dorseler,
@@ -91,14 +80,7 @@ namespace AutoMotion
 
             if (gameCore.Items.Count > 0)
             {
-                actions.Add(new(Loc.T("radial.item"), "", () =>
-                {
-                    if (gameCore.UseItem(gameCore.Items.Count - 1, vehicle))
-                    {
-                        soundEngine.PlaySuccess();
-                        RefreshItemsList();
-                    }
-                }));
+                actions.Add(new(Loc.T("radial.item"), "", () => UseLastItemOn(vehicle)));
             }
 
             bool driving = drivenVehicle == vehicle;
@@ -112,6 +94,31 @@ namespace AutoMotion
             int fuelPct = vehicle.MaxFuel > 0 ? (int)Math.Round(100 * vehicle.Fuel / vehicle.MaxFuel) : 0;
             int hpPct = vehicle.MaxHP > 0 ? (int)Math.Round(100.0 * vehicle.HP / vehicle.MaxHP) : 0;
             DrawRing(canvas, actions, title, Loc.T("radial.fuel_pct", fuelPct) + "\n" + Loc.T("radial.hp_pct", hpPct));
+        }
+
+        private void ToggleVehicleLock(Vehicle vehicle)
+        {
+            vehicle.IsLocked = !vehicle.IsLocked;
+            // Kilit aracı olduğu yerde dondurur (garaj ızgarasına ışınlamaz, bkz. ToggleLockBtn_Click).
+            vehicle.DockX = -1;
+            vehicle.DockY = -1;
+            PlayUiClick();
+        }
+
+        private void ToggleVehicleFly(Vehicle vehicle)
+        {
+            vehicle.IsFlying = !vehicle.IsFlying;
+            if (vehicle.IsFlying) vehicle.IsLocked = false;
+            PlayUiClick();
+        }
+
+        private void UseLastItemOn(Vehicle vehicle)
+        {
+            if (gameCore.Items.Count > 0 && gameCore.UseItem(gameCore.Items.Count - 1, vehicle))
+            {
+                soundEngine.PlaySuccess();
+                RefreshItemsList();
+            }
         }
 
         private void FillTrailerRing(Canvas canvas, Vehicle vehicle)
