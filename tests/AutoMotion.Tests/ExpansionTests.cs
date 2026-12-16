@@ -1,6 +1,7 @@
 using AutoMotion.Expansions;
 using AutoMotion.Models;
 using AutoMotion.Services;
+using System.IO;
 
 namespace AutoMotion.Tests;
 
