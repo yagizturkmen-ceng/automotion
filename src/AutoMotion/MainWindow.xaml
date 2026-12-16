@@ -838,6 +838,14 @@
 
                     <!-- Ses seviyeleri: eski ses sistemi yalnızca topyekûn sustur sunuyordu.
                          Ana/Efekt/Müzik ayrımı ticari bir oyunda standart beklentidir. -->
+                    <!-- Davranış profili: ses, efekt ve kirlenme/yakıt ayarlarını tek tıkla değiştirir. -->
+                    <TextBlock Text="{loc:Translate ui.davranis_profili}" Style="{StaticResource SettingLabel}" Margin="1,10,0,4" Foreground="#AAB"/>
+                    <WrapPanel Name="BehaviorProfilePanel" Margin="0,0,0,2">
+                        <Button Tag="calm" Content="{loc:Translate ui.profil_sakin}" Style="{StaticResource ModernButton}" FontSize="10" Padding="8,3" Margin="0,0,6,4" Click="BehaviorProfileBtn_Click" ToolTip="{loc:Translate ui.profil_sakin_tooltip}"/>
+                        <Button Tag="daily" Content="{loc:Translate ui.profil_gunluk}" Style="{StaticResource ModernButton}" FontSize="10" Padding="8,3" Margin="0,0,6,4" Click="BehaviorProfileBtn_Click" ToolTip="{loc:Translate ui.profil_gunluk_tooltip}"/>
+                        <Button Tag="gamer" Content="{loc:Translate ui.profil_oyuncu}" Style="{StaticResource ModernButton}" FontSize="10" Padding="8,3" Margin="0,0,6,4" Click="BehaviorProfileBtn_Click" ToolTip="{loc:Translate ui.profil_oyuncu_tooltip}"/>
+                    </WrapPanel>
+
                     <TextBlock Text="{loc:Translate ui.ses_seviyeleri}" Style="{StaticResource SettingLabel}" Margin="1,10,0,4" Foreground="#AAB"/>
 
                     <TextBlock Style="{StaticResource SettingLabel}">
