@@ -1051,6 +1051,7 @@
              açılıp kapanır (bkz. MainWindow.GameHud.cs). -->
         <Border Name="GameHudStrip" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,10,0,0" Padding="10,6"
                 Background="#E6152028" BorderBrush="#000000" BorderThickness="3" IsHitTestVisible="False" Visibility="Collapsed">
+            <StackPanel>
             <StackPanel Orientation="Horizontal">
                 <TextBlock Name="GameHudMoneyTxt" Text="$0" Foreground="{StaticResource AccentBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,10,0"/>
                 <TextBlock Name="GameHudCountTxt" Foreground="#FFFFFF" FontSize="10" VerticalAlignment="Center" Margin="0,0,10,0"/>
@@ -1066,7 +1067,11 @@
                     <Border Name="GameHudHpFill" HorizontalAlignment="Left" Width="0" Background="{StaticResource AccentBrush}"/>
                 </Border>
                     <TextBlock Name="GameHudSpeedTxt" Foreground="#FFFFFF" FontSize="10" VerticalAlignment="Center"/>
+                    <TextBlock Name="GameHudRpmTxt" Foreground="#FFFFFF" FontSize="10" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                    <TextBlock Name="GameHudGearTxt" Foreground="{StaticResource AccentBrush}" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Margin="10,0,0,0"/>
                 </StackPanel>
+            </StackPanel>
+            <TextBlock Name="GameHudKeysTxt" Text="{loc:Translate hud.quick_keys}" Foreground="#C9D6E8" FontSize="9" Margin="0,4,0,0" Visibility="Collapsed"/>
             </StackPanel>
         </Border>
 
