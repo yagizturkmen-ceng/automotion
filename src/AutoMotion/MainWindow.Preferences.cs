@@ -359,6 +359,7 @@ namespace AutoMotion
             InitRealWeather(prefs.RealWeather, prefs.WeatherCity);
             Dispatcher.BeginInvoke(new Action(ShowOnboardingIfNeeded), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             if (CollisionFxCheckBox != null) CollisionFxCheckBox.IsChecked = collisionEffectsEnabled;
+            RefreshBehaviorProfileButtons(prefs.BehaviorProfile);
             if (TaskbarRoadCheckBox != null) TaskbarRoadCheckBox.IsChecked = taskbarRoadEnabled;
             ApplyLightAndDesktopPreferences(prefs);
             ApplyPersistedUiLayout(prefs);
