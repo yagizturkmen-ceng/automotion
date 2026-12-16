@@ -43,9 +43,9 @@ namespace AutoMotion.Services
     /// Steam entegrasyonunun tek giriş noktası.
     ///
     /// KURULUM NOTLARI (yayın öncesi yapılacaklar):
-    ///  • <see cref="AppId"/> Steam iş ortağı panelinden alınan gerçek App ID ile değiştirilmeli.
-    ///    Şu anki değer 480 = Valve'ın herkese açık test uygulaması "Spacewar"; gerçek bir App ID
-    ///    alınana kadar entegrasyonu uçtan uca denemeye yarar.
+    ///  • <see cref="AppId"/> TEK bir yerden gelir: `steam_appid.txt`. Derleme bu dosyayı okuyup
+    ///    sabiti üretir (bkz. AutoMotion.csproj, SteamAppIdKodunuUret). Gerçek App ID alınınca
+    ///    yalnızca o dosya değiştirilir. 480 = Valve'ın herkese açık test uygulaması "Spacewar".
     ///  • `steam_appid.txt` dosyası exe'nin yanında bulunmalı (geliştirme için). Steam üzerinden
     ///    başlatılan YAYIN sürümünde bu dosya OLMAMALI - aksi halde sahiplik kontrolü atlanabilir.
     ///  • Native `steam_api64.dll` çıktı klasörüne kopyalanmalı (Steamworks SDK'sından gelir).
@@ -57,8 +57,8 @@ namespace AutoMotion.Services
     /// </summary>
     public static class SteamService
     {
-        /// <summary>Valve'ın açık test App ID'si (Spacewar). Yayın öncesi gerçek App ID ile değiştirilecek.</summary>
-        public const uint AppId = 480;
+        /// <summary>Steam App ID'si. Derleme sırasında steam_appid.txt dosyasından üretilir; burası elle değiştirilmez.</summary>
+        public const uint AppId = SteamAppIdBilgisi.Deger;
 
         private static ISteamBridge _bridge = new NullSteamBridge();
 

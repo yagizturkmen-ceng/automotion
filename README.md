@@ -155,8 +155,8 @@ dotnet publish src/AutoMotion -c Release
 ```
 
 Betik yüklemeden önce paketi denetler: `steam_appid.txt` ve `.pdb` bulunmamalı, lisans bildirimleri
-ve dil dosyaları bulunmalı, `steam_api64.dll` eksikse uyarı verilir. App ID'nin `steam_appid.txt` ile
-`SteamService.AppId` içinde aynı olduğu da kontrol edilir. Parolayı SteamCMD kendisi sorar. Yükleme
+ve dil dosyaları bulunmalı, `steam_api64.dll` eksikse uyarı verilir. App ID'nin tek kaynağı
+`src/AutoMotion/steam_appid.txt` dosyasıdır; `SteamService.AppId` derlemede bu dosyadan üretilir. Parolayı SteamCMD kendisi sorar. Yükleme
 canlıya **alınmaz**; yayına alma Steamworks panelinden elle yapılır.
 
 ### Yeni dil eklemek

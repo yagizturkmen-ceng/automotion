@@ -98,8 +98,9 @@
   </ItemGroup>
 
   <!-- GELİŞTİRME dosyası: Steam'e, oyun Steam istemcisi üzerinden başlatılmasa bile hangi
-       uygulamanın çalıştığını söyler. Şu anki değer 480 = Valve'ın açık test uygulaması
-       "Spacewar"; gerçek App ID alınınca burası ve SteamService.AppId güncellenecek.
+       uygulamanın çalıştığını söyler. App ID'nin TEK kaynağıdır: SteamService.AppId sabiti
+       derleme sırasında bu dosyadan üretilir (aşağıdaki SteamAppIdKodunuUret). Gerçek App ID
+       alınınca yalnızca bu dosya değiştirilir. 480 = Valve'ın açık test uygulaması "Spacewar".
 
        ⚠️ YAYIN PAKETİNE DAHİL EDİLMEMELİ - Steam üzerinden başlatılan sürümde bu dosyanın
        varlığı sahiplik kontrolünü atlatabilir. Depoya yükleme adımında hariç tutulmalı. -->
@@ -112,6 +113,27 @@
       <CopyToPublishDirectory>Never</CopyToPublishDirectory>
     </Content>
   </ItemGroup>
+
+  <!-- steam_appid.txt'deki sayıyı okuyup SteamService.AppId'nin kullandığı sabiti üretir. Böylece
+       App ID iki ayrı yerde elle eşitlenmek zorunda kalmaz; dosya sayı değilse derleme durur. -->
+  <Target Name="SteamAppIdKodunuUret" BeforeTargets="BeforeBuild">
+    <ReadLinesFromFile File="$(MSBuildProjectDirectory)\steam_appid.txt">
+      <Output TaskParameter="Lines" PropertyName="SteamAppIdSatiri" />
+    </ReadLinesFromFile>
+    <PropertyGroup>
+      <SteamAppIdDegeri>$(SteamAppIdSatiri.Trim())</SteamAppIdDegeri>
+      <SteamAppIdKodDosyasi>$(IntermediateOutputPath)SteamAppId.g.cs</SteamAppIdKodDosyasi>
+    </PropertyGroup>
+    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(SteamAppIdDegeri)', '^[1-9][0-9]*$'))"
+           Text="steam_appid.txt yalnızca Steam App ID sayısını içermeli (şu an: '$(SteamAppIdDegeri)')." />
+    <WriteLinesToFile File="$(SteamAppIdKodDosyasi)"
+                      Lines="// &lt;auto-generated /&gt; steam_appid.txt dosyasından üretilir, elle düzenlemeyin.;namespace AutoMotion.Services%3B;internal static class SteamAppIdBilgisi { public const uint Deger = $(SteamAppIdDegeri)%3B }"
+                      Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(SteamAppIdKodDosyasi)" />
+      <FileWrites Include="$(SteamAppIdKodDosyasi)" />
+    </ItemGroup>
+  </Target>
 
   <!-- Sistem tepsisi simgesi (NotifyIcon) için WinForms/Drawing derlemelerine doğrudan referans.
        UseWindowsForms=true KULLANILMAZ çünkü ImplicitUsings ile birlikte System.Windows.Forms ve

@@ -46,12 +46,12 @@ function Fail($msg) { Write-Host "HATA: $msg" -ForegroundColor Red; exit 1 }
 if ($AppId -eq 0) {
     $AppId = [uint32]((Get-Content (Join-Path $appDir "steam_appid.txt") -Raw).Trim())
 }
-$serviceSource = Get-Content (Join-Path $appDir "Services\SteamService.cs") -Raw
-if ($serviceSource -notmatch "AppId\s*=\s*$AppId\b") {
-    Fail "App ID $AppId, Services\SteamService.cs içindeki AppId ile aynı değil. İkisini birlikte güncelleyin."
+$dosyaAppId = [uint32]((Get-Content (Join-Path $appDir "steam_appid.txt") -Raw).Trim())
+if ($AppId -ne $dosyaAppId) {
+    Fail "App ID $AppId, steam_appid.txt içindeki $dosyaAppId ile aynı değil. Oyun derlenirken App ID o dosyadan alınır; önce dosyayı güncelleyin."
 }
 if ($AppId -eq 480 -and -not $SadeceDerle -and -not $TestAppIdIzinVer) {
-    Fail "App ID hâlâ 480 (Valve'ın test uygulaması Spacewar). Gerçek App ID'yi steam_appid.txt ve SteamService.AppId'ye yazın ya da -TestAppIdIzinVer kullanın."
+    Fail "App ID hâlâ 480 (Valve'ın test uygulaması Spacewar). Gerçek App ID'yi steam_appid.txt dosyasına yazın ya da -TestAppIdIzinVer kullanın."
 }
 if ($DepotId -eq 0) { $DepotId = $AppId + 1 }
 

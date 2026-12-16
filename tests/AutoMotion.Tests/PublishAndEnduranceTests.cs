@@ -182,9 +182,8 @@ public class PublishAndEnduranceTests
     }
 
     /// <summary>
-    /// Gerçek App ID alındığında İKİ yer birlikte güncellenmeli: steam_appid.txt (geliştirme) ve
-    /// SteamService.AppId (çalışma zamanı). Biri unutulursa geliştirme sürümü başka bir uygulama
-    /// olarak açılır, başarımlar yanlış uygulamaya yazılır. steam\yayinla.ps1 de aynı kontrolü yapar.
+    /// SteamService.AppId derleme sırasında steam_appid.txt'den üretilir. Bu test üretimin
+    /// gerçekten çalıştığını doğrular: iki değer ayrışırsa başarımlar yanlış uygulamaya yazılır.
     /// </summary>
     [Fact]
     public void SteamAppId_IsTheSame_InSteamAppIdTxt_AndSteamService()
