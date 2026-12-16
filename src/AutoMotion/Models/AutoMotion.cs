@@ -934,7 +934,8 @@ namespace AutoMotion.Models
         /// <summary>Marka görselli bir aracın ekrandaki uzunluğunun karşılığı (metre); tabloda yoksa NaN.</summary>
         public static double DrawLengthMetresFor(string type, string brand)
         {
-            if (!RealDimensions.TryGetValue(BrandSizeKey(type, brand), out var dim)) return double.NaN;
+            if (!RealDimensions.TryGetValue(BrandSizeKey(type, brand), out var dim)
+                && !VehicleVisuals.TryGetPackDimensions(type, brand, out dim)) return double.NaN;
             var visual = VehicleVisuals.Get(type, brand);
             return FittedLengthMetres(dim.Length, dim.Height, visual?.AspectRatio ?? 0);
         }
@@ -1333,7 +1334,7 @@ namespace AutoMotion.Models
                     const double gravity = 0.4;
                     // Ağır araçlar sekmede enerjiyi daha çok yutar (daha az zıplar), hafif araçlar
                     // (bisiklet/motor) daha canlı/zıplak sekiyor - gerçek kütle hissi için.
-                    double bounce = -Math.Clamp(0.45 / Math.Sqrt(Mass), 0.18, 0.75);
+                    double bounce = -MotionComfort.Damp(Math.Clamp(0.45 / Math.Sqrt(Mass), 0.18, 0.75));
                     double friction = IsWet ? 0.994 : 0.98;
 
                     // Kenar tırmanma modunu belirle: ekranın DÖRT kenarının hepsi "zemin" gibi

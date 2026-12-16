@@ -152,7 +152,7 @@ namespace AutoMotion
             {
                 double age = now - bump.StartSeconds;
                 if (age < 0 || age >= DesktopIconRules.WobbleSeconds) continue;
-                var (offsetX, angle) = DesktopIconRules.WobbleOffset(age, bump.Strength);
+                var (offsetX, angle) = DesktopIconRules.WobbleOffset(age, MotionComfort.Damp(bump.Strength));
 
                 var frame = scene.Rent<Border>(ScenePool.IconBump);
                 frame.IsHitTestVisible = false;

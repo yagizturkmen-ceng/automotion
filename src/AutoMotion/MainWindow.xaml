@@ -762,6 +762,7 @@
                 <Button Name="SpawnVehicleQuickBtn" Content="{loc:Translate ui.arac_dogur}" Click="AddVehicleBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3" ToolTip="{loc:Translate ui.yeni_bir_arac_ekle_r}"/>
                 <Button Name="CallVehicleQuickBtn" Content="{loc:Translate ui.arac_cagir}" Click="CallVehicleBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3" ToolTip="{loc:Translate ui.secili_araci_imlece_cagir_q_2}"/>
                 <Button Name="ImportCustomVehicleBtn" Content="{loc:Translate ui.kendi_aracini_ekle}" Click="ImportCustomVehicleBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3" ToolTip="{loc:Translate ui.kendi_arac_gorselini_beyaz_arkaplanli_ice}"/>
+                <Button Name="ImportVehiclePackBtn" Content="{loc:Translate ui.vehicle_pack_add}" Click="ImportVehiclePackBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3" ToolTip="{loc:Translate ui.vehicle_pack_add_tip}"/>
 
                 <Rectangle Height="1.2" Fill="#333DA9FC" Margin="0,7"/>
 
@@ -868,6 +869,7 @@
                     <CheckBox Name="GameHudCheckBox" Content="{loc:Translate ui.oyun_hud_seridi}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="GameHudCheckBox_Click" IsChecked="True" ToolTip="{loc:Translate ui.oyun_hud_seridi_tooltip}"/>
                     <CheckBox Name="DesktopModeCheckBox" Content="{loc:Translate ui.masaustu_modu}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="DesktopModeCheckBox_Click" ToolTip="{loc:Translate ui.masaustu_modu_tooltip}"/>
                     <CheckBox Name="PixelArtCheckBox" Content="{loc:Translate ui.pixel_art}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="PixelArtCheckBox_Click" ToolTip="{loc:Translate ui.pixel_art_tooltip}"/>
+                    <CheckBox Name="ReduceMotionCheckBox" Content="{loc:Translate ui.hareketi_azalt}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="ReduceMotionCheckBox_Click" ToolTip="{loc:Translate ui.hareketi_azalt_tooltip}"/>
                     <CheckBox Name="RealWeatherCheckBox" Content="{loc:Translate ui.gercek_hava}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="RealWeatherCheckBox_Click" ToolTip="{loc:Translate ui.gercek_hava_tooltip}"/>
                     <Grid Margin="0,2,0,4">
                         <Grid.ColumnDefinitions>
@@ -879,11 +881,13 @@
                     </Grid>
                     <CheckBox Name="DesktopPranksCheckBox" Content="{loc:Translate ui.masaustu_sakalari}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="DesktopPranksCheckBox_Click" ToolTip="{loc:Translate ui.masaustu_sakalari_tooltip}"/>
                     <Button Content="{loc:Translate ui.saka_klasoru_sec}" Style="{StaticResource ModernButton}" FontSize="10" Padding="8,3" Margin="0,0,0,4" HorizontalAlignment="Left" Click="DesktopPranksFolderBtn_Click"/>
+                    <CheckBox Name="UpdateCheckBox" Content="{loc:Translate ui.guncelleme_denetle}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="UpdateCheckBox_Click" IsChecked="True" ToolTip="{loc:Translate ui.guncelleme_denetle_tooltip}"/>
                     <CheckBox Name="ExternalPluginsCheckBox" Content="{loc:Translate ui.dis_eklentiler}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="ExternalPluginsCheckBox_Click" ToolTip="{loc:Translate ui.dis_eklentiler_tooltip}"/>
                     <WrapPanel Margin="0,4,0,4">
                         <Button Content="{loc:Translate ui.rehberi_goster}" Style="{StaticResource ModernButton}" FontSize="10" Padding="8,3" Margin="0,0,6,4" Click="ShowOnboardingBtn_Click"/>
                         <Button Content="{loc:Translate ui.hata_ozeti}" Style="{StaticResource ModernButton}" FontSize="10" Padding="8,3" Margin="0,0,6,4" Click="ErrorSummaryBtn_Click"/>
                         <Button Content="{loc:Translate ui.eklenti_klasorunu_ac}" Style="{StaticResource ModernButton}" FontSize="10" Padding="8,3" Margin="0,0,6,4" Click="OpenPluginFolder_Click"/>
+                        <Button Content="{loc:Translate ui.simdi_denetle}" Style="{StaticResource ModernButton}" FontSize="10" Padding="8,3" Margin="0,0,6,4" Click="CheckUpdatesNowBtn_Click" ToolTip="{loc:Translate ui.guncelleme_denetle_tooltip}"/>
                     </WrapPanel>
 
                     <TextBlock Style="{StaticResource SettingLabel}">

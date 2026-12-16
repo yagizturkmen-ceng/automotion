@@ -58,6 +58,9 @@ namespace AutoMotion.Services
         /// <summary>Araçları piksel sanat görünümünde çiz (arayüzün piksel yazı tipiyle uyumlu).</summary>
         public bool PixelArtVehicles { get; set; }
 
+        /// <summary>Hareketi azalt: sekme, sarsıntı, titreme ve far parlamaları kısılır.</summary>
+        public bool ReduceMotion { get; set; }
+
         /// <summary>Çarpışmada kıvılcım efekti.</summary>
         public bool CollisionEffects { get; set; } = true;
 
@@ -91,6 +94,9 @@ namespace AutoMotion.Services
 
         /// <summary>İlk açılış rehberi gösterildi mi?</summary>
         public bool OnboardingDone { get; set; }
+
+        /// <summary>Açılışta GitHub Releases'ta yeni sürüm denetlensin mi.</summary>
+        public bool CheckForUpdates { get; set; } = true;
 
         /// <summary>Otomatik kayıt aralığı (saniye). Ayarlar panelindeki listeyle aynı değerler.</summary>
         public int AutoSaveIntervalSeconds { get; set; } = 60;

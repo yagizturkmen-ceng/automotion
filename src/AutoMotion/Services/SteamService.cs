@@ -60,6 +60,15 @@ namespace AutoMotion.Services
         /// <summary>Valve'ın açık test App ID'si (Spacewar). Yayın öncesi gerçek App ID ile değiştirilecek.</summary>
         public const uint AppId = 480;
 
+        /// <summary>Valve'ın herkese açık test uygulaması (Spacewar).</summary>
+        public const uint TestAppId = 480;
+
+        /// <summary>Gerçek App ID girildi mi? Steam Atölyesi okuma/yükleme yalnızca o zaman açılır:
+        /// test uygulamasının Atölyesi başkalarına ait, AutoMotion ile ilgisiz öğelerle dolu.</summary>
+        public static bool HasRealAppId => IsRealAppId(AppId);
+
+        internal static bool IsRealAppId(uint appId) => appId != 0 && appId != TestAppId;
+
         private static ISteamBridge _bridge = new NullSteamBridge();
 
         /// <summary>Etkin köprü. Steam başlatılamadıysa boş uygulamadır - çağıran taraf ayrım yapmaz.</summary>
