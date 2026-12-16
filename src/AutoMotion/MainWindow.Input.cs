@@ -534,83 +534,10 @@ namespace AutoMotion
                 if (vehicle.IsPointInside(pos.X, pos.Y))
                 {
                     selectedVehicle = vehicle;
-                    ShowVehicleContextMenu(vehicle);
+                    ShowVehicleRadialMenu(vehicle);
                     return;
                 }
             }
-        }
-
-        /// <summary>Bir araca sağ tıklayınca hızlı erişim menüsü (kilitle/uçur/dorse/sil/eşya kullan)</summary>
-        private void ShowVehicleContextMenu(Vehicle vehicle)
-        {
-            var menu = new ContextMenu();
-
-            var lockItem = new MenuItem { Header = Loc.T(vehicle.IsLocked ? "ctx.unlock" : "ctx.lock") };
-            lockItem.Click += (s, e) =>
-            {
-                vehicle.IsLocked = !vehicle.IsLocked;
-                // Kilitlerken artık garaj ızgarasına ışınlanmıyor - araç TAM OLARAK bulunduğu
-                // konumda donuyor (bkz. ToggleLockBtn_Click).
-                vehicle.DockX = -1;
-                vehicle.DockY = -1;
-                PlayUiClick();
-            };
-            menu.Items.Add(lockItem);
-
-            var flyItem = new MenuItem { Header = Loc.T(vehicle.IsFlying ? "ctx.fly_off" : "ctx.fly_on") };
-            flyItem.Click += (s, e) => { vehicle.IsFlying = !vehicle.IsFlying; if (vehicle.IsFlying) vehicle.IsLocked = false; PlayUiClick(); };
-            menu.Items.Add(flyItem);
-
-            if (gameCore.Items.Count > 0)
-            {
-                var useItem = new MenuItem { Header = Loc.T("ctx.use_item") };
-                useItem.Click += (s, e) =>
-                {
-                    if (gameCore.UseItem(gameCore.Items.Count - 1, vehicle))
-                    {
-                        soundEngine.PlaySuccess();
-                        RefreshItemsList();
-                    }
-                };
-                menu.Items.Add(useItem);
-            }
-
-            // Dorse menüsü yalnızca çekebilen araçta ve yalnızca takılabilen dorselerle çıkar: tır
-            // çekicisinde yarı dorseler, tarım traktöründe römorklar (bkz. TrailerHitch.CanTow).
-            var allowedTrailers = TrailerHitch.AllowedTrailers(vehicle.Type, vehicle.Brand);
-            if (allowedTrailers.Count > 0)
-            {
-                var trailerMenu = new MenuItem { Header = Loc.T("ui.dorse_ekipman") };
-                foreach (var trailerKey in allowedTrailers)
-                {
-                    string key = trailerKey;
-                    var trailerItem = new MenuItem { Header = $"{Vehicle.TrailerCatalog[key].emoji} {Vehicle.TrailerLabel(key)}" };
-                    trailerItem.Click += (s, e) => { if (vehicle.TryAttachTrailer(key)) PlayUiClick(); };
-                    trailerMenu.Items.Add(trailerItem);
-                }
-                if (!string.IsNullOrEmpty(vehicle.TrailerType))
-                {
-                    trailerMenu.Items.Add(new Separator());
-                    var removeTrailerItem = new MenuItem { Header = "✕ " + Loc.T("ui.dorseyi_cikar") };
-                    removeTrailerItem.Click += (s, e) => { vehicle.TrailerType = ""; PlayUiClick(); };
-                    trailerMenu.Items.Add(removeTrailerItem);
-                }
-                menu.Items.Add(trailerMenu);
-            }
-
-            menu.Items.Add(new Separator());
-
-            var deleteItem = new MenuItem { Header = Loc.T("ctx.delete") };
-            // DeleteVehicle sürüş modunu kapatır ve çoklu seçimden de çıkarır; doğrudan silmek
-            // sürülen araç silindiğinde "hayalet" sürüş durumu bırakıyordu.
-            deleteItem.Click += (s, e) => DeleteVehicle(vehicle);
-            menu.Items.Add(deleteItem);
-
-            // Menü RenderCanvas.ContextMenu'ye atanmaz: atanınca tuvalde sonraki her sağ tıkta aynı
-            // menü (eski araca bağlı işlemleriyle) yeniden açılıyordu.
-            menu.PlacementTarget = RenderCanvas;
-            menu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
-            menu.IsOpen = true;
         }
 
         private void Window_KeyDown(object sender, KeyEventArgs e)

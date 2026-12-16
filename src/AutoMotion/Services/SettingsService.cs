@@ -74,6 +74,9 @@ namespace AutoMotion.Services
         public bool RealWeather { get; set; }
         public string WeatherCity { get; set; } = "";
 
+        /// <summary>Arayüz düzeni: "dock" (Akıllı Dock, varsayılan) ya da "classic" (bkz. UiLayoutRules).</summary>
+        public string UiLayout { get; set; } = "dock";
+
         /// <summary>İlk açılış rehberi gösterildi mi?</summary>
         public bool OnboardingDone { get; set; }
 
