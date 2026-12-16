@@ -374,6 +374,7 @@ namespace AutoMotion
             ApplyLightAndDesktopPreferences(prefs);
             ApplyPersistedUiLayout(prefs);
             ApplyGameHudPreference(prefs);
+            ApplyDesktopPrankPreferences(prefs);
             ApplyUpdatePreference(prefs);
             ApplyExternalPluginsPreference(prefs);
 

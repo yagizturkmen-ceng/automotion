@@ -80,6 +80,12 @@ namespace AutoMotion.Services
         public bool RealWeather { get; set; }
         public string WeatherCity { get; set; } = "";
 
+        /// <summary>Masaüstü şakaları: araç ara sıra ekrana not ya da görsel taşır (varsayılan kapalı).</summary>
+        public bool DesktopPranks { get; set; }
+
+        /// <summary>Şakalarda kullanılacak görsellerin klasörü (yalnız okunur); boşsa yerleşik notlar.</summary>
+        public string DesktopPranksFolder { get; set; } = "";
+
         /// <summary>Arayüz düzeni: "dock" (Akıllı Dock, varsayılan) ya da "classic" (bkz. UiLayoutRules).</summary>
         public string UiLayout { get; set; } = "dock";
 
