@@ -58,6 +58,9 @@ namespace AutoMotion.Services
         /// <summary>Araçları piksel sanat görünümünde çiz (arayüzün piksel yazı tipiyle uyumlu).</summary>
         public bool PixelArtVehicles { get; set; }
 
+        /// <summary>Hareketi azalt: sekme, sarsıntı, titreme ve far parlamaları kısılır.</summary>
+        public bool ReduceMotion { get; set; }
+
         /// <summary>Çarpışmada kıvılcım efekti.</summary>
         public bool CollisionEffects { get; set; } = true;
 

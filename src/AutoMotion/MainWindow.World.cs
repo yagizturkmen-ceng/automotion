@@ -478,7 +478,7 @@ namespace AutoMotion
             if (level < 0.35f) return; // sessiz/normal seviye - sadece belirgin vuruşlarda tepki ver
 
             musicBounceCooldown = 8; // art arda titremesin diye kısa bir bekleme
-            double bounceStrength = Math.Min(1.0, level) * 2.2;
+            double bounceStrength = MotionComfort.Damp(Math.Min(1.0, level) * 2.2);
 
             foreach (var vehicle in gameCore.AutoMotions)
             {
