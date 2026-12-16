@@ -83,6 +83,9 @@ namespace AutoMotion.Services
         /// <summary>İlk açılış rehberi gösterildi mi?</summary>
         public bool OnboardingDone { get; set; }
 
+        /// <summary>Açılışta GitHub Releases'ta yeni sürüm denetlensin mi.</summary>
+        public bool CheckForUpdates { get; set; } = true;
+
         /// <summary>Otomatik kayıt aralığı (saniye). Ayarlar panelindeki listeyle aynı değerler.</summary>
         public int AutoSaveIntervalSeconds { get; set; } = 60;
 
