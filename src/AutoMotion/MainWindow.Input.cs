@@ -162,6 +162,9 @@ namespace AutoMotion
                     }
                 }
 
+                // Fırlatılan top/koni tutulup yeniden fırlatılabilir
+                if (TryGrabThrowToy(pos)) { PlayUiClick(); return; }
+
                 // Araç tıklanmadıysa engelleri tara
                 foreach (var obs in gameCore.Obstacles)
                 {
@@ -303,6 +306,7 @@ namespace AutoMotion
             lastMousePos = pos;
             lastUserActivity = DateTime.Now;
             CheckHoverReaction(pos);
+            if (DragThrowToy(pos, e)) return;
 
             // Fiziksel Rampa Çizimi: orta tuş basılıyken sürüklenen yol kalıcı bir rampa segmenti olur
             if (isDrawingRamp && e.MiddleButton == MouseButtonState.Pressed)
@@ -416,6 +420,7 @@ namespace AutoMotion
 
         private void RenderCanvas_LostMouseCapture(object sender, MouseEventArgs e)
         {
+            ReleaseThrowToy();
             if (draggedVehicle != null)
             {
                 draggedVehicle.IsDragged = false;
@@ -430,6 +435,12 @@ namespace AutoMotion
 
         private void Canvas_MouseUp(object sender, MouseButtonEventArgs e)
         {
+            if (ReleaseThrowToy())
+            {
+                RenderCanvas.ReleaseMouseCapture();
+                return;
+            }
+
             if (isDrawingRamp && e.MiddleButton == MouseButtonState.Released)
             {
                 isDrawingRamp = false;

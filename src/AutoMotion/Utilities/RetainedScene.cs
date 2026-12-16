@@ -222,6 +222,7 @@ namespace AutoMotion.Utilities
         BrokenBadge,
         RoadLine,
         ObstacleBox,
+        ThrowToy,
         Particle,
         NightOverlay,
         WreckEmoji,
