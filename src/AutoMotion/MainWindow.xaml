@@ -117,6 +117,40 @@
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="🚗" FontSize="15" VerticalAlignment="Center" Margin="8,0,6,0" IsHitTestVisible="False"/>
 
+                    <!-- Akıllı Dock: en sık kullanılan bölümler yazılı düğmelerle burada. Bir bölüme basınca
+                         tek panel o sekmede açılır, aynı düğmeye yeniden basınca kapanır. Klasik düzende
+                         gizlenir (Ayarlar > Arayüz düzeni, bkz. MainWindow.SmartDock.cs). -->
+                    <StackPanel Name="SmartDockBar" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Background="{StaticResource DarkBgBrush}" BorderBrush="{StaticResource TextBlackBrush}" BorderThickness="2" Padding="8,0" Height="30" Margin="0,0,6,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                            <TextBlock Name="SmartDockStatsTxt" Text="$0" Foreground="{StaticResource LightBgBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                        </Border>
+                        <Button Name="DockAddBtn" Tag="&#xE710;" Content="{loc:Translate dock.add}" Click="AddVehicleBtn_Click" Style="{StaticResource DockSectionButton}" ToolTip="{loc:Translate dock.add_tooltip}" AutomationProperties.Name="{loc:Translate dock.add}"/>
+                        <Button Name="DockGarageBtn" Tag="&#xE804;" Content="{loc:Translate dock.garage}" Click="DockSection_Click" Style="{StaticResource DockSectionButton}" ToolTip="{loc:Translate dock.garage_tooltip}" AutomationProperties.Name="{loc:Translate dock.garage}"/>
+                        <Button Name="DockShopBtn" Tag="&#xE719;" Content="{loc:Translate dock.shop}" Click="DockSection_Click" Style="{StaticResource DockSectionButton}" AutomationProperties.Name="{loc:Translate dock.shop}"/>
+                        <Button Name="DockEnvironmentBtn" Tag="&#xE753;" Content="{loc:Translate dock.environment}" Click="DockEnvironmentBtn_Click" Style="{StaticResource DockSectionButton}" ToolTip="{loc:Translate dock.environment_tooltip}" AutomationProperties.Name="{loc:Translate dock.environment}"/>
+                        <Button Name="DockSettingsBtn" Tag="&#xE713;" Content="{loc:Translate dock.settings}" Click="DockSection_Click" Style="{StaticResource DockSectionButton}" AutomationProperties.Name="{loc:Translate dock.settings}"/>
+                        <Button Name="DockExpansionsBtn" Tag="&#xE71D;" Content="{loc:Translate dock.expansions}" Click="DockSection_Click" Style="{StaticResource DockSectionButton}" AutomationProperties.Name="{loc:Translate dock.expansions}"/>
+
+                        <!-- Ortam olayları açılır kutusu: ayrı bir Popup penceresi olduğu için tıklama
+                             geçirgen ana pencereden bağımsız olarak tıklanabilir. -->
+                        <Popup Name="EnvironmentPopup" PlacementTarget="{Binding ElementName=DockEnvironmentBtn}" Placement="Bottom" VerticalOffset="8" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+                            <Border Background="{StaticResource DarkBgBrush}" BorderBrush="{StaticResource TextBlackBrush}" BorderThickness="3" Padding="10" Width="240">
+                                <StackPanel>
+                                    <Button Content="{loc:Translate ui.yagmur_baslat_durdur}" Click="ToggleRainBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3"/>
+                                    <Button Content="{loc:Translate ui.kar_baslat_durdur}" Click="ToggleSnowBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3"/>
+                                    <Button Content="{loc:Translate dock.night}" Click="NightModeBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3"/>
+                                    <Button Content="{loc:Translate ui.trafik_isigi_yerlestir}" Click="AddTrafficLightBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3"/>
+                                    <Button Content="{loc:Translate ui.istasyon_yerlestir}" Click="AddStationBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3"/>
+                                    <Button Content="{loc:Translate ui.yol_calismasi_ekle}" Click="AddConeBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3"/>
+                                    <Button Content="{loc:Translate ui.trafik_polisi_ekle}" Click="AddPoliceBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3"/>
+                                    <Button Content="{loc:Translate ui.geri_donusum_kamyonu}" Click="AddRecycleTruckBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3"/>
+                                    <Button Content="{loc:Translate ui.bidonla_manuel_doldur}" Click="AddFuelCanBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3"/>
+                                    <Button Content="{loc:Translate ui.kargo_gorevi_baslat}" Click="StartCargoBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3"/>
+                                </StackPanel>
+                            </Border>
+                        </Popup>
+                    </StackPanel>
+
                     <!-- Katlanabilir ikon grubu -->
                     <StackPanel Name="DockIcons" Orientation="Horizontal" Visibility="Collapsed">
                         <Button Name="ThemeBtn" Content="🎨" Click="ThemeBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.tema_degistir_t}" AutomationProperties.Name="{loc:Translate ui.tema_degistir_t}"/>
@@ -781,6 +815,20 @@
                         <TextBlock Text="{loc:Translate ui.dil}" FontSize="10" Foreground="#CCD" VerticalAlignment="Center"/>
                         <ComboBox Name="LanguageCombo" Grid.Column="1" Width="110" SelectionChanged="LanguageCombo_SelectionChanged"
                                   ToolTip="{loc:Translate ui.arayuz_dilini_degistir}" AutomationProperties.Name="{loc:Translate ui.dil}"/>
+                    </Grid>
+
+                    <!-- Arayüz düzeni: Akıllı Dock (yazılı bölüm düğmeleri, tek panel) ya da Klasik (eski ikon
+                         dizisi). Seçim anında uygulanır ve kaydedilir (bkz. MainWindow.SmartDock.cs). -->
+                    <Grid Margin="0,3">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{loc:Translate ui.arayuz_duzeni}" FontSize="10" Foreground="#CCD" VerticalAlignment="Center"/>
+                        <ComboBox Name="UiLayoutCombo" Grid.Column="1" Width="110" SelectionChanged="UiLayoutCombo_SelectionChanged" AutomationProperties.Name="{loc:Translate ui.arayuz_duzeni}">
+                            <ComboBoxItem Content="{loc:Translate ui.duzen_akilli_dock}" Tag="dock"/>
+                            <ComboBoxItem Content="{loc:Translate ui.duzen_klasik}" Tag="classic"/>
+                        </ComboBox>
                     </Grid>
 
                     <!-- Ses seviyeleri: eski ses sistemi yalnızca topyekûn sustur sunuyordu.
