@@ -235,6 +235,7 @@ namespace AutoMotion
             if (MasterPanel.Visibility != Visibility.Visible)
             {
                 panelsVisible = true;
+                PlaceMasterPanelForLayout();
                 AnimateVisibility(PanelsContainer, true);
                 AnimateVisibility(MasterPanel, true);
             }

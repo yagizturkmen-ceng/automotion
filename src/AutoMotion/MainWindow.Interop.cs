@@ -329,6 +329,7 @@ namespace AutoMotion
         {
             yield return MasterPanel;
             yield return DockWrapper;
+            yield return DrawerHandleBtn; // kenar çekmecesi tutamacı (yalnızca o düzende görünür)
             yield return SaveListModal;
             yield return SpawnModal;
             yield return HelpModal;
