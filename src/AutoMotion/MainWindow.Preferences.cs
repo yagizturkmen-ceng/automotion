@@ -363,6 +363,7 @@ namespace AutoMotion
             ApplyLightAndDesktopPreferences(prefs);
             ApplyPersistedUiLayout(prefs);
             ApplyGameHudPreference(prefs);
+            ApplyDesktopPrankPreferences(prefs);
 
             // ── Otomatik kayıt aralığı. Liste seçimi olay işleyicisi ÇIKARILARAK yapılır: aksi halde
             //    açılışta SelectionChanged tetiklenip tıklama sesi çalar ve ayar dosyası boş yere
