@@ -46,4 +46,15 @@ public class UiLayoutRulesTests
     {
         Assert.Equal(expected, UiLayoutRules.BarFraction(value, max), 6);
     }
+
+    [Fact]
+    public void GearLabelAndQuickKeys_MapAsShownInHud()
+    {
+        Assert.Equal("R", UiLayoutRules.GearLabel(-1));
+        Assert.Equal("N", UiLayoutRules.GearLabel(0));
+        Assert.Equal("3", UiLayoutRules.GearLabel(3));
+        Assert.Equal(QuickAction.Lock, UiLayoutRules.QuickActionForDigit(1));
+        Assert.Equal(QuickAction.Delete, UiLayoutRules.QuickActionForDigit(8));
+        Assert.Equal(QuickAction.None, UiLayoutRules.QuickActionForDigit(9));
+    }
 }
