@@ -406,6 +406,7 @@ namespace AutoMotion
             UpdateCarMeetEvent();
             UpdatePoliceStops();
             UpdatePoliceChases();
+            UpdateThrowToys();
             UpdateMonitorJumpRamps();
             UpdatePhysicsRamps();
             UpdateMusicSync();
