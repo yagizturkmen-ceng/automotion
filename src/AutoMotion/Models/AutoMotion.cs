@@ -1334,7 +1334,7 @@ namespace AutoMotion.Models
                     const double gravity = 0.4;
                     // Ağır araçlar sekmede enerjiyi daha çok yutar (daha az zıplar), hafif araçlar
                     // (bisiklet/motor) daha canlı/zıplak sekiyor - gerçek kütle hissi için.
-                    double bounce = -Math.Clamp(0.45 / Math.Sqrt(Mass), 0.18, 0.75);
+                    double bounce = -MotionComfort.Damp(Math.Clamp(0.45 / Math.Sqrt(Mass), 0.18, 0.75));
                     double friction = IsWet ? 0.994 : 0.98;
 
                     // Kenar tırmanma modunu belirle: ekranın DÖRT kenarının hepsi "zemin" gibi

@@ -140,7 +140,7 @@ namespace AutoMotion
         private bool HasAnythingToRender()
         {
             return gameCore.AutoMotions.Count > 0
-                || gameCore.Obstacles.Count > 0
+                || gameCore.Obstacles.Count > 0 || throwToys.Count > 0
                 || particles.Count > 0 || skidMarks.Count > 0 || exhaustPuffs.Count > 0 || damageSmoke.Count > 0
                 || speedLines.Count > 0 || greetingPops.Count > 0 || physicsRamps.Count > 0
                 || rainDrops.Count > 0 || rainSplashes.Count > 0 || snowFlakes.Count > 0
@@ -479,6 +479,8 @@ namespace AutoMotion
                 Canvas.SetLeft(obsBorder, obs.X - obs.Width / 2);
                 Canvas.SetTop(obsBorder, obs.Y - obs.Height / 2);
             }
+
+            DrawThrowToys();
 
             // Parçacıkları Güncelle ve Çiz (Neon Trail)
             for (int i = particles.Count - 1; i >= 0; i--)
@@ -1149,7 +1151,7 @@ namespace AutoMotion
             // görünmesi için gövde ±90° ek olarak döndürülür.
             // Kenar açısı (0/90/-90/180) artık ANINDA sıçramıyor - Vehicle.Update() içinde her karede
             // hedefe doğru yumuşakça kayan WallAngleSmoothed kullanılıyor (köşe dönüşleri akıcı).
-            var rotateTransform = new RotateTransform(vehicle.Rotation + vehicle.VisualTilt + vehicle.WallAngleSmoothed);
+            var rotateTransform = new RotateTransform(vehicle.Rotation + MotionComfort.Damp(vehicle.VisualTilt) + vehicle.WallAngleSmoothed);
 
             // Görsel canlılık ofseti: rölanti titreşimi (motor çalışırken duran aracın küçük
             // titremesi) + süspansiyon çökmesi (inişte yaylanma). İkisi de yalnızca GÖVDEYİ ve ona
@@ -1158,8 +1160,8 @@ namespace AutoMotion
             // aracın kendi süspansiyonundan geliyormuş gibi okunur.
             // Yol titreşimi ve basılı tutma çökmesi de yalnızca gövdeyi oynatır; tekerlekler
             // DrawVehicleImage içinde ters yönde kaydırılarak yerde tutulur.
-            double bodyOffsetY = vehicle.IdleShakeOffset + vehicle.SuspensionOffset
-                                 + vehicle.RoadRumbleOffset + vehicle.PressDepth;
+            double bodyOffsetY = MotionComfort.Damp(vehicle.IdleShakeOffset + vehicle.SuspensionOffset
+                                 + vehicle.RoadRumbleOffset) + vehicle.PressDepth;
 
             // Doğuş (spawn) animasyonu: araç aniden belirmek yerine hafifçe hedefi aşan bir
             // yaylanmayla (OutBack) ölçeklenip görünür hale gelir.
@@ -1439,7 +1441,7 @@ namespace AutoMotion
                     Canvas.SetLeft(core, headDx - cs / 2);
                     Canvas.SetTop(core, headDy - cs * 0.375);
 
-                    double flare = lowEffectsMode ? 0 : LightRules.FlareScale(headK, LightClockSeconds, vehicle.GetHashCode() & 0xFF);
+                    double flare = lowEffectsMode || MotionComfort.Reduced ? 0 : LightRules.FlareScale(headK, LightClockSeconds, vehicle.GetHashCode() & 0xFF);
                     if (flare > 0.02)
                     {
                         var flareH = LampAt(lampRoot, lampCount++);
