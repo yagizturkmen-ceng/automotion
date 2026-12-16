@@ -79,4 +79,11 @@ public static class UiLayoutRules
         double angle = -Math.PI / 2 + 2 * Math.PI * index / count;
         return (radius * Math.Cos(angle), radius * Math.Sin(angle));
     }
+
+    /// <summary>HUD çubuğunun doluluk oranı (0-1). En büyük değer sıfır ya da eksiyse boş çubuk.</summary>
+    public static double BarFraction(double value, double max)
+    {
+        if (max <= 0 || double.IsNaN(value)) return 0;
+        return Math.Clamp(value / max, 0, 1);
+    }
 }

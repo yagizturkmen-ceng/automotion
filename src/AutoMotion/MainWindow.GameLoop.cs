@@ -457,6 +457,7 @@ namespace AutoMotion
             VehicleCountTxt.Text = gameCore.AutoMotions.Count.ToString();
             MoneyTxt.Text = $"${gameCore.GameData.Money}";
             UpdateSmartDockStats();
+            UpdateGameHud();
             AddFuelBtn.Content = Loc.T("ui.buy_fuel_free");
             ItemCountTxt.Text = gameCore.Items.Count.ToString();
             TotalMileageTxt.Text = $"{(int)gameCore.GameData.TotalMileage} km";
