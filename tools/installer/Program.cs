@@ -36,7 +36,8 @@ try
 
     // 1) En son sürümü bul
     Console.WriteLine("En son sürüm aranıyor...");
-    var indirmeAdresi = await SonSurumIndirmeAdresi(http);
+    var (indirmeAdresi, surum) = await SonSurumIndirmeAdresi(http);
+    Console.WriteLine($"Bulunan sürüm: {surum}");
 
     // 2) Paketi indir
     var geciciZip = Path.Combine(Path.GetTempPath(), $"AutoMotion-{Guid.NewGuid():N}.zip");
@@ -79,7 +80,7 @@ try
     // 7) Kaldırıcıyı kur ve Ayarlar > Uygulamalar listesine kaydet
     var kaldirici = Path.Combine(kurulumKlasoru, "AutoMotionKurulum.exe");
     File.Copy(Environment.ProcessPath!, kaldirici, overwrite: true);
-    KayitYaz(kurulumKlasoru, calistirilabilir, kaldirici);
+    KayitYaz(kurulumKlasoru, calistirilabilir, kaldirici, surum);
 
     Console.WriteLine();
     Console.WriteLine("Kurulum tamamlandı.");
@@ -101,16 +102,18 @@ Console.ReadLine();
 
 // ---------------------------------------------------------------------------
 
-static async Task<string> SonSurumIndirmeAdresi(HttpClient http)
+// Son sürümün paket adresini ve sürüm numarasını (etiketten, baştaki "v" atılarak) döndürür.
+static async Task<(string Adres, string Surum)> SonSurumIndirmeAdresi(HttpClient http)
 {
     using var yanit = await http.GetAsync($"https://api.github.com/repos/{Repo}/releases/latest");
     yanit.EnsureSuccessStatusCode();
 
     using var belge = JsonDocument.Parse(await yanit.Content.ReadAsStringAsync());
+    var surum = (belge.RootElement.GetProperty("tag_name").GetString() ?? "").TrimStart('v', 'V');
     foreach (var varlik in belge.RootElement.GetProperty("assets").EnumerateArray())
     {
         if (varlik.GetProperty("name").GetString() == PaketAdi)
-            return varlik.GetProperty("browser_download_url").GetString()!;
+            return (varlik.GetProperty("browser_download_url").GetString()!, surum);
     }
     throw new InvalidOperationException($"Son sürümde {PaketAdi} dosyası yok.");
 }
@@ -145,11 +148,11 @@ static async Task IndirAsync(HttpClient http, string adres, string hedef)
     Console.WriteLine($"İndirme tamamlandı ({okunan / 1024 / 1024} MB).");
 }
 
-static void KayitYaz(string klasor, string exe, string kaldirici)
+static void KayitYaz(string klasor, string exe, string kaldirici, string surum)
 {
     using var anahtar = Registry.CurrentUser.CreateSubKey(KayitYolu);
     anahtar.SetValue("DisplayName", "AutoMotion");
-    anahtar.SetValue("DisplayVersion", "1.0.0");
+    anahtar.SetValue("DisplayVersion", surum);
     anahtar.SetValue("Publisher", "Yağız");
     anahtar.SetValue("InstallLocation", klasor);
     anahtar.SetValue("DisplayIcon", exe);
