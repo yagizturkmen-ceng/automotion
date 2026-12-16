@@ -86,4 +86,30 @@ public static class UiLayoutRules
         if (max <= 0 || double.IsNaN(value)) return 0;
         return Math.Clamp(value / max, 0, 1);
     }
+
+    /// <summary>Vites etiketi: -1 = R, 0 = N, ileri vitesler numarasıyla.</summary>
+    public static string GearLabel(int gear) => gear switch
+    {
+        -1 => "R",
+        0 => "N",
+        _ => gear.ToString(System.Globalization.CultureInfo.InvariantCulture)
+    };
+
+    /// <summary>1-8 rakam tuşunun seçili araçta yaptığı hızlı işlem (halka menüdeki sırayla).</summary>
+    public static QuickAction QuickActionForDigit(int digit) =>
+        digit is >= 1 and <= 8 ? (QuickAction)digit : QuickAction.None;
+}
+
+/// <summary>Seçili araç için 1-8 tuşlarıyla yapılan hızlı işlemler.</summary>
+public enum QuickAction
+{
+    None = 0,
+    Lock = 1,
+    Fly = 2,
+    Trailer = 3,
+    Fuel = 4,
+    Repair = 5,
+    Item = 6,
+    Drive = 7,
+    Delete = 8
 }

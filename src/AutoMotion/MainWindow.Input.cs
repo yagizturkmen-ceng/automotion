@@ -691,6 +691,12 @@ namespace AutoMotion
                 case Key.Escape:
                     if (fuelCanActive) CancelFuelCan();
                     break;
+                default:
+                    // 1-8: seçili araçta hızlı işlem (kilit, uç, dorse, yakıt, tamir, eşya, sür, sil).
+                    // Sürüşte rakamlar vites seçer; o dal yukarıda ayrı ele alınır.
+                    if (e.Key >= Key.D1 && e.Key <= Key.D8 && !e.IsRepeat) RunQuickAction(e.Key - Key.D0);
+                    else if (e.Key >= Key.NumPad1 && e.Key <= Key.NumPad8 && !e.IsRepeat) RunQuickAction(e.Key - Key.NumPad0);
+                    break;
             }
 
             // Tuş Vuruşu Sismik Etkisi: uygulama içinde yazılan her tuş, düşük ihtimalle rastgele
