@@ -334,7 +334,7 @@ namespace AutoMotion
             double target = TachoAngle(rpm);
             tachoNeedleAngle += (target - tachoNeedleAngle) * (1.0 - Math.Pow(1.0 - 0.35, dt));
             // Devir sınırında ibre gerçek motorlardaki gibi hafifçe titrer.
-            double jitter = rpm >= tachoRedline * 0.995 ? (Random.Shared.NextDouble() - 0.5) * 3 : 0;
+            double jitter = rpm >= tachoRedline * 0.995 ? MotionComfort.Damp((Random.Shared.NextDouble() - 0.5) * 3) : 0;
             TachoNeedleRotate.Angle = tachoNeedleAngle + jitter;
 
             int shown = tachoShowsThousands ? (int)(Math.Round(rpm / 50) * 50) : (int)Math.Round(rpm);
