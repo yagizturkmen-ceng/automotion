@@ -313,6 +313,8 @@
   "ui.gorunum": "Görünüm",
   "ui.h_korna_tab_degistir": "H: Korna  Tab: Değiştir",
   "ui.h_onar": "H: Onar",
+  "ui.hareketi_azalt": "Hareketi azalt",
+  "ui.hareketi_azalt_tooltip": "Sekme, sarsıntı, titreme ve far parlamalarını kısar",
   "ui.hata_ozeti": "Hata özeti",
   "ui.hayir": "HAYIR",
   "ui.hiz_upgradi_20": "Hız Yükseltmesi (+%20)",
