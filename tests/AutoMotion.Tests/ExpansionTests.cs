@@ -1,5 +1,7 @@
 using AutoMotion.Expansions;
 using AutoMotion.Models;
+using AutoMotion.Services;
+using System.IO;
 
 namespace AutoMotion.Tests;
 
@@ -110,4 +112,50 @@ public class ExpansionTests
         Assert.Equal(5, carrier.TargetX);
         Assert.Equal(5, carrier.TargetY);
     }
+
+    [Fact]
+    public void ExternalPlugins_LoadFromDll_BrokenDllAndCrashingPluginDoNotStopTheGame()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "am-plugins-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            File.WriteAllText(Path.Combine(dir, "broken.dll"), "not a dll");
+            string pluginDll = typeof(CrashingTestPlugin).Assembly.Location;
+            Assert.Empty(PluginLoader.Unapproved(new[] { pluginDll }, new List<string> { PluginLoader.Fingerprint(pluginDll) }));
+
+            var result = PluginLoader.Load(PluginLoader.FindDlls(dir).Append(pluginDll));
+            Assert.Single(result.Errors);
+
+            var core = new GameCore();
+            var manager = new ExpansionManager();
+            foreach (var plugin in result.Loaded) manager.RegisterExternal(plugin);
+            Exception? failure = null;
+            manager.PluginFailed += (_, ex) => failure = ex;
+
+            manager.ToggleExpansion("test.crash", core);
+            manager.ToggleExpansion("test.good", core);
+            manager.UpdateAll(core, 0, 800, 600);
+
+            Assert.IsType<InvalidOperationException>(failure);
+            Assert.False(manager.Expansions.Single(e => e.Id == "test.crash").IsEnabled);
+            Assert.True(manager.Expansions.Single(e => e.Id == "test.good").IsEnabled);
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+}
+
+public class GoodTestPlugin : Expansion
+{
+    public GoodTestPlugin() : base("test.good", "Good", "", "") { }
+}
+
+public class CrashingTestPlugin : Expansion
+{
+    public CrashingTestPlugin() : base("test.crash", "Crash", "", "") { }
+    protected override void OnUpdate(GameCore gameCore, int gameTime, double canvasWidth, double canvasHeight)
+        => throw new InvalidOperationException("boom");
 }
