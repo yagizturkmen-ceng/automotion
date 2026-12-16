@@ -1,0 +1,118 @@
+<Window x:Class="AutoMotion.Views.VehiclePackEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:AutoMotion.Utilities"
+        Title="{loc:Translate packed.title}"
+        Width="900" Height="600" MinWidth="760" MinHeight="520"
+        Background="#FF14213D" Foreground="White"
+        WindowStartupLocation="CenterScreen" ShowInTaskbar="True">
+    <Window.Resources>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,4,8,4"/>
+        </Style>
+        <Style TargetType="TextBox" BasedOn="{StaticResource ModernTextBox}">
+            <Setter Property="Margin" Value="0,3"/>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="14">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="330"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Style="{StaticResource BeytriumScrollViewer}">
+            <Grid Margin="0,0,12,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="{loc:Translate packed.name}"/>
+                <TextBox Grid.Row="0" Grid.Column="1" Name="NameBox" MaxLength="40" LostFocus="NameBox_LostFocus"/>
+                <TextBlock Grid.Row="1" Text="{loc:Translate packed.id}"/>
+                <TextBox Grid.Row="1" Grid.Column="1" Name="IdBox" MaxLength="40"/>
+                <TextBlock Grid.Row="2" Text="{loc:Translate packed.author}"/>
+                <TextBox Grid.Row="2" Grid.Column="1" Name="AuthorBox" MaxLength="40"/>
+                <TextBlock Grid.Row="3" Text="{loc:Translate packed.version}"/>
+                <TextBox Grid.Row="3" Grid.Column="1" Name="VersionBox" MaxLength="20" Text="1.0"/>
+                <TextBlock Grid.Row="4" Text="{loc:Translate packed.type}"/>
+                <ComboBox Grid.Row="4" Grid.Column="1" Name="TypeBox" Margin="0,3" SelectedIndex="0">
+                    <ComboBoxItem Tag="car" Content="{loc:Translate packed.type.car}"/>
+                    <ComboBoxItem Tag="truck" Content="{loc:Translate packed.type.truck}"/>
+                    <ComboBoxItem Tag="bus" Content="{loc:Translate packed.type.bus}"/>
+                    <ComboBoxItem Tag="motorcycle" Content="{loc:Translate packed.type.motorcycle}"/>
+                    <ComboBoxItem Tag="tractor" Content="{loc:Translate packed.type.tractor}"/>
+                </ComboBox>
+
+                <TextBlock Grid.Row="5" Text="{loc:Translate packed.body}"/>
+                <DockPanel Grid.Row="5" Grid.Column="1">
+                    <Button DockPanel.Dock="Right" Content="{loc:Translate packed.pick}" Click="PickBody_Click" Style="{StaticResource ModernButton}" Padding="10,2"/>
+                    <TextBlock Name="BodyTxt" Text="-" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+                <TextBlock Grid.Row="6" Text="{loc:Translate packed.foreground}"/>
+                <DockPanel Grid.Row="6" Grid.Column="1">
+                    <Button DockPanel.Dock="Right" Content="{loc:Translate packed.pick}" Click="PickForeground_Click" Style="{StaticResource ModernButton}" Padding="10,2"/>
+                    <Button DockPanel.Dock="Right" Content="{loc:Translate packed.clear}" Click="ClearForeground_Click" Style="{StaticResource ModernButton}" Padding="6,2" Margin="0,0,4,0"/>
+                    <TextBlock Name="ForegroundTxt" Text="-" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+                <TextBlock Grid.Row="7" Text="{loc:Translate packed.wheel_image}"/>
+                <DockPanel Grid.Row="7" Grid.Column="1">
+                    <Button DockPanel.Dock="Right" Content="{loc:Translate packed.pick}" Click="PickWheel_Click" Style="{StaticResource ModernButton}" Padding="10,2"/>
+                    <Button DockPanel.Dock="Right" Content="{loc:Translate packed.clear}" Click="ClearWheel_Click" Style="{StaticResource ModernButton}" Padding="6,2" Margin="0,0,4,0"/>
+                    <TextBlock Name="WheelTxt" Text="-" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+
+                <TextBlock Grid.Row="8" Text="{loc:Translate packed.wheel_radius}"/>
+                <Slider Grid.Row="8" Grid.Column="1" Name="RadiusSlider" Minimum="0.02" Maximum="0.5" Value="0.16" Margin="0,6" Style="{StaticResource ThemedSlider}" ValueChanged="WheelShape_Changed"/>
+                <TextBlock Grid.Row="9" Text="{loc:Translate packed.wheel_squash}"/>
+                <Slider Grid.Row="9" Grid.Column="1" Name="SquashSlider" Minimum="0.3" Maximum="1.5" Value="1" Margin="0,6" Style="{StaticResource ThemedSlider}" ValueChanged="WheelShape_Changed"/>
+
+                <TextBlock Grid.Row="10" Text="{loc:Translate packed.length}"/>
+                <TextBox Grid.Row="10" Grid.Column="1" Name="LengthBox" MaxLength="6"/>
+                <TextBlock Grid.Row="11" Text="{loc:Translate packed.height}"/>
+                <TextBox Grid.Row="11" Grid.Column="1" Name="HeightBox" MaxLength="6"/>
+                <TextBlock Grid.Row="12" Grid.ColumnSpan="2" Text="{loc:Translate packed.size_hint}" Opacity="0.7" FontSize="11" TextWrapping="Wrap"/>
+            </Grid>
+        </ScrollViewer>
+
+        <DockPanel Grid.Column="1">
+            <TextBlock DockPanel.Dock="Top" Text="{loc:Translate packed.preview_hint}" TextWrapping="Wrap" Opacity="0.8"/>
+            <TextBlock DockPanel.Dock="Bottom" Name="WheelCountTxt" HorizontalAlignment="Right"/>
+            <Border Name="PreviewHost" Background="#33FFFFFF" CornerRadius="6" SizeChanged="PreviewHost_SizeChanged">
+                <Grid Name="PreviewGrid" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Image Name="BodyImage" Stretch="Fill"/>
+                    <Image Name="ForegroundImage" Stretch="Fill" IsHitTestVisible="False"/>
+                    <Canvas Name="WheelCanvas" Background="Transparent" Cursor="Cross"
+                            MouseLeftButtonDown="WheelCanvas_LeftDown" MouseRightButtonDown="WheelCanvas_RightDown"/>
+                </Grid>
+            </Border>
+        </DockPanel>
+
+        <DockPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,12,0,0">
+            <Button DockPanel.Dock="Right" Content="{loc:Translate packed.install}" Click="Install_Click" Style="{StaticResource ModernButton}" Padding="14,4" Margin="8,0,0,0"/>
+            <Button DockPanel.Dock="Right" Content="{loc:Translate packed.save_zip}" Click="SaveZip_Click" Style="{StaticResource ModernButton}" Padding="14,4"/>
+            <TextBlock Name="StatusTxt" TextWrapping="Wrap"/>
+        </DockPanel>
+    </Grid>
+</Window>
