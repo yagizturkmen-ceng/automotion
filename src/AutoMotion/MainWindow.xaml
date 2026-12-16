@@ -760,6 +760,7 @@
                 <Button Name="SpawnVehicleQuickBtn" Content="{loc:Translate ui.arac_dogur}" Click="AddVehicleBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3" ToolTip="{loc:Translate ui.yeni_bir_arac_ekle_r}"/>
                 <Button Name="CallVehicleQuickBtn" Content="{loc:Translate ui.arac_cagir}" Click="CallVehicleBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3" ToolTip="{loc:Translate ui.secili_araci_imlece_cagir_q_2}"/>
                 <Button Name="ImportCustomVehicleBtn" Content="{loc:Translate ui.kendi_aracini_ekle}" Click="ImportCustomVehicleBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3" ToolTip="{loc:Translate ui.kendi_arac_gorselini_beyaz_arkaplanli_ice}"/>
+                <Button Name="ImportVehiclePackBtn" Content="{loc:Translate ui.vehicle_pack_add}" Click="ImportVehiclePackBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3" ToolTip="{loc:Translate ui.vehicle_pack_add_tip}"/>
 
                 <Rectangle Height="1.2" Fill="#333DA9FC" Margin="0,7"/>
 

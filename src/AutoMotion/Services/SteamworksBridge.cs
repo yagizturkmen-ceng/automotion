@@ -12,7 +12,7 @@ namespace AutoMotion.Services
     /// sonra API çağrıları hata verebilir. Böyle bir durumda oyun çökmez, yalnızca Steam
     /// özellikleri sessizce devre dışı kalır.
     /// </summary>
-    public sealed class SteamworksBridge : ISteamBridge
+    public sealed class SteamworksBridge : ISteamBridge, IWorkshopPublisher
     {
         private bool _initialized;
 
@@ -105,6 +105,73 @@ namespace AutoMotion.Services
             if (!_initialized) return;
             try { SteamAPI.RunCallbacks(); }
             catch { /* istemci kapanmış olabilir */ }
+        }
+
+        // Geri çağrı nesneleri alan olarak tutulur: yerel değişken olsalar çöp toplayıcı sonuç
+        // gelmeden onları silebilir ve yükleme sonucu hiç bildirilmezdi.
+        private CallResult<CreateItemResult_t> _createItemCall;
+        private CallResult<SubmitItemUpdateResult_t> _submitItemCall;
+
+        /// <summary>Atölye yüklemesi (bkz. WorkshopService). Yeni öğede önce CreateItem, ardından
+        /// içerik/başlık/önizleme ayarlanıp SubmitItemUpdate gönderilir.</summary>
+        public void Publish(WorkshopUpload upload, Action<WorkshopResult> done)
+        {
+            if (!_initialized) { done(WorkshopResult.Fail("workshop.err.no_steam")); return; }
+            try
+            {
+                var appId = new AppId_t(SteamService.AppId);
+                if (upload.ExistingItemId != 0)
+                {
+                    SubmitItem(appId, new PublishedFileId_t(upload.ExistingItemId), upload, false, done);
+                    return;
+                }
+
+                _createItemCall = CallResult<CreateItemResult_t>.Create((result, ioFailure) =>
+                {
+                    if (ioFailure || result.m_eResult != EResult.k_EResultOK)
+                    {
+                        done(WorkshopResult.Fail("workshop.err.failed", result.m_bUserNeedsToAcceptWorkshopLegalAgreement));
+                        return;
+                    }
+                    SubmitItem(appId, result.m_nPublishedFileId, upload, result.m_bUserNeedsToAcceptWorkshopLegalAgreement, done);
+                });
+                _createItemCall.Set(SteamUGC.CreateItem(appId, EWorkshopFileType.k_EWorkshopFileTypeCommunity));
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("Atölye öğesi oluşturulamadı: " + ex.Message);
+                done(WorkshopResult.Fail("workshop.err.failed"));
+            }
+        }
+
+        private void SubmitItem(AppId_t appId, PublishedFileId_t itemId, WorkshopUpload upload, bool needsAgreement, Action<WorkshopResult> done)
+        {
+            try
+            {
+                var handle = SteamUGC.StartItemUpdate(appId, itemId);
+                SteamUGC.SetItemTitle(handle, upload.Title);
+                SteamUGC.SetItemDescription(handle, upload.Description);
+                SteamUGC.SetItemContent(handle, upload.ContentFolder);
+                if (!string.IsNullOrEmpty(upload.PreviewFile)) SteamUGC.SetItemPreview(handle, upload.PreviewFile);
+                SteamUGC.SetItemVisibility(handle, upload.MakePublic
+                    ? ERemoteStoragePublishedFileVisibility.k_ERemoteStoragePublishedFileVisibilityPublic
+                    : ERemoteStoragePublishedFileVisibility.k_ERemoteStoragePublishedFileVisibilityPrivate);
+
+                _submitItemCall = CallResult<SubmitItemUpdateResult_t>.Create((result, ioFailure) =>
+                {
+                    bool agreement = needsAgreement || result.m_bUserNeedsToAcceptWorkshopLegalAgreement;
+                    if (ioFailure || result.m_eResult != EResult.k_EResultOK)
+                        done(WorkshopResult.Fail("workshop.err.failed", agreement));
+                    else
+                        done(new WorkshopResult { Success = true, ItemId = itemId.m_PublishedFileId, NeedsLegalAgreement = agreement });
+                });
+                _submitItemCall.Set(SteamUGC.SubmitItemUpdate(handle, upload.ChangeNote));
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("Atölye güncellemesi gönderilemedi: " + ex.Message);
+                done(WorkshopResult.Fail("workshop.err.failed", needsAgreement));
+            }
         }
 
         public void Shutdown()

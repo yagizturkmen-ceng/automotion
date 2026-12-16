@@ -201,6 +201,25 @@ namespace AutoMotion.Models
         }
 
         public static bool HasVisuals(string type) => _brandsByType.ContainsKey(type);
+
+        private static readonly Dictionary<string, (double Length, double Height)> _packDimensions = new();
+
+        /// <summary>
+        /// Oyuncunun yüklediği bir araç paketini kataloğa ekler (bkz. <see cref="VehiclePack"/>).
+        /// <see cref="BrandsFor"/> listesine BİLEREK girmez: rastgele doğan araçlar yerleşik
+        /// görsellerle kalır, paket aracı yalnızca oyuncu seçince ya da kayıttan geri gelince çizilir.
+        /// </summary>
+        public static void RegisterPack(VehiclePack pack)
+        {
+            if (pack == null) return;
+            _catalog[Key(pack.Type, pack.BrandKey)] = pack.ToVisual();
+            if (double.IsNaN(pack.LengthMetres)) _packDimensions.Remove(Key(pack.Type, pack.BrandKey));
+            else _packDimensions[Key(pack.Type, pack.BrandKey)] = (pack.LengthMetres, pack.HeightMetres);
+        }
+
+        /// <summary>Paketin bildirdiği gerçek ölçü; paket değilse ya da ölçü yoksa false.</summary>
+        public static bool TryGetPackDimensions(string type, string brand, out (double Length, double Height) dimensions) =>
+            _packDimensions.TryGetValue(Key(type, brand ?? ""), out dimensions);
     }
 
     /// <summary>
