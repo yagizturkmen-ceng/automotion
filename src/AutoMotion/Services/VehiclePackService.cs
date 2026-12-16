@@ -110,10 +110,11 @@ namespace AutoMotion.Services
                 }
 
                 error = "pack.err.manifest";
-                if (!VehiclePack.TryLoad(dest, out pack, out error)) return false;
-                VehicleVisuals.RegisterPack(pack);
-                _loaded.RemoveAll(p => p.Id == pack.Id);
-                _loaded.Add(pack);
+                if (!VehiclePack.TryLoad(dest, out var installed, out error)) return false;
+                VehicleVisuals.RegisterPack(installed);
+                _loaded.RemoveAll(p => p.Id == installed.Id);
+                _loaded.Add(installed);
+                pack = installed;
                 return true;
             }
             catch (Exception)
