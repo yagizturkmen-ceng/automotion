@@ -295,6 +295,14 @@ namespace AutoMotion
             trailerBodyCache.Clear();
         }
 
+        private void ReduceMotionCheckBox_Click(object sender, RoutedEventArgs e)
+        {
+            MotionComfort.Reduced = ReduceMotionCheckBox.IsChecked == true;
+            settings.Current.ReduceMotion = MotionComfort.Reduced;
+            settings.Save();
+            PlayUiClick();
+        }
+
         private void DirtEffectCheckBox_Click(object sender, RoutedEventArgs e)
         {
             SetDirtEffectEnabled(DirtEffectCheckBox.IsChecked == true);
@@ -356,13 +364,19 @@ namespace AutoMotion
             if (prefs.PixelArtVehicles) SetPixelArtVehicles(true);
             collisionEffectsEnabled = prefs.CollisionEffects;
             taskbarRoadEnabled = prefs.TaskbarRoad;
+            MotionComfort.Reduced = prefs.ReduceMotion;
+            if (ReduceMotionCheckBox != null) ReduceMotionCheckBox.IsChecked = prefs.ReduceMotion;
             InitRealWeather(prefs.RealWeather, prefs.WeatherCity);
             Dispatcher.BeginInvoke(new Action(ShowOnboardingIfNeeded), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             if (CollisionFxCheckBox != null) CollisionFxCheckBox.IsChecked = collisionEffectsEnabled;
+            RefreshBehaviorProfileButtons(prefs.BehaviorProfile);
             if (TaskbarRoadCheckBox != null) TaskbarRoadCheckBox.IsChecked = taskbarRoadEnabled;
             ApplyLightAndDesktopPreferences(prefs);
             ApplyPersistedUiLayout(prefs);
             ApplyGameHudPreference(prefs);
+            ApplyDesktopPrankPreferences(prefs);
+            ApplyUpdatePreference(prefs);
+            ApplyExternalPluginsPreference(prefs);
 
             // ── Otomatik kayıt aralığı. Liste seçimi olay işleyicisi ÇIKARILARAK yapılır: aksi halde
             //    açılışta SelectionChanged tetiklenip tıklama sesi çalar ve ayar dosyası boş yere

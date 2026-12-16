@@ -31,6 +31,7 @@ public partial class MainWindow
         RefreshDesktopIconAvoidance();
         UpdateWindowCloseFlow();
         UpdateOpenFileFlow();
+        UpdateDesktopPranks();
 
         try
         {

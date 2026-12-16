@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Pipes;
+using System.Text;
 using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
@@ -44,10 +46,15 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        var cliCommands = Models.CliCommands.Parse(e.Args);
+
         if (!ClaimSingleInstance())
         {
-            // Zaten çalışan bir örnek var: onu öne getir ve bu örnekten sessizce çık.
-            SignalExistingInstance();
+            // Zaten çalışan bir örnek var. Komut verildiyse onu çalışan örneğe ilet (pencereyi
+            // öne getirmeden, betikler odağı çalmasın); yoksa çalışan örneği öne getir. İki
+            // durumda da bu örnek sessizce çıkar.
+            if (cliCommands.Count == 0 || !SendCommandsToExistingInstance(e.Args))
+                SignalExistingInstance();
             Shutdown();
             return;
         }
@@ -75,6 +82,7 @@ public partial class App : Application
                 var main = new MainWindow();
                 MainWindow = main;
                 main.Show();
+                if (cliCommands.Count > 0) main.RunCliCommands(cliCommands);
             }
             catch (Exception ex)
             {
@@ -125,6 +133,7 @@ public partial class App : Application
                 Name = "AutoMotion.SingleInstanceListener"
             };
             listener.Start();
+            new Thread(CommandListenerLoop) { IsBackground = true, Name = "AutoMotion.CommandListener" }.Start();
             return true;
         }
         catch (Exception ex)
@@ -165,6 +174,61 @@ public partial class App : Application
             window.Activate();
         }
         catch { /* pencere kapanıyor olabilir */ }
+    }
+
+    // ------------------------------------------------------------------ komut satırı kanalı
+
+    /// <summary>Kanal adı oturuma özeldir; aynı makinedeki başka bir kullanıcı oturumuna komut gitmez.</summary>
+    private static string CommandPipeName => $"AutoMotion.Commands.{Process.GetCurrentProcess().SessionId}";
+    private const int MaxCommandBytes = 4096;
+
+    /// <summary>İkinci örneğin argümanlarını satır satır alıp ana pencerede uygular.</summary>
+    private void CommandListenerLoop()
+    {
+        int failures = 0;
+        while (failures < 5)
+        {
+            try
+            {
+                using var server = new NamedPipeServerStream(CommandPipeName, PipeDirection.In, 1,
+                    PipeTransmissionMode.Byte, PipeOptions.CurrentUserOnly);
+                server.WaitForConnection();
+                var buffer = new byte[MaxCommandBytes];
+                int total = 0, read;
+                while (total < buffer.Length && (read = server.Read(buffer, total, buffer.Length - total)) > 0)
+                    total += read;
+
+                var args = Encoding.UTF8.GetString(buffer, 0, total).Split('\n', StringSplitOptions.RemoveEmptyEntries);
+                var commands = Models.CliCommands.Parse(args);
+                failures = 0;
+                if (commands.Count > 0)
+                    Dispatcher.BeginInvoke(new Action(() => (MainWindow as AutoMotion.MainWindow)?.RunCliCommands(commands)));
+            }
+            catch (Exception ex)
+            {
+                if (Dispatcher.HasShutdownStarted) return;
+                LogError(ex);
+                failures++; // kanal açılamıyorsa birkaç denemeden sonra vazgeç; uygulama yine çalışır
+                Thread.Sleep(500);
+            }
+        }
+    }
+
+    private static bool SendCommandsToExistingInstance(string[] args)
+    {
+        try
+        {
+            using var client = new NamedPipeClientStream(".", CommandPipeName, PipeDirection.Out, PipeOptions.CurrentUserOnly);
+            client.Connect(2000);
+            var bytes = Encoding.UTF8.GetBytes(string.Join("\n", args));
+            client.Write(bytes, 0, Math.Min(bytes.Length, MaxCommandBytes));
+            client.Flush();
+            return true;
+        }
+        catch
+        {
+            return false; // çalışan örnek kapanıyor ya da eski bir sürüm: öne getirmeyle yetin
+        }
     }
 
     private static void SignalExistingInstance()
