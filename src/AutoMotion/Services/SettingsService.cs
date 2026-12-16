@@ -61,6 +61,9 @@ namespace AutoMotion.Services
         /// <summary>Çarpışmada kıvılcım efekti.</summary>
         public bool CollisionEffects { get; set; } = true;
 
+        /// <summary>Son seçilen davranış profili (calm/daily/gamer); boşsa hiçbiri.</summary>
+        public string BehaviorProfile { get; set; } = "";
+
         /// <summary>Görev çubuğu üstünde şerit çizgili yol.</summary>
         public bool TaskbarRoad { get; set; }
 
