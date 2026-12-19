@@ -51,12 +51,12 @@ public class VehiclePackTests : IDisposable
     }
 
     [Fact]
-    public void Pack_WithPathOutsideFolder_IsRejected_AndWorkshopStaysOffOnTestAppId()
+    public void Pack_WithPathOutsideFolder_IsRejected_AndWorkshopStaysOffWithoutAppId()
     {
         Assert.False(VehiclePack.TryLoad(MakePack("../body.png"), out _, out string error));
         Assert.Equal("pack.err.image", error);
 
-        Assert.False(SteamService.IsRealAppId(SteamService.TestAppId));
+        Assert.False(SteamService.IsRealAppId(0));
         Assert.Empty(WorkshopService.InstalledItemFolders());
         string game = Path.Combine(root, "steamapps", "common", "AutoMotion");
         Assert.Equal(Path.Combine(root, "steamapps", "workshop", "content", "123"), WorkshopService.ContentRoot(game, 123));

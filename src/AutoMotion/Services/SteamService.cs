@@ -44,11 +44,8 @@ namespace AutoMotion.Services
     /// Steam entegrasyonunun tek giriş noktası.
     ///
     /// KURULUM NOTLARI (yayın öncesi yapılacaklar):
-    ///  • <see cref="AppId"/> Steam iş ortağı panelinden alınan gerçek App ID ile değiştirilmeli.
-    ///    Şu anki değer 480 = Valve'ın herkese açık test uygulaması "Spacewar"; gerçek bir App ID
-    ///    alınana kadar entegrasyonu uçtan uca denemeye yarar.
-    ///  • `steam_appid.txt` dosyası exe'nin yanında bulunmalı (geliştirme için). Steam üzerinden
-    ///    başlatılan YAYIN sürümünde bu dosya OLMAMALI - aksi halde sahiplik kontrolü atlanabilir.
+    ///  • <see cref="AppId"/> şu an 0 (App ID alınmadı): Steam tamamen kapalıdır, köprü hiç başlatılmaz.
+    ///    Gerçek App ID alınınca yalnızca bu sabit güncellenir.
     ///  • Native `steam_api64.dll` çıktı klasörüne kopyalanmalı (Steamworks SDK'sından gelir).
     ///  • Başarım API adları iş ortağı panelinde <see cref="ToSteamAchievementName"/> ile
     ///    ÜRETİLEN adlarla birebir aynı tanımlanmalı (ör. "ACH_FIRST_VEHICLE").
@@ -58,17 +55,13 @@ namespace AutoMotion.Services
     /// </summary>
     public static class SteamService
     {
-        /// <summary>Valve'ın açık test App ID'si (Spacewar). Yayın öncesi gerçek App ID ile değiştirilecek.</summary>
-        public const uint AppId = 480;
+        /// <summary>Steam App ID. 0 = henüz alınmadı; bu durumda Steam köprüsü başlatılmaz.</summary>
+        public const uint AppId = 0;
 
-        /// <summary>Valve'ın herkese açık test uygulaması (Spacewar).</summary>
-        public const uint TestAppId = 480;
-
-        /// <summary>Gerçek App ID girildi mi? Steam Atölyesi okuma/yükleme yalnızca o zaman açılır:
-        /// test uygulamasının Atölyesi başkalarına ait, AutoMotion ile ilgisiz öğelerle dolu.</summary>
+        /// <summary>App ID girildi mi? Steam (başarımlar, Atölye) yalnızca o zaman açılır.</summary>
         public static bool HasRealAppId => IsRealAppId(AppId);
 
-        internal static bool IsRealAppId(uint appId) => appId != 0 && appId != TestAppId;
+        internal static bool IsRealAppId(uint appId) => appId != 0;
 
         private static ISteamBridge _bridge = new NullSteamBridge();
 

@@ -31,6 +31,8 @@ namespace AutoMotion.Services
         {
             try
             {
+                // App ID alınmadıysa Steam'e hiç bağlanılmaz.
+                if (!SteamService.HasRealAppId) return null;
                 if (!SteamAPI.Init()) return null;
 
                 var bridge = new SteamworksBridge { _initialized = true };

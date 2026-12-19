@@ -45,7 +45,7 @@ bilinçli olarak ertelenmiş birkaç özellik.
 | F-15 | Yerelleştirme: Türkçe, İngilizce, Almanca, anlık dil değişimi | Tamam | Üç dil dosyası eşit uzunlukta |
 | F-16 | Entegrasyon: sistem tepsisi, mini HUD, MQTT telemetrisi, Windows ile başlatma | Tamam | |
 | F-17 | Eklentiler: Trafik, Ekonomi, Görev | Kısmen | Hava durumu hâlâ ana pencere kodunda, ayrı eklenti değil |
-| F-18 | Steam entegrasyonu ve başarımlar | Kısmen | Köprü ve başarım çağrısı var; App ID hâlâ 480 (Valve'ın test kimliği) |
+| F-18 | Steam entegrasyonu ve başarımlar | Kısmen | Köprü ve başarım çağrısı var; App ID henüz alınmadı, Steam kapalı |
 | F-19 | Zamanlanmış hatırlatıcılar | Kısmen | Yalnızca Pomodoro var; saate kurulan hatırlatma yok |
 | F-20 | Araca özgü konuşma balonu diyalog havuzu | Kısmen | Bağlam tepkileri var; diyalog havuzu ertelenmişti |
 | F-21 | Çoklu monitör | Kısmen | Sanal ekran geçişi var; her monitörün kendi görev çubuğu tabanı yok |
@@ -93,7 +93,7 @@ Teknik temel sağlam; eksikler yayın ve repo temizliği tarafında toplanıyor.
 |---|---|---|---|
 | 1 | Yapay zekâ aracı adının temizlenmesi (NF-11) | Her çıktıdan bu ad çıkarılmalı | PR açıklamalarındaki altbilgiyi sil (PR #35 otomatik altbilgiyi kapatmıştı ama #37'den sonra yeniden eklendi). Ayrıca repoda izlenen aracın gizli ayar klasörü, `docs/AutoMotion_Proje_Raporu.md` 3. satırdaki yerel klasör yolu ve araç görsellerinin PNG meta verisi aynı adı içeriyor |
 | 2 | Yeni sürüm (NF-09) | Kurulum aracı 1.0.0'ı indiriyor; vites kutusu, farlar, dorse ve yeni arayüz kullanıcılara ulaşmadı | 1.1.0 sürümünü yayınla |
-| 3 | Gerçek Steam App ID (F-18, NF-08) | 480 Valve'ın test kimliği; bununla mağazaya çıkılamaz | Steamworks'ten App ID al, `steam_appid.txt` ve `SteamService`'e yaz |
+| 3 | Gerçek Steam App ID (F-18, NF-08) | App ID yok; Steam kapalı, mağazaya çıkılamaz | Steamworks'ten App ID al, `SteamService.AppId`'ye yaz |
 | 4 | Yeni arayüzde erişilebilirlik etiketleri (NF-06) | Halka menü, Dock, Kontrol Merkezi ve HUD sonradan geldi | Etiketleri kontrol et, eksikleri ekle |
 | 5 | Hava durumunun ayrı eklentiye taşınması (F-17) | Eklenti mimarisi tutarlı olur | `MainWindow.Weather` kodunu bir `Expansion` sınıfına taşı |
 | 6 | Saatli hatırlatıcılar (F-19) | Pomodoro dışında zamanlanmış uyarı yok | Saat kurulan hatırlatma ekle |

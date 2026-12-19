@@ -97,22 +97,6 @@
     </Content>
   </ItemGroup>
 
-  <!-- GELİŞTİRME dosyası: Steam'e, oyun Steam istemcisi üzerinden başlatılmasa bile hangi
-       uygulamanın çalıştığını söyler. Şu anki değer 480 = Valve'ın açık test uygulaması
-       "Spacewar"; gerçek App ID alınınca burası ve SteamService.AppId güncellenecek.
-
-       ⚠️ YAYIN PAKETİNE DAHİL EDİLMEMELİ - Steam üzerinden başlatılan sürümde bu dosyanın
-       varlığı sahiplik kontrolünü atlatabilir. Depoya yükleme adımında hariç tutulmalı. -->
-  <ItemGroup>
-    <Content Include="steam_appid.txt">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <!-- Geliştirme çıktısına kopyalanır ama YAYIN paketine ASLA girmez. Eskiden bu yalnızca
-           yukarıdaki uyarı yorumuyla korunuyordu, yani "unutulabilir" bir kuraldı; artık derleme
-           sistemi zorluyor. -->
-      <CopyToPublishDirectory>Never</CopyToPublishDirectory>
-    </Content>
-  </ItemGroup>
-
   <!-- Sistem tepsisi simgesi (NotifyIcon) için WinForms/Drawing derlemelerine doğrudan referans.
        UseWindowsForms=true KULLANILMAZ çünkü ImplicitUsings ile birlikte System.Windows.Forms ve
        System.Drawing için otomatik global using ekleyip WPF'nin Point/Size/Color/Brush/Rectangle/
