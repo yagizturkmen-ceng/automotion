@@ -482,6 +482,8 @@ namespace AutoMotion
 
             foreach (var vehicle in gameCore.AutoMotions)
             {
+                // Vuruşta farlar da bir anlığına yanar (müzikle ritim tutan ışık).
+                vehicle.PulseHeadlights(Math.Min(1.0, level));
                 if (vehicle.IsDragged || vehicle.IsFlying || vehicle.IsDriven) continue;
                 if (vehicle.EdgeSide != 0) continue; // sadece zemindeki araçlar
                 vehicle.VelocityY -= bounceStrength;

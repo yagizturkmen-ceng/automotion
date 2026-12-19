@@ -370,6 +370,7 @@ namespace AutoMotion
             Dispatcher.BeginInvoke(new Action(ShowOnboardingIfNeeded), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             if (CollisionFxCheckBox != null) CollisionFxCheckBox.IsChecked = collisionEffectsEnabled;
             RefreshBehaviorProfileButtons(prefs.BehaviorProfile);
+            SetNowPlayingEnabled(prefs.ShowNowPlaying);
             if (TaskbarRoadCheckBox != null) TaskbarRoadCheckBox.IsChecked = taskbarRoadEnabled;
             ApplyLightAndDesktopPreferences(prefs);
             ApplyPersistedUiLayout(prefs);

@@ -2,7 +2,10 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net9.0-windows</TargetFramework>
+    <!-- Windows 10 SDK hedefi: çalan şarkı bilgisi için Windows medya oturumu (WinRT) API'si gerekiyor.
+         En düşük sürüm 1809: o API ilk orada geldi. -->
+    <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
     <!-- Kod tabanı hiçbir yerde nullable-annotation (?, !) kullanmadan yazıldığından (klasik/
          null-safety-öncesi stil - alanlar constructor/InitializeVehicleStats içinde atanıyor, WPF
          designer alanları vb.), "enable" yalnızca ~600 gürültülü CS86xx uyarısı üretiyordu, gerçek

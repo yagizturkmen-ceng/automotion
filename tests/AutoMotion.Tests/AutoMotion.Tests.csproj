@@ -4,7 +4,8 @@
     <!-- net9.0-windows + UseWPF: AutoMotion.Models katmanı WPF'ye neredeyse bağımlı değil ama
          System.Windows.Point tipini kullanıyor (bkz. GameCore.HandleTouch, TouchArea) - bu yüzden
          test projesi de WindowsBase'e erişebilmek için aynı hedef çatıyı kullanıyor. -->
-    <TargetFramework>net9.0-windows</TargetFramework>
+    <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
     <UseWPF>true</UseWPF>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>

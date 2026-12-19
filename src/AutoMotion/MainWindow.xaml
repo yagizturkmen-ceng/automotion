@@ -872,6 +872,7 @@
                     <CheckBox Name="PixelArtCheckBox" Content="{loc:Translate ui.pixel_art}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="PixelArtCheckBox_Click" ToolTip="{loc:Translate ui.pixel_art_tooltip}"/>
                     <CheckBox Name="ReduceMotionCheckBox" Content="{loc:Translate ui.hareketi_azalt}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="ReduceMotionCheckBox_Click" ToolTip="{loc:Translate ui.hareketi_azalt_tooltip}"/>
                     <CheckBox Name="RealWeatherCheckBox" Content="{loc:Translate ui.gercek_hava}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="RealWeatherCheckBox_Click" ToolTip="{loc:Translate ui.gercek_hava_tooltip}"/>
+                    <CheckBox Name="NowPlayingCheckBox" Content="{loc:Translate ui.calan_sarki}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="NowPlayingCheckBox_Click" IsChecked="True" ToolTip="{loc:Translate ui.calan_sarki_tooltip}"/>
                     <Grid Margin="0,2,0,4">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>

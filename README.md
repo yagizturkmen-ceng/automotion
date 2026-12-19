@@ -95,6 +95,7 @@ Güncel sürüm **1.1.0**.
 | **Araç paketleri** | Paylaşılabilir `pack.json` ya da `.zip` araç paketleri ve uygulama içinden paket hazırlayan düzenleyici ([ayrıntılar](#araç-paketleri)) |
 | **Eklentiler** | `Expansion` tabanlı mod mimarisi; Trafik, Ekonomi ve Görev eklentileri hazır gelir; isteğe bağlı dış DLL eklentileri ([ayrıntılar](#dış-eklentiler)) |
 | **Kalıcılık** | JSON kayıt sistemi (diske zorlanmış atomik yazım), ayarlanabilir otomatik kayıt, kayıt yönetim ekranı |
+| **Müzik** | Çalan müziğin vuruşlarında araçlar zıplar ve farlarını yakar; şarkı değişince pankartlı araç şarkının adını gösterir (Spotify, tarayıcı, Medya Oynatıcı) |
 | **Entegrasyon** | Sistem tepsisi, mini HUD widget'ı, MQTT ile IoT filo telemetrisi (Home Assistant / Mosquitto), Steamworks, komut satırı |
 | **Güncelleme** | Açılışta GitHub Releases üzerinden yeni sürüm denetimi (kapatılabilir) ve elle denetleme düğmesi |
 | **Yerelleştirme** | Türkçe, İngilizce ve Almanca arayüz, anlık dil değişimi |
@@ -105,7 +106,7 @@ Güncel sürüm **1.1.0**.
 
 | Amaç | Gerekli |
 |---|---|
-| Çalıştırma | Windows 10/11 x64 (paket .NET çalışma zamanını içinde taşır, ayrıca kurulum gerekmez) |
+| Çalıştırma | Windows 10 (1809 ve sonrası) veya 11, x64 (paket .NET çalışma zamanını içinde taşır, ayrıca kurulum gerekmez) |
 | Geliştirme | [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0), Visual Studio 2022 (17.12+) veya Rider |
 | Steam'e yükleme (isteğe bağlı) | [SteamCMD](https://developer.valvesoftware.com/wiki/SteamCMD) |
 
@@ -247,7 +248,7 @@ Self-contained ve win-x64 ayarları `AutoMotion.csproj` içinde sabittir; ek bay
 
 ```bash
 dotnet publish src/AutoMotion -c Release
-# çıktı: src/AutoMotion/bin/Release/net9.0-windows/win-x64/publish/
+# çıktı: src/AutoMotion/bin/Release/net9.0-windows10.0.19041.0/win-x64/publish/
 ```
 
 Sürüm numarası yalnızca `AutoMotion.csproj` içindeki `<Version>` değerinden okunur; kurulum aracı ve
