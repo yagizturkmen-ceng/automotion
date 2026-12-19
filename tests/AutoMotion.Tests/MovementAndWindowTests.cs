@@ -105,4 +105,15 @@ public class MovementAndWindowTests
         string summary = AutoMotion.MainWindow.SummarizeErrorLog(lines);
         Assert.StartsWith("    2 x  OverflowException", summary);
     }
+
+    [Fact]
+    public void DrawnBody_StaysInsideScreenEdge()
+    {
+        // Görsel fizik kutusundan uzun çiziliyor; kenarda çizilen gövde ekranın dışına taşmamalı.
+        var v = new Vehicle(1195, 800 - 13, "car") { ArtAspectRatio = 2.8, VelocityX = 4 };
+        v.Update(0, new List<Vehicle>(), new List<Obstacle>(), 1200, 800);
+        double right = v.EdgeSide == 0 ? v.HalfLength : v.ExtentSide; // duvara tırmandıysa gövde dik
+        Assert.True(v.X + right <= 1201, $"X={v.X} kenar={right}");
+        Assert.True(v.HalfLength > v.Width / 2.0);
+    }
 }
