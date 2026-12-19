@@ -821,6 +821,7 @@ namespace AutoMotion
 
             try { trayIcon.Visible = false; } catch (Exception caught) { ErrorLog.Write(caught, "MainWindow"); }
             try { soundEngine?.Dispose(); } catch (Exception caught) { ErrorLog.Write(caught, "MainWindow"); }
+            StopGamepadRumble();
             try { audioCapture?.StopRecording(); audioCapture?.Dispose(); } catch (Exception caught) { ErrorLog.Write(caught, "MainWindow"); }
             StopTypingPulse();
             UnregisterGlobalHotkeys();

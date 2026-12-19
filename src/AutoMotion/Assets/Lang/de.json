@@ -480,6 +480,8 @@
   "ui.otomobiller": "🚘 AUTOS",
   "ui.oyun_hud_seridi": "Spiel-HUD-Leiste",
   "ui.oyun_hud_seridi_tooltip": "Zeigt oben links Geld, Fahrzeuganzahl sowie Kraftstoff, Zustand und Tempo des gewählten Fahrzeugs",
+  "ui.oyun_kumandasi": "Gamepad",
+  "ui.oyun_kumandasi_tooltip": "Mit Xbox-Controller fahren: Trigger Gas/Bremse, linker Stick Lenkung, RB/LB Gang, A Hupe, Start fahren/stoppen",
   "ui.p_duraklat_w_basilisurt_arac_yika": "P: Pause    W (halten + ziehen): Fahrzeug waschen",
   "ui.panelden_ayir": "Panel lösen",
   "ui.panelden_ayir_bagimsiz_pencereye_cikar": "Panel lösen (in eigenes Fenster verschieben)",

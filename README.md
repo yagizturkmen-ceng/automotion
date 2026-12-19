@@ -193,6 +193,22 @@ Sürüş açıkken klavye yalnızca aracı kontrol eder.
 | `Tab` | Sıradaki araca geçer |
 | `Boşluk` / `Esc` | Sürüşü bırakır |
 
+### Oyun kumandası
+
+Xbox ya da başka bir XInput kumandası takılıysa sürüş kumandayla da yapılır (Ayarlar > Görünüm > "Oyun kumandası" ile kapatılabilir). Sürülen araç hasar alınca kumanda kısa süre titrer.
+
+| Düğme | Sonuç |
+|---|---|
+| Sağ / sol tetik | Gaz / fren ve geri |
+| Sol çubuk, yön tuşları | Yön (uçan araçlarda yükselip alçalma) |
+| `RB` / `LB` | Bir vites yukarı / aşağı |
+| `A` | Korna |
+| `Y` | Geri vites |
+| `X` | Düşük/yüksek vites aralığı |
+| `Back` | Sıradaki araca geçer |
+| `Start` | Seçili aracı sürmeye başlar / bırakır |
+| `B` | Sürüşü bırakır |
+
 ### Kapatma
 
 Uygulama yalnızca üst çubuktaki **✕** veya tepsi menüsündeki **Çıkış** ile kapanır. Alt+F4 ya da

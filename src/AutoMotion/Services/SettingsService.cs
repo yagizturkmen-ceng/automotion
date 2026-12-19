@@ -59,6 +59,9 @@ namespace AutoMotion.Services
         /// <summary>Araçları piksel sanat görünümünde çiz (arayüzün piksel yazı tipiyle uyumlu).</summary>
         public bool PixelArtVehicles { get; set; }
 
+        /// <summary>Oyun kumandasıyla (XInput) sürüş.</summary>
+        public bool GamepadEnabled { get; set; } = true;
+
         /// <summary>Hareketi azalt: sekme, sarsıntı, titreme ve far parlamaları kısılır.</summary>
         public bool ReduceMotion { get; set; }
 
