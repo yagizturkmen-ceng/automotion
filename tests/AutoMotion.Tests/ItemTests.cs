@@ -157,6 +157,6 @@ public class ItemTests
             Assert.Equal(0, new Fuel(type).Cost);
         var vehicle = new Vehicle(0, 0, "car");
         Assert.Equal(vehicle.MaxFuel, vehicle.Fuel);
-        Assert.True(vehicle.FuelConsumption < 0.1);
+        Assert.Equal(FuelRules.BaseConsumption, vehicle.FuelConsumption);
     }
 }
