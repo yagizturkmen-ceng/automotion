@@ -54,19 +54,6 @@ public class PublishAndEnduranceTests
             "RuntimeIdentifier koşulsuz tanımlanmış - normal derleme çıktısını kaydırır.");
     }
 
-    /// <summary>
-    /// steam_appid.txt yayın paketine ASLA girmemeli: Steam üzerinden başlatılan sürümde bu dosyanın
-    /// varlığı sahiplik kontrolünü atlatabilir. Eskiden bu yalnızca bir yorum satırıyla korunuyordu.
-    /// </summary>
-    [Fact]
-    public void SteamAppIdFile_IsExcludedFromPublish()
-    {
-        var block = Regex.Match(Csproj, @"<Content\s+Include=""steam_appid\.txt"">(.*?)</Content>", RegexOptions.Singleline);
-
-        Assert.True(block.Success, "steam_appid.txt Content tanımı bulunamadı.");
-        Assert.Contains("<CopyToPublishDirectory>Never</CopyToPublishDirectory>", block.Groups[1].Value);
-    }
-
     [Fact]
     public void Publish_DoesNotEmitDebugSymbols()
     {
@@ -181,15 +168,12 @@ public class PublishAndEnduranceTests
         Assert.Matches(@"<Content\s+Include=""THIRD_PARTY_NOTICES\.txt"">", Csproj);
     }
 
-    /// <summary>
-    /// Gerçek App ID alındığında İKİ yer birlikte güncellenmeli: steam_appid.txt (geliştirme) ve
-    /// SteamService.AppId (çalışma zamanı). Biri unutulursa geliştirme sürümü başka bir uygulama
-    /// olarak açılır, başarımlar yanlış uygulamaya yazılır. steam\yayinla.ps1 de aynı kontrolü yapar.
-    /// </summary>
+    /// <summary>App ID alınmadı: Steam kapalı kalır, steam_appid.txt de projede yer almaz.</summary>
     [Fact]
-    public void SteamAppId_IsTheSame_InSteamAppIdTxt_AndSteamService()
+    public void SteamStaysOff_WithoutAppId()
     {
-        string txt = File.ReadAllText(Path.Combine(RepoRoot, "AutoMotion", "steam_appid.txt")).Trim();
-        Assert.Equal(txt, AutoMotion.Services.SteamService.AppId.ToString());
+        Assert.Equal(0u, AutoMotion.Services.SteamService.AppId);
+        Assert.False(AutoMotion.Services.SteamService.HasRealAppId);
+        Assert.DoesNotContain("steam_appid.txt", Csproj);
     }
 }

@@ -21,12 +21,11 @@
 #>
 param(
     [string]$SteamUser,
-    [uint32]$AppId = 0,          # 0 = AutoMotion\steam_appid.txt'den oku
+    [uint32]$AppId = 0,          # 0 = Services\SteamService.cs içindeki AppId'yi kullan
     [uint32]$DepotId = 0,        # 0 = AppId + 1 (Steam'in varsayılan ilk depo numarası)
     [string]$SteamCmd = "steamcmd",
     [string]$Aciklama = "",
-    [switch]$SadeceDerle,        # Steam'e yüklemeden yalnızca derle + denetle
-    [switch]$TestAppIdIzinVer    # 480 (Spacewar) ile yüklemeye izin ver - yalnızca deneme için
+    [switch]$SadeceDerle         # Steam'e yüklemeden yalnızca derle + denetle
 )
 
 $ErrorActionPreference = "Stop"
@@ -43,15 +42,14 @@ $publishDir = Join-Path $root $publishRel
 function Fail($msg) { Write-Host "HATA: $msg" -ForegroundColor Red; exit 1 }
 
 # --- App ID ------------------------------------------------------------------
-if ($AppId -eq 0) {
-    $AppId = [uint32]((Get-Content (Join-Path $appDir "steam_appid.txt") -Raw).Trim())
-}
 $serviceSource = Get-Content (Join-Path $appDir "Services\SteamService.cs") -Raw
-if ($serviceSource -notmatch "AppId\s*=\s*$AppId\b") {
-    Fail "App ID $AppId, Services\SteamService.cs içindeki AppId ile aynı değil. İkisini birlikte güncelleyin."
+$codeAppId = if ($serviceSource -match "const uint AppId\s*=\s*(\d+)") { [uint32]$Matches[1] } else { [uint32]0 }
+if ($AppId -eq 0) { $AppId = $codeAppId }
+if ($AppId -ne $codeAppId) {
+    Fail "App ID $AppId, Services\SteamService.cs içindeki AppId ($codeAppId) ile aynı değil."
 }
-if ($AppId -eq 480 -and -not $SadeceDerle -and -not $TestAppIdIzinVer) {
-    Fail "App ID hâlâ 480 (Valve'ın test uygulaması Spacewar). Gerçek App ID'yi steam_appid.txt ve SteamService.AppId'ye yazın ya da -TestAppIdIzinVer kullanın."
+if ($AppId -eq 0 -and -not $SadeceDerle) {
+    Fail "Steam App ID henüz alınmadı. Steamworks'ten aldıktan sonra SteamService.AppId'ye yazın."
 }
 if ($DepotId -eq 0) { $DepotId = $AppId + 1 }
 

@@ -213,9 +213,9 @@ isteğe bağlı tekerlek ve ön parça PNG dosyalarından oluşur.
 
 Biçimin tamamı ve alan kuralları: [docs/arac-paketi.md](docs/arac-paketi.md)
 
-**Steam Atölyesi** desteği kodda hazırdır ama şu an **kapalıdır**. `SteamService.AppId` hâlâ Valve'ın
-test kimliği (480) olduğu için, gerçek App ID girilip Atölye iş ortağı panelinde açılana kadar etkin
-olmaz; yükleme düğmesi de o zaman arayüze eklenecek.
+**Steam** desteği (başarımlar, Atölye) kodda hazırdır ama şu an **kapalıdır**: Steam App ID henüz
+alınmadı (`SteamService.AppId = 0`). App ID bu sabite yazılıp Atölye iş ortağı panelinde açılana kadar
+etkin olmaz; yükleme düğmesi de o zaman arayüze eklenecek.
 
 ## Dış eklentiler
 
@@ -262,8 +262,8 @@ güncelleme denetimi de bunu kullanır. Yayın dosyaları (`AutoMotion-win-x64.z
 ```
 
 Betik yüklemeden önce paketi denetler: `steam_appid.txt` ve `.pdb` bulunmamalı, lisans bildirimleri
-ve dil dosyaları bulunmalı, `steam_api64.dll` eksikse uyarı verilir. App ID'nin `steam_appid.txt` ile
-`SteamService.AppId` içinde aynı olduğu da kontrol edilir. Parolayı SteamCMD kendisi sorar. Yükleme
+ve dil dosyaları bulunmalı, `steam_api64.dll` eksikse uyarı verilir. App ID `SteamService.AppId`'den
+okunur; henüz alınmadıysa (0) betik yalnızca `-SadeceDerle` ile çalışır. Parolayı SteamCMD kendisi sorar. Yükleme
 canlıya **alınmaz**; yayına alma Steamworks panelinden elle yapılır.
 
 ### Yeni dil eklemek

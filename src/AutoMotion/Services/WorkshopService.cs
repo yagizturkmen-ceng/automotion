@@ -42,7 +42,7 @@ namespace AutoMotion.Services
     /// <summary>
     /// Steam Atölyesi: abone olunan araç paketlerini bulur ve oyuncunun paketini yükler.
     ///
-    /// ŞU AN KAPALI: <see cref="SteamService.AppId"/> hâlâ test uygulaması (480). Gerçek App ID
+    /// ŞU AN KAPALI: <see cref="SteamService.AppId"/> henüz 0 (App ID alınmadı). Gerçek App ID
     /// girilip iş ortağı panelinde Atölye açıldığında ek kod gerekmeden çalışır:
     ///  • Okuma Steam API'si yerine Steam'in sabit klasör düzeniyle yapılır
     ///    (steamapps/common/AutoMotion → steamapps/workshop/content/&lt;AppId&gt;/&lt;öğe&gt;).
