@@ -619,6 +619,10 @@ namespace AutoMotion
                 {
                     soundEngine.PlayHorn(drivenVehicle.Type);
                 }
+                else if (e.Key == Key.T && !e.IsRepeat)
+                {
+                    ToggleTimeTrial();
+                }
                 e.Handled = true;
                 return;
             }
