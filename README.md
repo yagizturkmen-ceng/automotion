@@ -192,6 +192,7 @@ Sürüş açıkken klavye yalnızca aracı kontrol eder.
 | `R` | Geri vites |
 | `X` | Düşük/yüksek vites aralığı (destekleyen araçlarda) |
 | `H` | Korna |
+| `T` | Zamana karşı turu başlatır / bitirir: başlangıç çizgisinden uzaklaşıp geri dönünce tur biter, en iyi turu yarı saydam hayalet araç tekrar sürer |
 | `Tab` | Sıradaki araca geçer |
 | `Boşluk` / `Esc` | Sürüşü bırakır |
 

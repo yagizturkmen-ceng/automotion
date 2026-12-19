@@ -432,6 +432,7 @@ namespace AutoMotion
             expansionManager.UpdateAll(gameCore, gameCore.GameTime, RenderCanvas.ActualWidth, RenderCanvas.ActualHeight);
             CheckPomodoroCompletion();
             CheckCargoDeliveries();
+            UpdateTimeTrial();
             UpdateWpmRace();
             PublishIotTelemetryIfDue();
             CheckReminders();

@@ -77,6 +77,9 @@ namespace AutoMotion.Services
         /// <summary>Son seçilen davranış profili (calm/daily/gamer); boşsa hiçbiri.</summary>
         public string BehaviorProfile { get; set; } = "";
 
+        /// <summary>Zamana karşı turda en iyi tur ve hayalet kaydı; hiç tur yoksa null.</summary>
+        public AutoMotion.Models.BestLap BestLap { get; set; }
+
         /// <summary>Görev çubuğu üstünde şerit çizgili yol.</summary>
         public bool TaskbarRoad { get; set; }
 
