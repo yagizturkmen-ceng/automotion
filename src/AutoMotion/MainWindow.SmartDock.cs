@@ -111,7 +111,7 @@ namespace AutoMotion
 
         private void SetDockHighlight(Button button, bool on)
         {
-            if (on) button.Background = (System.Windows.Media.Brush)FindResource("AccentBrush");
+            if (on) button.SetResourceReference(BackgroundProperty, "AccentBrush"); // palet değişince güncellensin
             else button.ClearValue(BackgroundProperty);
         }
 

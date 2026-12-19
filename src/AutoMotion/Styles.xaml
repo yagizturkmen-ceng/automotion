@@ -53,6 +53,18 @@
     <SolidColorBrush x:Key="NavyPanelGradient" Color="{StaticResource DarkBgColor}"/>
     <SolidColorBrush x:Key="NeonBorderBrush" Color="{StaticResource TextBlackColor}"/>
 
+    <!-- Arayüz kişiselleştirme (bkz. Models/UiAppearance.cs, Services/AppearanceService.cs):
+         aşağıdaki değerler VARSAYILAN paletin aynısıdır. Kullanıcı palet ya da şekil seçtiğinde
+         AppearanceService bu anahtarları uygulama kaynaklarında yeniden tanımlar; arayüz onlara
+         DynamicResource ile bağlı olduğu için değişiklik yeniden başlatmadan görünür. -->
+    <SolidColorBrush x:Key="UiAccentSoftBrush" Color="#FFE66D"/>
+    <SolidColorBrush x:Key="UiHighlightBrush" Color="#3DA9FC"/>
+    <SolidColorBrush x:Key="UiSurfaceBrush" Color="#0A1626"/>
+    <SolidColorBrush x:Key="UiTextBrush" Color="#C9D6E8"/>
+    <CornerRadius x:Key="UiCornerRadius">0</CornerRadius>
+    <Thickness x:Key="UiBorderThin">2</Thickness>
+    <Thickness x:Key="UiBorderThick">3</Thickness>
+
     <!-- Gerçek 8-bit bitmap piksel font (Press Start 2P, SIL Open Font License) -
          projeye gömülü, Assets/Fonts altında. Panel başlıkları/rakamlar gibi kısa
          metinlerde kullanılır; uzun cümleler için hâlâ okunaklı gövde fontu kullanılır. -->
@@ -63,9 +75,9 @@
          aynı koyu/sarı-vurgulu, keskin köşeli, piksel fontlu temayı kullanır (varsayılan beyaz
          Windows tooltip yerine). Implicit stil - tüm ToolTip="..." tanımlı butonlara otomatik uygulanır. -->
     <Style TargetType="ToolTip">
-        <Setter Property="Foreground" Value="#FFE66D"/>
-        <Setter Property="Background" Value="#0A1626"/>
-        <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+        <Setter Property="Foreground" Value="{DynamicResource UiAccentSoftBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource UiSurfaceBrush}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource BodyFont}"/>
         <Setter Property="FontSize" Value="11"/>
         <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="Padding" Value="8,5"/>
@@ -73,7 +85,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToolTip">
-                    <Border Background="{TemplateBinding Background}" BorderBrush="{StaticResource BeykentYellowBrush}" BorderThickness="2">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{DynamicResource BeykentYellowBrush}" BorderThickness="{DynamicResource UiBorderThin}">
                         <Border.Effect>
                             <DropShadowEffect Color="#000000" BlurRadius="0" ShadowDepth="3" Opacity="1" Direction="315"/>
                         </Border.Effect>
@@ -92,18 +104,18 @@
          birleştirildi - varsayılan WPF TabControl'ün beyaz/sistem görünümü yerine, uygulamanın geri
          kalanıyla tutarlı kalın-siyah-kenarlıklı, keskin köşeli, sarı-vurgulu sekme görünümü. -->
     <Style x:Key="BeytriumTabItem" TargetType="TabItem">
-        <Setter Property="FontFamily" Value="{StaticResource PixelFont}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource PixelFont}"/>
         <Setter Property="FontSize" Value="7"/>
         <Setter Property="Padding" Value="6,6"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TabItem">
-                    <Border x:Name="tabBd" Background="#0A1626" BorderBrush="{StaticResource TextBlackBrush}" BorderThickness="2,2,2,0" Padding="{TemplateBinding Padding}">
+                    <Border x:Name="tabBd" Background="{DynamicResource UiSurfaceBrush}" BorderBrush="{DynamicResource TextBlackBrush}" BorderThickness="2,2,2,0" Padding="{TemplateBinding Padding}">
                         <ContentPresenter x:Name="tabHeader" ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center" TextBlock.Foreground="#C9D6E8"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="tabBd" Property="Background" Value="{StaticResource BeykentYellowBrush}"/>
+                            <Setter TargetName="tabBd" Property="Background" Value="{DynamicResource BeykentYellowBrush}"/>
                             <!-- Yazı rengi ContentPresenter'da yerel değer olarak verildiği için Border'a yazılan
                                  renk ona ulaşmıyordu: seçili sekmede açık gri yazı sarı zeminde okunmuyordu. -->
                             <Setter TargetName="tabHeader" Property="TextBlock.Foreground" Value="#000000"/>
@@ -126,7 +138,7 @@
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
                         <TabPanel x:Name="HeaderPanel" Grid.Row="0" IsItemsHost="True" Panel.ZIndex="1"/>
-                        <Border Grid.Row="1" Background="#0A1626" BorderBrush="{StaticResource TextBlackBrush}" BorderThickness="2">
+                        <Border Grid.Row="1" Background="{DynamicResource UiSurfaceBrush}" BorderBrush="{DynamicResource TextBlackBrush}" BorderThickness="{DynamicResource UiBorderThin}">
                             <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent"/>
                         </Border>
                     </Grid>
@@ -137,15 +149,15 @@
 
     <!-- ============ Neo-Brutalist Modern Button ============ -->
     <Style x:Key="ModernButton" TargetType="Button">
-        <Setter Property="Foreground" Value="#000000"/>
-        <Setter Property="Background" Value="{StaticResource BeykentYellowBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource TextBlackBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextBlackBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource BeykentYellowBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource TextBlackBrush}"/>
         <Setter Property="BorderThickness" Value="4"/>
         <Setter Property="Padding" Value="10,9"/>
         <Setter Property="FontSize" Value="9"/>
         <Setter Property="FontWeight" Value="ExtraBold"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="FontFamily" Value="{StaticResource PixelFont}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource PixelFont}"/>
         <Setter Property="ToolTipService.InitialShowDelay" Value="200"/>
         <Setter Property="ToolTipService.ShowDuration" Value="8000"/>
         <Setter Property="Template">
@@ -217,10 +229,10 @@
     <!-- Akıllı Dock bölüm düğmesi: ikon (Tag, Segoe MDL2 glifi) + yazı. Etkin bölümde arka plan
          sarıya döner (bkz. MainWindow.SmartDock.cs UpdateSmartDockHighlights). -->
     <Style x:Key="DockSectionButton" TargetType="Button">
-        <Setter Property="Foreground" Value="#000000"/>
-        <Setter Property="Background" Value="{StaticResource LightBgBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource TextBlackBrush}"/>
-        <Setter Property="BorderThickness" Value="2"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextBlackBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource LightBgBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource TextBlackBrush}"/>
+        <Setter Property="BorderThickness" Value="{DynamicResource UiBorderThin}"/>
         <Setter Property="Height" Value="36"/>
         <Setter Property="Margin" Value="3,0"/>
         <Setter Property="Padding" Value="8,0,10,0"/>
@@ -248,7 +260,7 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentBrush}"/>
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentBrush}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="bd" Property="RenderTransform">
@@ -266,20 +278,20 @@
     <!-- Halka menü dilimi: yuvarlak, siyah kontur ve sert gölge. Tag="danger" olan dilim (Sil) kırmızıdır
          (bkz. MainWindow.RadialMenu.cs). -->
     <Style x:Key="RadialButton" TargetType="Button">
-        <Setter Property="Foreground" Value="#000000"/>
-        <Setter Property="Background" Value="{StaticResource LightBgBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextBlackBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource LightBgBrush}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid x:Name="root">
-                        <Ellipse Fill="#000000" Margin="4,4,-4,-4"/>
-                        <Ellipse x:Name="disc" Fill="{TemplateBinding Background}" Stroke="#000000" StrokeThickness="3"/>
+                        <Ellipse Fill="{DynamicResource TextBlackBrush}" Margin="4,4,-4,-4"/>
+                        <Ellipse x:Name="disc" Fill="{TemplateBinding Background}" Stroke="{DynamicResource TextBlackBrush}" StrokeThickness="3"/>
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="disc" Property="Fill" Value="{StaticResource AccentBrush}"/>
+                            <Setter TargetName="disc" Property="Fill" Value="{DynamicResource AccentBrush}"/>
                         </Trigger>
                         <Trigger Property="Tag" Value="danger">
                             <Setter TargetName="disc" Property="Fill" Value="#E8483C"/>
@@ -299,10 +311,10 @@
     </Style>
 
     <Style x:Key="IconButton" TargetType="Button">
-        <Setter Property="Foreground" Value="#000000"/>
-        <Setter Property="Background" Value="{StaticResource BeykentBlueBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource TextBlackBrush}"/>
-        <Setter Property="BorderThickness" Value="2"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextBlackBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource BeykentBlueBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource TextBlackBrush}"/>
+        <Setter Property="BorderThickness" Value="{DynamicResource UiBorderThin}"/>
         <Setter Property="Width" Value="36"/>
         <Setter Property="Height" Value="36"/>
         <Setter Property="Margin" Value="3,0"/>
@@ -322,7 +334,7 @@
                         <Border x:Name="bd" Background="{TemplateBinding Background}" 
                                 BorderBrush="{TemplateBinding BorderBrush}" 
                                 BorderThickness="{TemplateBinding BorderThickness}" 
-                                CornerRadius="0"
+                                CornerRadius="{DynamicResource UiCornerRadius}"
                                 RenderTransformOrigin="0.5,0.5">
                             <Border.RenderTransform>
                                 <TranslateTransform x:Name="transT" X="0" Y="0"/>
@@ -383,21 +395,21 @@
     <!-- ============ Icon Button - Close (Kırmızı Arka Plan) ============ -->
     <Style x:Key="IconButtonClose" TargetType="Button" BasedOn="{StaticResource IconButton}">
         <Setter Property="Background" Value="#FF4B4B"/>
-        <Setter Property="Foreground" Value="#000000"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextBlackBrush}"/>
     </Style>
 
     <!-- ============ Neo-Brutalist ProgressBar ============ -->
     <Style x:Key="RoundedProgressBar" TargetType="ProgressBar">
         <Setter Property="Background" Value="#FFFFFF"/>
-        <Setter Property="BorderThickness" Value="3"/>
-        <Setter Property="BorderBrush" Value="#000000"/>
+        <Setter Property="BorderThickness" Value="{DynamicResource UiBorderThick}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource TextBlackBrush}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ProgressBar">
-                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="0" ClipToBounds="True">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource UiCornerRadius}" ClipToBounds="True">
                         <Grid>
-                            <Border x:Name="PART_Track" CornerRadius="0"/>
-                            <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" CornerRadius="0" HorizontalAlignment="Left"/>
+                            <Border x:Name="PART_Track" CornerRadius="{DynamicResource UiCornerRadius}"/>
+                            <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" CornerRadius="{DynamicResource UiCornerRadius}" HorizontalAlignment="Left"/>
                         </Grid>
                     </Border>
                 </ControlTemplate>
@@ -413,13 +425,13 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Slider">
                     <Grid VerticalAlignment="Center">
-                        <Border Height="10" Background="#0A1626" BorderBrush="#000000" BorderThickness="2" CornerRadius="0"/>
+                        <Border Height="10" Background="{DynamicResource UiSurfaceBrush}" BorderBrush="{DynamicResource TextBlackBrush}" BorderThickness="{DynamicResource UiBorderThin}" CornerRadius="{DynamicResource UiCornerRadius}"/>
                         <Track x:Name="PART_Track">
                             <Track.DecreaseRepeatButton>
                                 <RepeatButton Command="Slider.DecreaseLarge">
                                     <RepeatButton.Template>
                                         <ControlTemplate TargetType="RepeatButton">
-                                            <Border Height="10" Background="{StaticResource BeykentYellowBrush}" BorderBrush="#000000" BorderThickness="2,2,0,2"/>
+                                            <Border Height="10" Background="{DynamicResource BeykentYellowBrush}" BorderBrush="{DynamicResource TextBlackBrush}" BorderThickness="2,2,0,2"/>
                                         </ControlTemplate>
                                     </RepeatButton.Template>
                                 </RepeatButton>
@@ -431,7 +443,7 @@
                                 <Thumb Width="16" Height="18">
                                     <Thumb.Template>
                                         <ControlTemplate TargetType="Thumb">
-                                            <Border Background="{StaticResource BeykentYellowBrush}" BorderBrush="#000000" BorderThickness="2"/>
+                                            <Border Background="{DynamicResource BeykentYellowBrush}" BorderBrush="{DynamicResource TextBlackBrush}" BorderThickness="{DynamicResource UiBorderThin}"/>
                                         </ControlTemplate>
                                     </Thumb.Template>
                                 </Thumb>
@@ -451,8 +463,8 @@
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
                     <StackPanel Orientation="Horizontal">
-                        <Border Width="14" Height="14" Background="#0A1626" BorderBrush="#000000" BorderThickness="2" Margin="0,0,6,0">
-                            <Path Name="CheckMark" Data="M 1,5 L 4,9 L 11,1" Stroke="{StaticResource BeykentYellowBrush}" StrokeThickness="2.2"
+                        <Border Width="14" Height="14" Background="{DynamicResource UiSurfaceBrush}" BorderBrush="{DynamicResource TextBlackBrush}" BorderThickness="{DynamicResource UiBorderThin}" Margin="0,0,6,0">
+                            <Path Name="CheckMark" Data="M 1,5 L 4,9 L 11,1" Stroke="{DynamicResource BeykentYellowBrush}" StrokeThickness="2.2"
                                   StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed"/>
                         </Border>
                         <ContentPresenter VerticalAlignment="Center" Content="{TemplateBinding Content}"/>
@@ -470,8 +482,8 @@
     <!-- ============ Animated Panel (Neo-Brutalist Sert Görüntü) ============ -->
     <Style x:Key="AnimatedPanel" TargetType="Border">
         <Setter Property="BorderThickness" Value="4"/>
-        <Setter Property="BorderBrush" Value="#000000"/>
-        <Setter Property="Background" Value="{StaticResource DarkBgBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource TextBlackBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource DarkBgBrush}"/>
         <Setter Property="CornerRadius" Value="0"/>
         <Setter Property="Effect">
             <Setter.Value>
@@ -503,8 +515,8 @@
          kalabiliyordu (ör. Sürüş Modu'na girip Vites sekmesine geçildiğinde panel bomboş görünmesi). -->
     <Style x:Key="TabbedPanel" TargetType="Border">
         <Setter Property="BorderThickness" Value="4"/>
-        <Setter Property="BorderBrush" Value="#000000"/>
-        <Setter Property="Background" Value="{StaticResource DarkBgBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource TextBlackBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource DarkBgBrush}"/>
         <Setter Property="CornerRadius" Value="0"/>
         <Setter Property="Effect">
             <Setter.Value>
@@ -519,14 +531,14 @@
     <Style x:Key="HeaderText" TargetType="TextBlock" BasedOn="{StaticResource GuaranteedLineHeight}">
         <Setter Property="FontSize" Value="11"/>
         <Setter Property="FontWeight" Value="ExtraBold"/>
-        <Setter Property="Foreground" Value="#000000"/>
-        <Setter Property="FontFamily" Value="{StaticResource PixelFont}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextBlackBrush}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource PixelFont}"/>
     </Style>
 
     <Style x:Key="BodyText" TargetType="TextBlock" BasedOn="{StaticResource GuaranteedLineHeight}">
         <Setter Property="FontSize" Value="9"/>
-        <Setter Property="Foreground" Value="#000000"/>
-        <Setter Property="FontFamily" Value="{StaticResource PixelFont}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextBlackBrush}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource PixelFont}"/>
     </Style>
 
     <!-- ============ Beytrium Özel Scrollbar (Bölüm 4.4) ============ -->
@@ -534,12 +546,12 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Thumb">
-                    <Border Background="{StaticResource BeykentYellowBrush}" BorderBrush="#000000" BorderThickness="3" CornerRadius="999" Margin="2">
+                    <Border Background="{DynamicResource BeykentYellowBrush}" BorderBrush="{DynamicResource TextBlackBrush}" BorderThickness="{DynamicResource UiBorderThick}" CornerRadius="999" Margin="2">
                         <Border.Style>
                             <Style TargetType="Border">
                                 <Style.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter Property="Background" Value="{StaticResource BeykentBlueBrush}"/>
+                                        <Setter Property="Background" Value="{DynamicResource BeykentBlueBrush}"/>
                                     </Trigger>
                                 </Style.Triggers>
                             </Style>
@@ -611,7 +623,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Thumb">
-                    <Border Background="{StaticResource BeykentYellowBrush}" BorderBrush="#000000" BorderThickness="3" CornerRadius="0"
+                    <Border Background="{DynamicResource BeykentYellowBrush}" BorderBrush="{DynamicResource TextBlackBrush}" BorderThickness="{DynamicResource UiBorderThick}" CornerRadius="{DynamicResource UiCornerRadius}"
                             RenderTransformOrigin="0.5,0.5">
                         <Border.Effect>
                             <DropShadowEffect Color="#000000" BlurRadius="0" ShadowDepth="3" Opacity="1" Direction="315"/>
@@ -620,12 +632,12 @@
                             <Style TargetType="Border">
                                 <Style.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter Property="Background" Value="{StaticResource BeykentBlueBrush}"/>
+                                        <Setter Property="Background" Value="{DynamicResource BeykentBlueBrush}"/>
                                     </Trigger>
                                 </Style.Triggers>
                             </Style>
                         </Border.Style>
-                        <TextBlock Text="⠿" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16" Foreground="#000000" IsHitTestVisible="False"/>
+                        <TextBlock Text="⠿" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16" Foreground="{DynamicResource TextBlackBrush}" IsHitTestVisible="False"/>
                     </Border>
                 </ControlTemplate>
             </Setter.Value>
@@ -638,7 +650,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Slider">
                     <Grid>
-                        <Rectangle Width="6" Fill="#000000" HorizontalAlignment="Center" Margin="0,13"/>
+                        <Rectangle Width="6" Fill="{DynamicResource TextBlackBrush}" HorizontalAlignment="Center" Margin="0,13"/>
                         <Track Name="PART_Track">
                             <Track.DecreaseRepeatButton>
                                 <RepeatButton Command="Slider.IncreaseLarge" Opacity="0"/>
@@ -659,17 +671,17 @@
     <!-- Modern Glassmorphism TextBox Style -> Neo-Brutalist Input -->
     <Style x:Key="ModernTextBox" TargetType="TextBox">
         <Setter Property="Background" Value="#FFFFFF"/>
-        <Setter Property="Foreground" Value="#000000"/>
-        <Setter Property="BorderBrush" Value="#000000"/>
-        <Setter Property="BorderThickness" Value="3"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextBlackBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource TextBlackBrush}"/>
+        <Setter Property="BorderThickness" Value="{DynamicResource UiBorderThick}"/>
         <Setter Property="Padding" Value="8,5"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="Bold"/>
-        <Setter Property="CaretBrush" Value="#000000"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource TextBlackBrush}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
-                    <Border Name="Border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="0">
+                    <Border Name="Border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource UiCornerRadius}">
                         <ScrollViewer Name="PART_ContentHost" Margin="0"/>
                     </Border>
                 </ControlTemplate>
@@ -682,17 +694,17 @@
          MQTT broker parolası için (bkz. IoTTelemetryService) uygun olan PasswordBox'tır. -->
     <Style x:Key="ModernPasswordBox" TargetType="PasswordBox">
         <Setter Property="Background" Value="#FFFFFF"/>
-        <Setter Property="Foreground" Value="#000000"/>
-        <Setter Property="BorderBrush" Value="#000000"/>
-        <Setter Property="BorderThickness" Value="3"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextBlackBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource TextBlackBrush}"/>
+        <Setter Property="BorderThickness" Value="{DynamicResource UiBorderThick}"/>
         <Setter Property="Padding" Value="8,5"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="Bold"/>
-        <Setter Property="CaretBrush" Value="#000000"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource TextBlackBrush}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="PasswordBox">
-                    <Border Name="Border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="0">
+                    <Border Name="Border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource UiCornerRadius}">
                         <ScrollViewer Name="PART_ContentHost" Margin="0"/>
                     </Border>
                 </ControlTemplate>

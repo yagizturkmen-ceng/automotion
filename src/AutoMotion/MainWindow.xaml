@@ -30,7 +30,7 @@
         DragEnter="Window_DragEnter"
         Drop="Window_Drop">
 
-    <Grid UseLayoutRounding="True" SnapsToDevicePixels="True" TextElement.FontFamily="{StaticResource PixelFont}" TextOptions.TextRenderingMode="Aliased">
+    <Grid UseLayoutRounding="True" SnapsToDevicePixels="True" TextElement.FontFamily="{DynamicResource BodyFont}" TextOptions.TextRenderingMode="Aliased">
         <!-- Arka plan ızgarası: eskiden her karede ~60 ayrı Line nesnesi olarak yeniden çiziliyordu
              (144 FPS'te saniyede ~8600 nesne!). Izgara aslında sabit olduğundan artık tek bir
              döşemeli (tiled) fırçayla tek bir dikdörtgen olarak çiziliyor - tema değişmedikçe hiç
@@ -72,7 +72,7 @@
 
         <!-- Yüzer Kontrol Dock'u - ekranın üst ortasında, sürüklenebilir, kendi içine katlanabilir -->
         <StackPanel Name="DockWrapper" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,10,0,0">
-            <Border Name="DockBorder" Background="{StaticResource NavyPanelGradient}" CornerRadius="0" BorderThickness="4" BorderBrush="{StaticResource TextBlackBrush}" Padding="6,5"
+            <Border Name="DockBorder" Background="{DynamicResource NavyPanelGradient}" CornerRadius="{DynamicResource UiCornerRadius}" BorderThickness="4" BorderBrush="{DynamicResource TextBlackBrush}" Padding="6,5"
                     MouseLeftButtonDown="TopBar_MouseLeftButtonDown" Opacity="0" RenderTransformOrigin="0.5,0.5">
                 <Border.RenderTransform>
                     <TranslateTransform x:Name="DockSlideTransform" Y="-30"/>
@@ -121,8 +121,8 @@
                          tek panel o sekmede açılır, aynı düğmeye yeniden basınca kapanır. Klasik düzende
                          gizlenir (Ayarlar > Arayüz düzeni, bkz. MainWindow.SmartDock.cs). -->
                     <StackPanel Name="SmartDockBar" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Background="{StaticResource DarkBgBrush}" BorderBrush="{StaticResource TextBlackBrush}" BorderThickness="2" Padding="8,0" Height="30" Margin="0,0,6,0" VerticalAlignment="Center" IsHitTestVisible="False">
-                            <TextBlock Name="SmartDockStatsTxt" Text="$0" Foreground="{StaticResource LightBgBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <Border Background="{DynamicResource DarkBgBrush}" BorderBrush="{DynamicResource TextBlackBrush}" BorderThickness="{DynamicResource UiBorderThin}" Padding="8,0" Height="30" Margin="0,0,6,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                            <TextBlock Name="SmartDockStatsTxt" Text="$0" Foreground="{DynamicResource LightBgBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
                         </Border>
                         <Button Name="DockAddBtn" Tag="&#xE710;" Content="{loc:Translate dock.add}" Click="AddVehicleBtn_Click" Style="{StaticResource DockSectionButton}" ToolTip="{loc:Translate dock.add_tooltip}" AutomationProperties.Name="{loc:Translate dock.add}"/>
                         <Button Name="DockGarageBtn" Tag="&#xE804;" Content="{loc:Translate dock.garage}" Click="DockSection_Click" Style="{StaticResource DockSectionButton}" ToolTip="{loc:Translate dock.garage_tooltip}" AutomationProperties.Name="{loc:Translate dock.garage}"/>
@@ -134,7 +134,7 @@
                         <!-- Ortam olayları açılır kutusu: ayrı bir Popup penceresi olduğu için tıklama
                              geçirgen ana pencereden bağımsız olarak tıklanabilir. -->
                         <Popup Name="EnvironmentPopup" PlacementTarget="{Binding ElementName=DockEnvironmentBtn}" Placement="Bottom" VerticalOffset="8" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
-                            <Border Background="{StaticResource DarkBgBrush}" BorderBrush="{StaticResource TextBlackBrush}" BorderThickness="3" Padding="10" Width="240">
+                            <Border Background="{DynamicResource DarkBgBrush}" BorderBrush="{DynamicResource TextBlackBrush}" BorderThickness="{DynamicResource UiBorderThick}" Padding="10" Width="240">
                                 <StackPanel>
                                     <Button Content="{loc:Translate ui.yagmur_baslat_durdur}" Click="ToggleRainBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3"/>
                                     <Button Content="{loc:Translate ui.kar_baslat_durdur}" Click="ToggleSnowBtn_Click" Style="{StaticResource ModernButton}" Margin="0,3"/>
@@ -165,18 +165,18 @@
                         <Button Name="EffectsDensityBtn" Content="🎆" Click="EffectsDensityBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.efekt_yogunlugu_normal}" AutomationProperties.Name="{loc:Translate ui.efekt_yogunlugu_normal}"/>
                         <Button Name="DirtEffectBtn" Content="🟤" Opacity="0.4" Click="DirtEffectBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.kirlenme_efekti_kapali}" AutomationProperties.Name="{loc:Translate ui.kirlenme_efekti_kapali}"/>
 
-                        <Rectangle Width="2" Fill="#000000" Margin="4,7"/>
+                        <Rectangle Width="2" Fill="{DynamicResource TextBlackBrush}" Margin="4,7"/>
 
                         <Button Name="SaveBtn" Content="&#xE74E;" FontFamily="Segoe MDL2 Assets" Click="SaveBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.kaydet_ctrls}" AutomationProperties.Name="{loc:Translate ui.kaydet_ctrls}"/>
                         <Button Name="LoadBtn" Content="&#xE8E5;" FontFamily="Segoe MDL2 Assets" Click="LoadBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.yukle_l}" AutomationProperties.Name="{loc:Translate ui.yukle_l}"/>
 
-                        <Rectangle Width="2" Fill="#000000" Margin="4,7"/>
+                        <Rectangle Width="2" Fill="{DynamicResource TextBlackBrush}" Margin="4,7"/>
 
                         <Button Name="AddVehicleDockBtn" Content="&#xE710;" FontFamily="Segoe MDL2 Assets" Click="AddVehicleBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.arac_ekle_r}" AutomationProperties.Name="{loc:Translate ui.arac_ekle_r}"/>
                         <Button Name="ClearDockBtn" Content="&#xE74D;" FontFamily="Segoe MDL2 Assets" Click="ClearBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.temizle_c}" AutomationProperties.Name="{loc:Translate ui.temizle_c}"/>
                         <Button Name="CallVehicleDockBtn" Content="📍" Click="CallVehicleBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.secili_araci_imlece_cagir_q}" AutomationProperties.Name="{loc:Translate ui.secili_araci_imlece_cagir_q}"/>
 
-                        <Rectangle Width="2" Fill="#000000" Margin="4,7"/>
+                        <Rectangle Width="2" Fill="{DynamicResource TextBlackBrush}" Margin="4,7"/>
 
                         <Button Name="ExpansionsBtn" Content="&#xE713;" FontFamily="Segoe MDL2 Assets" Click="ExpansionsBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.eklentiler_e}" AutomationProperties.Name="{loc:Translate ui.eklentiler_e}"/>
                         <Button Name="MultiMonitorBtn" Content="🖥️" Click="ToggleMultiMonitor_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.coklu_monitor_gezinme_ac_kapat}" AutomationProperties.Name="{loc:Translate ui.coklu_monitor_gezinme_ac_kapat}"/>
@@ -186,7 +186,7 @@
                         <Button Name="PomodoroBtn" Content="🍅" Opacity="0.4" Click="PomodoroBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.25dk_odak_seansi_baslat_filo_daha}" AutomationProperties.Name="{loc:Translate ui.odak_seansi_baslat_iptal}"/>
                         <Button Name="WpmRaceBtn" Content="⌨️" Opacity="0.4" Click="WpmRaceBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.yazi_yarisi_baslat_ne_kadar_hizli}" AutomationProperties.Name="{loc:Translate ui.yazi_yarisi_baslat_iptal}"/>
 
-                        <Rectangle Width="2" Fill="#000000" Margin="4,7"/>
+                        <Rectangle Width="2" Fill="{DynamicResource TextBlackBrush}" Margin="4,7"/>
 
                         <Button Name="PanelToggleBtn" Content="📋" Click="PanelToggleBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.panelleri_gizle_goster}" AutomationProperties.Name="{loc:Translate ui.panelleri_gizle_goster}"/>
                         <Button Name="ToggleAllUIBtn" Content="👻" Click="ToggleAllUI_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.sadece_araclar_modu_tum_arayuzu_gizle}" AutomationProperties.Name="{loc:Translate ui.sadece_araclar_modu_tum_arayuzu_gizle}"/>
@@ -217,8 +217,8 @@
                          düğmelerin altına taşıyordu. DockPanel'de başlık kalan alanı doldurur ve gerekirse "…" ile kısalır. -->
                     <DockPanel LastChildFill="True" Name="StatsPanelHeader" Background="Transparent" Cursor="SizeAll" Tag="{Binding ElementName=StatsPanel}"
                                 MouseLeftButtonDown="PanelHeader_MouseLeftButtonDown" MouseMove="PanelHeader_MouseMove" MouseLeftButtonUp="PanelHeader_MouseLeftButtonUp">
-                        <TextBlock Text="⠿" FontSize="10" Foreground="#3DA9FC" Margin="0,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                        <TextBlock Text="{loc:Translate ui.istatistikler}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
+                        <TextBlock Text="⠿" FontSize="10" Foreground="{DynamicResource UiHighlightBrush}" Margin="0,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        <TextBlock Text="{loc:Translate ui.istatistikler}" FontFamily="{DynamicResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
                     </DockPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button Name="StatsCollapseBtn" Content="⏷" Click="PanelBody_Toggle" Tag="{Binding ElementName=StatsPanelBody}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.kucult_buyut}" AutomationProperties.Name="{loc:Translate ui.kucult_buyut}"/>
@@ -240,8 +240,8 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="{loc:Translate ui.araclar}" Foreground="#C9D6E8"/>
-                    <TextBlock Name="VehicleCountTxt" Text="4" FontFamily="{StaticResource PixelFont}" Grid.Column="1" Foreground="#3DA9FC" FontWeight="Bold"/>
+                    <TextBlock Text="{loc:Translate ui.araclar}" Foreground="{DynamicResource UiTextBrush}"/>
+                    <TextBlock Name="VehicleCountTxt" Text="4" FontFamily="{DynamicResource PixelFont}" Grid.Column="1" Foreground="{DynamicResource UiHighlightBrush}" FontWeight="Bold"/>
                 </Grid>
 
                 <Grid Margin="0,10">
@@ -249,8 +249,8 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="{loc:Translate ui.para}" Foreground="#C9D6E8"/>
-                    <TextBlock Name="MoneyTxt" Text="$1000" FontFamily="{StaticResource PixelFont}" Grid.Column="1" Foreground="#4ECDC4" FontWeight="Bold"/>
+                    <TextBlock Text="{loc:Translate ui.para}" Foreground="{DynamicResource UiTextBrush}"/>
+                    <TextBlock Name="MoneyTxt" Text="$1000" FontFamily="{DynamicResource PixelFont}" Grid.Column="1" Foreground="#4ECDC4" FontWeight="Bold"/>
                 </Grid>
 
                 <Grid Margin="0,10">
@@ -258,8 +258,8 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="{loc:Translate ui.esyalar}" Foreground="#C9D6E8"/>
-                    <TextBlock Name="ItemCountTxt" Text="5" FontFamily="{StaticResource PixelFont}" Grid.Column="1" Foreground="#FFE66D" FontWeight="Bold"/>
+                    <TextBlock Text="{loc:Translate ui.esyalar}" Foreground="{DynamicResource UiTextBrush}"/>
+                    <TextBlock Name="ItemCountTxt" Text="5" FontFamily="{DynamicResource PixelFont}" Grid.Column="1" Foreground="{DynamicResource UiAccentSoftBrush}" FontWeight="Bold"/>
                 </Grid>
 
                 <Grid Margin="0,10">
@@ -267,8 +267,8 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="{loc:Translate ui.toplam_mesafe}" Foreground="#C9D6E8" TextWrapping="Wrap" Margin="0,0,6,0"/>
-                    <TextBlock Name="TotalMileageTxt" Text="{loc:Translate ui.0_km}" FontFamily="{StaticResource PixelFont}" Grid.Column="1" Foreground="#95E1D3" FontWeight="Bold"/>
+                    <TextBlock Text="{loc:Translate ui.toplam_mesafe}" Foreground="{DynamicResource UiTextBrush}" TextWrapping="Wrap" Margin="0,0,6,0"/>
+                    <TextBlock Name="TotalMileageTxt" Text="{loc:Translate ui.0_km}" FontFamily="{DynamicResource PixelFont}" Grid.Column="1" Foreground="#95E1D3" FontWeight="Bold"/>
                 </Grid>
 
                 <Grid Margin="0,10">
@@ -276,7 +276,7 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="{loc:Translate ui.oto_kayit_araligi}" Foreground="#C9D6E8" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,6,0"/>
+                    <TextBlock Text="{loc:Translate ui.oto_kayit_araligi}" Foreground="{DynamicResource UiTextBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,6,0"/>
                     <ComboBox Name="AutoSaveIntervalCombo" Grid.Column="1" Width="90" SelectedIndex="1" SelectionChanged="AutoSaveIntervalCombo_SelectionChanged">
                         <ComboBoxItem Content="{loc:Translate ui.30_sn}" Tag="30"/>
                         <ComboBoxItem Content="{loc:Translate ui.60_sn}" Tag="60"/>
@@ -287,14 +287,14 @@
 
                 <Separator Margin="0,15" Background="#403DA9FC" Height="1"/>
 
-                <TextBlock Text="{loc:Translate ui.gunluk_gorevler}" FontSize="10" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,0,0,8"/>
-                <TextBlock Name="DailyStreakTxt" Foreground="#C9D6E8" FontSize="8" Margin="0,0,0,4"/>
-                <TextBlock Name="DailyGoalsTxt" Foreground="#C9D6E8" FontSize="9" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                <TextBlock Text="{loc:Translate ui.gunluk_gorevler}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource UiHighlightBrush}" Margin="0,0,0,8"/>
+                <TextBlock Name="DailyStreakTxt" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,0,0,4"/>
+                <TextBlock Name="DailyGoalsTxt" Foreground="{DynamicResource UiTextBrush}" FontSize="9" TextWrapping="Wrap" Margin="0,0,0,4"/>
 
                 <Separator Margin="0,15" Background="#403DA9FC" Height="1"/>
 
-                <TextBlock Text="{loc:Translate ui.basarimlar}" FontSize="10" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,0,0,8"/>
-                <TextBlock Name="AchievementsSummaryTxt" Text="{loc:Translate ui.0_0_kazanildi}" Foreground="#C9D6E8" FontSize="8" Margin="0,0,0,6"/>
+                <TextBlock Text="{loc:Translate ui.basarimlar}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource UiHighlightBrush}" Margin="0,0,0,8"/>
+                <TextBlock Name="AchievementsSummaryTxt" Text="{loc:Translate ui.0_0_kazanildi}" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,0,0,6"/>
                 <ItemsControl Name="AchievementsListControl">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
@@ -340,34 +340,34 @@
 
                 <Separator Margin="0,15" Background="#403DA9FC" Height="1"/>
 
-                <TextBlock Text="{loc:Translate ui.kontroller}" FontSize="10" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,15,0,10"/>
-                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.surukle_arac_tasi_firlat}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
-                <TextBlock Text="{loc:Translate ui.tik_arac_sec}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
-                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.sag_tik_esya_kullan_menu}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
-                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.shiftsurukle_bos_alan_coklu_secim}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
-                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.shiftsurukle_arac_seciliyken_rota_ciz}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
-                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.delete_secili_araci_sil}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
+                <TextBlock Text="{loc:Translate ui.kontroller}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource UiHighlightBrush}" Margin="0,15,0,10"/>
+                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.surukle_arac_tasi_firlat}" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,5"/>
+                <TextBlock Text="{loc:Translate ui.tik_arac_sec}" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,5"/>
+                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.sag_tik_esya_kullan_menu}" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,5"/>
+                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.shiftsurukle_bos_alan_coklu_secim}" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,5"/>
+                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.shiftsurukle_arac_seciliyken_rota_ciz}" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,5"/>
+                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.delete_secili_araci_sil}" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,5"/>
                 <Rectangle Height="1" Fill="#333DA9FC" Margin="0,6"/>
-                <TextBlock Text="{loc:Translate ui.r_arac_ekle}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
-                <TextBlock Text="{loc:Translate ui.c_temizle}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
-                <TextBlock Text="{loc:Translate ui.ctrls_kaydet}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
-                <TextBlock Text="{loc:Translate ui.l_yukle}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
-                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.f_yakit_doldur}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
-                <TextBlock Text="{loc:Translate ui.h_onar}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
-                <TextBlock Text="{loc:Translate ui.e_eklentiler}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
-                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.t_tema_degistir}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
-                <TextBlock Text="{loc:Translate ui.m_ses_ac_kapa}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
+                <TextBlock Text="{loc:Translate ui.r_arac_ekle}" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,5"/>
+                <TextBlock Text="{loc:Translate ui.c_temizle}" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,5"/>
+                <TextBlock Text="{loc:Translate ui.ctrls_kaydet}" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,5"/>
+                <TextBlock Text="{loc:Translate ui.l_yukle}" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,5"/>
+                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.f_yakit_doldur}" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,5"/>
+                <TextBlock Text="{loc:Translate ui.h_onar}" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,5"/>
+                <TextBlock Text="{loc:Translate ui.e_eklentiler}" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,5"/>
+                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.t_tema_degistir}" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,5"/>
+                <TextBlock Text="{loc:Translate ui.m_ses_ac_kapa}" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,5"/>
                 <Rectangle Height="1" Fill="#333DA9FC" Margin="0,6"/>
-                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.v_ucus_modu_ac_kapa_secili}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
-                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.k_kilitle_kilidi_ac_secili_arac}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
-                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.a_otomatik_hareketi_ac_kapa}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
-                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.g_tum_arayuzu_gizle}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
+                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.v_ucus_modu_ac_kapa_secili}" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,5"/>
+                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.k_kilitle_kilidi_ac_secili_arac}" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,5"/>
+                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.a_otomatik_hareketi_ac_kapa}" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,5"/>
+                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.g_tum_arayuzu_gizle}" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,5"/>
                 <Rectangle Height="1" Fill="#333DA9FC" Margin="0,6"/>
-                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.bosluk_surus_modunu_ac_kapa}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
-                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.suruste_wasd_ok_tuslari_sur_fren}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
-                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.suruste_0_9_vites_sec_x}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
-                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.suruste_h_korna_cal}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
-                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.suruste_tab_araci_degistir}" Foreground="#C9D6E8" FontSize="8" Margin="0,5"/>
+                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.bosluk_surus_modunu_ac_kapa}" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,5"/>
+                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.suruste_wasd_ok_tuslari_sur_fren}" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,5"/>
+                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.suruste_0_9_vites_sec_x}" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,5"/>
+                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.suruste_h_korna_cal}" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,5"/>
+                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.suruste_tab_araci_degistir}" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,5"/>
                 </StackPanel>
                 </ScrollViewer>
                 </StackPanel>
@@ -384,8 +384,8 @@
                     </Grid.ColumnDefinitions>
                     <DockPanel LastChildFill="True" Name="VehicleInfoPanelHeader" Background="Transparent" Cursor="SizeAll" Tag="{Binding ElementName=VehicleInfoPanel}"
                                 MouseLeftButtonDown="PanelHeader_MouseLeftButtonDown" MouseMove="PanelHeader_MouseMove" MouseLeftButtonUp="PanelHeader_MouseLeftButtonUp">
-                        <TextBlock Text="⠿" FontSize="10" Foreground="#3DA9FC" Margin="0,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                        <TextBlock Text="{loc:Translate ui.secili_arac}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
+                        <TextBlock Text="⠿" FontSize="10" Foreground="{DynamicResource UiHighlightBrush}" Margin="0,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        <TextBlock Text="{loc:Translate ui.secili_arac}" FontFamily="{DynamicResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
                     </DockPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button Name="VehicleInfoCollapseBtn" Content="⏷" Click="PanelBody_Toggle" Tag="{Binding ElementName=VehicleInfoPanelBody}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.kucult_buyut}" AutomationProperties.Name="{loc:Translate ui.kucult_buyut}"/>
@@ -401,7 +401,7 @@
                      büyümesin ve alttaki panellerin üstüne binmesin diye kaydırmalı bir alana alındı. -->
                 <ScrollViewer MaxHeight="560" VerticalScrollBarVisibility="Auto" Style="{StaticResource BeytriumScrollViewer}">
                 <StackPanel>
-                <Border Background="#12233F" BorderThickness="2" BorderBrush="#000000" CornerRadius="0" Padding="15" Margin="0,0,0,15">
+                <Border Background="#12233F" BorderThickness="{DynamicResource UiBorderThin}" BorderBrush="{DynamicResource TextBlackBrush}" CornerRadius="{DynamicResource UiCornerRadius}" Padding="15" Margin="0,0,0,15">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -412,7 +412,7 @@
                         </Grid.RowDefinitions>
 
                         <StackPanel Grid.Row="0">
-                            <TextBlock Name="VehicleTypeTxt" Text="{loc:Translate ui.araba}" FontFamily="{StaticResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="#3DA9FC"/>
+                            <TextBlock Name="VehicleTypeTxt" Text="{loc:Translate ui.araba}" FontFamily="{DynamicResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource UiHighlightBrush}"/>
                             <TextBox Name="VehicleNameBox" Style="{StaticResource ModernTextBox}" Text="{loc:Translate ui.isimsiz}" Margin="0,5,0,0" TextChanged="VehicleNameBox_TextChanged"/>
                         </StackPanel>
 
@@ -421,8 +421,8 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="{loc:Translate ui.hp}" Foreground="#C9D6E8"/>
-                            <TextBlock Name="HPTxt" Text="100/100" FontFamily="{StaticResource PixelFont}" Grid.Column="1" Foreground="#FF6B6B" FontWeight="Bold"/>
+                            <TextBlock Text="{loc:Translate ui.hp}" Foreground="{DynamicResource UiTextBrush}"/>
+                            <TextBlock Name="HPTxt" Text="100/100" FontFamily="{DynamicResource PixelFont}" Grid.Column="1" Foreground="#FF6B6B" FontWeight="Bold"/>
                         </Grid>
 
                         <ProgressBar Name="HPBar" Grid.Row="2" Height="8" Margin="0,5,0,0" Foreground="#4ECDC4" Value="100" Maximum="100" Style="{StaticResource RoundedProgressBar}"/>
@@ -432,26 +432,26 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="{loc:Translate ui.yakit}" Foreground="#C9D6E8"/>
-                            <TextBlock Name="FuelTxt" Text="70/100" FontFamily="{StaticResource PixelFont}" Grid.Column="1" Foreground="#FFE66D" FontWeight="Bold"/>
+                            <TextBlock Text="{loc:Translate ui.yakit}" Foreground="{DynamicResource UiTextBrush}"/>
+                            <TextBlock Name="FuelTxt" Text="70/100" FontFamily="{DynamicResource PixelFont}" Grid.Column="1" Foreground="{DynamicResource UiAccentSoftBrush}" FontWeight="Bold"/>
                         </Grid>
 
-                        <ProgressBar Name="FuelBar" Grid.Row="4" Height="8" Margin="0,5,0,0" Foreground="#FFE66D" Value="70" Maximum="100" Style="{StaticResource RoundedProgressBar}"/>
+                        <ProgressBar Name="FuelBar" Grid.Row="4" Height="8" Margin="0,5,0,0" Foreground="{DynamicResource UiAccentSoftBrush}" Value="70" Maximum="100" Style="{StaticResource RoundedProgressBar}"/>
                     </Grid>
                 </Border>
 
-                <TextBlock Text="{loc:Translate ui.mutluluk}" FontSize="9" Foreground="#C9D6E8" Margin="0,0,0,5"/>
+                <TextBlock Text="{loc:Translate ui.mutluluk}" FontSize="9" Foreground="{DynamicResource UiTextBrush}" Margin="0,0,0,5"/>
                 <ProgressBar Name="HappinessBar" Height="12" Foreground="#95E1D3" Value="100" Maximum="100" Margin="0,0,0,15" Style="{StaticResource RoundedProgressBar}"/>
 
-                <TextBlock Text="{loc:Translate ui.lastik_asinmasi}" FontSize="9" Foreground="#C9D6E8" Margin="0,0,0,5"/>
+                <TextBlock Text="{loc:Translate ui.lastik_asinmasi}" FontSize="9" Foreground="{DynamicResource UiTextBrush}" Margin="0,0,0,5"/>
                 <ProgressBar Name="TireWearBar" Height="12" Foreground="#FF8C42" Value="0" Maximum="100" Margin="0,0,0,15" Style="{StaticResource RoundedProgressBar}"/>
 
                 <StackPanel Name="UpgradesPanel">
-                    <TextBlock Text="{loc:Translate ui.upgradlar}" FontSize="9" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,0,0,8"/>
-                    <TextBlock Name="UpgradesTxt" Text="{loc:Translate ui.yok}" Foreground="#C9D6E8" FontSize="8" Margin="0,0,0,10"/>
+                    <TextBlock Text="{loc:Translate ui.upgradlar}" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource UiHighlightBrush}" Margin="0,0,0,8"/>
+                    <TextBlock Name="UpgradesTxt" Text="{loc:Translate ui.yok}" Foreground="{DynamicResource UiTextBrush}" FontSize="8" Margin="0,0,0,10"/>
                 </StackPanel>
 
-                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.neon_alt_isik_rengi}" FontSize="9" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,5,0,5"/>
+                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.neon_alt_isik_rengi}" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource UiHighlightBrush}" Margin="0,5,0,5"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,5">
                     <Button Content="●" FontSize="18" Foreground="#00E5FF" Click="NeonColorBtn_Click" Tag="#00E5FF" Width="32" Height="32" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.turkuaz}" AutomationProperties.Name="{loc:Translate ui.turkuaz}"/>
                     <Button Content="●" FontSize="18" Foreground="#FF007F" Click="NeonColorBtn_Click" Tag="#FF007F" Width="32" Height="32" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.neon_pembe}" AutomationProperties.Name="{loc:Translate ui.neon_pembe}"/>
@@ -460,15 +460,15 @@
                     <Button Content="●" FontSize="18" Foreground="#39FF14" Click="NeonColorBtn_Click" Tag="#39FF14" Width="32" Height="32" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.neon_yesil}" AutomationProperties.Name="{loc:Translate ui.neon_yesil}"/>
                 </StackPanel>
 
-                <TextBlock Text="{loc:Translate ui.boyut}" FontSize="9" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,10,0,5"/>
+                <TextBlock Text="{loc:Translate ui.boyut}" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource UiHighlightBrush}" Margin="0,10,0,5"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,5">
                     <Button Name="ShrinkVehicleBtn" Content="➖" Click="ShrinkVehicleBtn_Click" Width="34" Height="30" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.kucult}" AutomationProperties.Name="{loc:Translate ui.kucult}"/>
-                    <TextBlock Name="VehicleScaleTxt" Text="100%" FontFamily="{StaticResource PixelFont}" FontSize="10" Foreground="#FFFFFF" VerticalAlignment="Center" Width="48" TextAlignment="Center"/>
+                    <TextBlock Name="VehicleScaleTxt" Text="100%" FontFamily="{DynamicResource PixelFont}" FontSize="10" Foreground="#FFFFFF" VerticalAlignment="Center" Width="48" TextAlignment="Center"/>
                     <Button Name="GrowVehicleBtn" Content="➕" Click="GrowVehicleBtn_Click" Width="34" Height="30" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.buyut}" AutomationProperties.Name="{loc:Translate ui.buyut}"/>
                     <Button Name="ResetVehicleScaleBtn" Content="↺" Click="ResetVehicleScaleBtn_Click" Width="30" Height="30" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.sifirla}" AutomationProperties.Name="{loc:Translate ui.sifirla}"/>
                 </StackPanel>
 
-                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.hizli_islemler}" FontSize="9" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,10,0,5"/>
+                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.hizli_islemler}" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource UiHighlightBrush}" Margin="0,10,0,5"/>
                 <!-- WrapPanel (eski Orientation="Horizontal" StackPanel yerine): 7 buton artık panelin
                      dar genişliğine (280px) sığmıyor - StackPanel taşan butonları kırpmadan panel
                      sınırının dışına, görünmez/erişilemez şekilde taşırıyordu (bkz. kullanıcı raporu:
@@ -485,7 +485,7 @@
                 </WrapPanel>
 
                 <StackPanel Name="TrailerPanel" Visibility="Collapsed">
-                    <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.dorse_ekipman}" FontSize="9" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,10,0,5"/>
+                    <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.dorse_ekipman}" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource UiHighlightBrush}" Margin="0,10,0,5"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,5">
                         <Button Name="TrailerFlatbedBtn" Content="{loc:Translate ui.acik_kasa}" Tag="flatbed" Click="AttachTrailer_Click" Style="{StaticResource ModernButton}" FontSize="9" Padding="6,6" Margin="2"/>
                         <Button Name="TrailerTankerBtn" Content="{loc:Translate ui.tanker}" Tag="tanker" Click="AttachTrailer_Click" Style="{StaticResource ModernButton}" FontSize="9" Padding="6,6" Margin="2"/>
@@ -497,7 +497,7 @@
 
                 <Rectangle Height="1.2" Fill="#333DA9FC" Margin="0,12"/>
 
-                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.aktif_araclar}" FontSize="9" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,0,0,6"/>
+                <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.aktif_araclar}" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource UiHighlightBrush}" Margin="0,0,0,6"/>
                 <ListBox Name="VehicleListBox" Height="140" Background="#200F1A2C" BorderBrush="#333DA9FC" Foreground="#FFFFFF" SelectionChanged="VehicleListBox_SelectionChanged">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
@@ -544,8 +544,8 @@
                     </Grid.ColumnDefinitions>
                     <DockPanel LastChildFill="True" Name="GearPanelHeader" Background="Transparent" Cursor="SizeAll" Tag="{Binding ElementName=GearPanel}"
                                 MouseLeftButtonDown="PanelHeader_MouseLeftButtonDown" MouseMove="PanelHeader_MouseMove" MouseLeftButtonUp="PanelHeader_MouseLeftButtonUp">
-                        <TextBlock Text="⠿" FontSize="10" Foreground="#3DA9FC" Margin="0,0,6,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                        <TextBlock Text="{loc:Translate ui.vites}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
+                        <TextBlock Text="⠿" FontSize="10" Foreground="{DynamicResource UiHighlightBrush}" Margin="0,0,6,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        <TextBlock Text="{loc:Translate ui.vites}" FontFamily="{DynamicResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
                     </DockPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button Name="GearCollapseBtn" Content="⏷" Click="PanelBody_Toggle" Tag="{Binding ElementName=GearPanelBody}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.kucult_buyut}" AutomationProperties.Name="{loc:Translate ui.kucult_buyut}"/>
@@ -557,17 +557,17 @@
                 </Grid>
 
                 <StackPanel Name="GearPanelBody">
-                <TextBlock Name="GearVehicleNameTxt" Text="{loc:Translate ui.arac}" FontSize="10" Foreground="#C9D6E8" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                <TextBlock Name="GearVehicleNameTxt" Text="{loc:Translate ui.arac}" FontSize="10" Foreground="{DynamicResource UiTextBrush}" HorizontalAlignment="Center" Margin="0,0,0,6"/>
 
-                <Border Background="#000000" BorderThickness="2" BorderBrush="#3DA9FC" Padding="6,4" Margin="0,0,0,6" HorizontalAlignment="Center">
+                <Border Background="{DynamicResource TextBlackBrush}" BorderThickness="{DynamicResource UiBorderThin}" BorderBrush="{DynamicResource UiHighlightBrush}" Padding="6,4" Margin="0,0,0,6" HorizontalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Name="SpeedTxt" Text="0" FontFamily="{StaticResource PixelFont}" FontSize="16" FontWeight="Bold" Foreground="#FFE66D"
+                        <TextBlock Name="SpeedTxt" Text="0" FontFamily="{DynamicResource PixelFont}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource UiAccentSoftBrush}"
                                    RenderTransformOrigin="0.5,0.5">
                             <TextBlock.RenderTransform>
                                 <ScaleTransform x:Name="SpeedTxtScale" ScaleX="1" ScaleY="1"/>
                             </TextBlock.RenderTransform>
                         </TextBlock>
-                        <TextBlock Text="{loc:Translate ui.km_s}" FontSize="8" Foreground="#C9D6E8" VerticalAlignment="Bottom" Margin="2,0,0,2"/>
+                        <TextBlock Text="{loc:Translate ui.km_s}" FontSize="8" Foreground="{DynamicResource UiTextBrush}" VerticalAlignment="Bottom" Margin="2,0,0,2"/>
                     </StackPanel>
                 </Border>
 
@@ -576,18 +576,18 @@
                 <!-- Analog devir saati: ibre motorun GERÇEK devrini (Vehicle.EngineRpm) gösterir. Kadran,
                      kırmızı bölge ve birim araç türünün motoruna göre kod tarafında çizilir (bkz.
                      BuildTachometer): dizel kamyonda 3000, sportif motosiklette 15000 dev/dk biter. -->
-                <Border Background="#05090F" BorderThickness="2" BorderBrush="#1E2C40" CornerRadius="6" Padding="2" Margin="0,0,0,8" HorizontalAlignment="Center">
+                <Border Background="#05090F" BorderThickness="{DynamicResource UiBorderThin}" BorderBrush="#1E2C40" CornerRadius="6" Padding="2" Margin="0,0,0,8" HorizontalAlignment="Center">
                     <Canvas Name="TachoCanvas" Width="148" Height="84" ClipToBounds="True">
                         <Canvas Name="TachoDialCanvas" IsHitTestVisible="False"/>
                         <TextBlock Name="TachoUnitTxt" Text="" FontSize="7" Foreground="#8FA3BF" Canvas.Top="38" Width="148" TextAlignment="Center" IsHitTestVisible="False"/>
-                        <TextBlock Name="TachoRpmTxt" Text="0" FontFamily="{StaticResource PixelFont}" FontSize="8" Foreground="#C9D6E8" Canvas.Top="70" Width="148" TextAlignment="Center" IsHitTestVisible="False"/>
-                        <Ellipse Name="TachoShiftLight" Width="9" Height="9" Canvas.Left="134" Canvas.Top="4" Fill="#3A0A0A" Stroke="#000000" StrokeThickness="1" IsHitTestVisible="False"/>
+                        <TextBlock Name="TachoRpmTxt" Text="0" FontFamily="{DynamicResource PixelFont}" FontSize="8" Foreground="{DynamicResource UiTextBrush}" Canvas.Top="70" Width="148" TextAlignment="Center" IsHitTestVisible="False"/>
+                        <Ellipse Name="TachoShiftLight" Width="9" Height="9" Canvas.Left="134" Canvas.Top="4" Fill="#3A0A0A" Stroke="{DynamicResource TextBlackBrush}" StrokeThickness="1" IsHitTestVisible="False"/>
                         <Line Name="TachoNeedle" X1="74" Y1="62" X2="74" Y2="14" Stroke="#FF5A3C" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Triangle" IsHitTestVisible="False">
                             <Line.RenderTransform>
                                 <RotateTransform x:Name="TachoNeedleRotate" Angle="-110" CenterX="74" CenterY="62"/>
                             </Line.RenderTransform>
                         </Line>
-                        <Ellipse Width="10" Height="10" Canvas.Left="69" Canvas.Top="57" Fill="#2A3F5F" Stroke="#000000" StrokeThickness="1" IsHitTestVisible="False"/>
+                        <Ellipse Width="10" Height="10" Canvas.Left="69" Canvas.Top="57" Fill="#2A3F5F" Stroke="{DynamicResource TextBlackBrush}" StrokeThickness="1" IsHitTestVisible="False"/>
                     </Canvas>
                 </Border>
 
@@ -603,8 +603,8 @@
                     <Canvas.RenderTransform>
                         <RotateTransform x:Name="SteeringWheelRotate" Angle="0" CenterX="23" CenterY="23"/>
                     </Canvas.RenderTransform>
-                    <Ellipse Width="46" Height="46" Stroke="#556B8C" StrokeThickness="4" Fill="#0A1626"/>
-                    <Line X1="23" Y1="4" X2="23" Y2="23" Stroke="#FFE66D" StrokeThickness="3" StrokeStartLineCap="Round"/>
+                    <Ellipse Width="46" Height="46" Stroke="#556B8C" StrokeThickness="4" Fill="{DynamicResource UiSurfaceBrush}"/>
+                    <Line X1="23" Y1="4" X2="23" Y2="23" Stroke="{DynamicResource UiAccentSoftBrush}" StrokeThickness="3" StrokeStartLineCap="Round"/>
                     <Line X1="6" Y1="30" X2="23" Y2="23" Stroke="#556B8C" StrokeThickness="3" StrokeStartLineCap="Round"/>
                     <Line X1="40" Y1="30" X2="23" Y2="23" Stroke="#556B8C" StrokeThickness="3" StrokeStartLineCap="Round"/>
                     <Ellipse Width="10" Height="10" Canvas.Left="18" Canvas.Top="18" Fill="#556B8C"/>
@@ -613,7 +613,7 @@
                 <!-- Gerçekçi H-pattern vites kolu: fare ile sürüklenen 3D görünümlü bir topuz,
                      metal bir H-yuvası üzerinde vites konumlarına oturur. Sürükleme bırakıldığında
                      en yakın geçerli vitese "klik" hissiyle kilitlenir. -->
-                <Border Name="GearShifterFrame" Background="#0A1626" BorderThickness="2" BorderBrush="#000000" CornerRadius="4" Padding="4" HorizontalAlignment="Center">
+                <Border Name="GearShifterFrame" Background="{DynamicResource UiSurfaceBrush}" BorderThickness="{DynamicResource UiBorderThin}" BorderBrush="{DynamicResource TextBlackBrush}" CornerRadius="4" Padding="4" HorizontalAlignment="Center">
                     <Canvas Name="GearShifterCanvas" Width="155" Height="150" Background="Transparent">
                         <!-- Şanzıman türüne göre değişen gövde: H-plakası, kamyon menzil plakası, traktör
                              kutusu, motosiklet ayak pedalı, bisiklet kolu, tren gaz kadranı ya da helikopter
@@ -639,14 +639,14 @@
                              içinde çağrılıyor) YENİDEN çizilir - topuz H-yuvasında nereye giderse gitsin
                              (animasyonla kayarken, sürüklenirken, salınırken) kol onu takip edip eğilir.
                              Knob'un ALTINDA kalması için Z-sırası burada, Ellipse'ten ÖNCE. -->
-                        <Ellipse Name="GearBootBase" Width="34" Height="14" Canvas.Left="33" Canvas.Top="135" Fill="#0A0F18" Stroke="#000000" StrokeThickness="1.5"/>
+                        <Ellipse Name="GearBootBase" Width="34" Height="14" Canvas.Left="33" Canvas.Top="135" Fill="#0A0F18" Stroke="{DynamicResource TextBlackBrush}" StrokeThickness="1.5"/>
                         <!-- Kauçuk körük: kol eğildikçe tabandan kola doğru daralan kısmı her karede yeniden
                              hesaplanır (bkz. SyncGearShaftLine). Yalnızca H tipi şanzımanlarda görünür. -->
-                        <Polygon Name="GearBootPath" Fill="#141A24" Stroke="#000000" StrokeThickness="1" IsHitTestVisible="False"
+                        <Polygon Name="GearBootPath" Fill="#141A24" Stroke="{DynamicResource TextBlackBrush}" StrokeThickness="1" IsHitTestVisible="False"
                                  Points="35,142 65,142 54,110 46,110"/>
-                        <Line Name="GearShaftLineShadow" X1="50" Y1="72" X2="50" Y2="140" Stroke="#000000" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Opacity="0.35" IsHitTestVisible="False"/>
+                        <Line Name="GearShaftLineShadow" X1="50" Y1="72" X2="50" Y2="140" Stroke="{DynamicResource TextBlackBrush}" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Opacity="0.35" IsHitTestVisible="False"/>
                         <Line Name="GearShaftLine" X1="50" Y1="72" X2="50" Y2="140" Stroke="#7C8CA6" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" IsHitTestVisible="False"/>
-                        <Line Name="GearShaftHighlight" X1="48.5" Y1="74" X2="48.5" Y2="136" Stroke="#C9D6E8" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Opacity="0.5" IsHitTestVisible="False"/>
+                        <Line Name="GearShaftHighlight" X1="48.5" Y1="74" X2="48.5" Y2="136" Stroke="{DynamicResource UiTextBrush}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Opacity="0.5" IsHitTestVisible="False"/>
 
                         <!-- Vites topuzu: şekli ve rengi şanzıman türüne göre kod tarafında değişir (yuvarlak
                              deri topuz, menzil dilli kamyon topuzu, kauçuk ayak pedalı, tren gaz kolu sapı...). -->
@@ -661,7 +661,7 @@
                             <Grid.Effect>
                                 <DropShadowEffect Color="#000000" BlurRadius="8" ShadowDepth="2" Opacity="0.6"/>
                             </Grid.Effect>
-                            <Border Name="GearKnobBody" CornerRadius="13" BorderBrush="#000000" BorderThickness="1">
+                            <Border Name="GearKnobBody" CornerRadius="13" BorderBrush="{DynamicResource TextBlackBrush}" BorderThickness="1">
                                 <Border.Background>
                                     <RadialGradientBrush GradientOrigin="0.35,0.3" Center="0.4,0.35" RadiusX="0.8" RadiusY="0.8">
                                         <GradientStop Color="#FFE66D" Offset="0"/>
@@ -672,21 +672,21 @@
                             </Border>
                             <!-- Kamyon topuzunun yanındaki menzil (Düşük/Yüksek) dili -->
                             <Border Name="GearKnobRangeTab" Width="6" Height="12" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="-3,0,0,0"
-                                    CornerRadius="2" Background="#FBCA1F" BorderBrush="#000000" BorderThickness="1" Visibility="Collapsed"/>
+                                    CornerRadius="2" Background="{DynamicResource BeykentYellowBrush}" BorderBrush="{DynamicResource TextBlackBrush}" BorderThickness="1" Visibility="Collapsed"/>
                         </Grid>
                     </Canvas>
                 </Border>
 
-                <TextBlock Name="GearCurrentTxt" Text="{loc:Translate ui.vites_1}" FontSize="9" Foreground="#FFE66D" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,10,0,4"
+                <TextBlock Name="GearCurrentTxt" Text="{loc:Translate ui.vites_1}" FontSize="9" Foreground="{DynamicResource UiAccentSoftBrush}" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,10,0,4"
                            RenderTransformOrigin="0.5,0.5">
                     <TextBlock.RenderTransform>
                         <ScaleTransform x:Name="GearCurrentTxtScale" ScaleX="1" ScaleY="1"/>
                     </TextBlock.RenderTransform>
                 </TextBlock>
-                <TextBlock Text="{loc:Translate ui.wasd_ok_sur}" FontSize="7" Foreground="#C9D6E8" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,4,0,0"/>
-                <TextBlock Text="{loc:Translate ui.q_e_vites_r_geri}" FontSize="7" Foreground="#C9D6E8" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,4,0,0"/>
-                <TextBlock Text="{loc:Translate ui.h_korna_tab_degistir}" FontSize="7" Foreground="#C9D6E8" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center"/>
-                <TextBlock Text="{loc:Translate ui.bosluk_cik}" FontSize="7" Foreground="#C9D6E8" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center"/>
+                <TextBlock Text="{loc:Translate ui.wasd_ok_sur}" FontSize="7" Foreground="{DynamicResource UiTextBrush}" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                <TextBlock Text="{loc:Translate ui.q_e_vites_r_geri}" FontSize="7" Foreground="{DynamicResource UiTextBrush}" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                <TextBlock Text="{loc:Translate ui.h_korna_tab_degistir}" FontSize="7" Foreground="{DynamicResource UiTextBrush}" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center"/>
+                <TextBlock Text="{loc:Translate ui.bosluk_cik}" FontSize="7" Foreground="{DynamicResource UiTextBrush}" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center"/>
                 </StackPanel>
             </StackPanel>
         </Border>
@@ -701,8 +701,8 @@
                     </Grid.ColumnDefinitions>
                     <DockPanel LastChildFill="True" Name="ItemShopPanelHeader" Background="Transparent" Cursor="SizeAll" Tag="{Binding ElementName=ItemShopPanel}"
                                 MouseLeftButtonDown="PanelHeader_MouseLeftButtonDown" MouseMove="PanelHeader_MouseMove" MouseLeftButtonUp="PanelHeader_MouseLeftButtonUp">
-                        <TextBlock Text="⠿" FontSize="10" Foreground="#3DA9FC" Margin="0,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                        <TextBlock Text="{loc:Translate ui.esyalar_2}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
+                        <TextBlock Text="⠿" FontSize="10" Foreground="{DynamicResource UiHighlightBrush}" Margin="0,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        <TextBlock Text="{loc:Translate ui.esyalar_2}" FontFamily="{DynamicResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
                     </DockPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button Name="ItemShopCollapseBtn" Content="⏵" Click="PanelBody_Toggle" Tag="{Binding ElementName=ItemShopPanelBody}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.kucult_buyut}" AutomationProperties.Name="{loc:Translate ui.kucult_buyut}"/>
@@ -720,11 +720,11 @@
                     <ItemsControl Name="ItemsListControl">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="#12233F" BorderThickness="2" BorderBrush="#000000" CornerRadius="0" Padding="10" Margin="0,0,10,10" Width="150">
+                                <Border Background="#12233F" BorderThickness="{DynamicResource UiBorderThin}" BorderBrush="{DynamicResource TextBlackBrush}" CornerRadius="{DynamicResource UiCornerRadius}" Padding="10" Margin="0,0,10,10" Width="150">
                                     <StackPanel>
                                         <TextBlock Text="{Binding Icon}" FontSize="24" HorizontalAlignment="Center"/>
                                         <TextBlock Text="{Binding Name}" FontSize="8" Foreground="#FFFFFF" TextWrapping="Wrap" Margin="0,5,0,0"/>
-                                        <TextBlock Text="{Binding Description}" FontSize="9" Foreground="#C9D6E8" Margin="0,3,0,0"/>
+                                        <TextBlock Text="{Binding Description}" FontSize="9" Foreground="{DynamicResource UiTextBrush}" Margin="0,3,0,0"/>
                                         <Button Content="{loc:Translate ui.kullan}" Tag="{Binding}" Click="UseItemBtn_Click" Style="{StaticResource ModernButton}" FontSize="9" Padding="4,4" Margin="0,6,0,0"/>
                                     </StackPanel>
                                 </Border>
@@ -751,8 +751,8 @@
                     </Grid.ColumnDefinitions>
                     <DockPanel LastChildFill="True" Name="QuickActionsPanelHeader" Background="Transparent" Cursor="SizeAll" Tag="{Binding ElementName=QuickActionsPanel}"
                                 MouseLeftButtonDown="PanelHeader_MouseLeftButtonDown" MouseMove="PanelHeader_MouseMove" MouseLeftButtonUp="PanelHeader_MouseLeftButtonUp">
-                        <TextBlock Text="⠿" FontSize="10" Foreground="#3DA9FC" Margin="0,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                        <TextBlock Text="{loc:Translate ui.hizli_islemler_2}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
+                        <TextBlock Text="⠿" FontSize="10" Foreground="{DynamicResource UiHighlightBrush}" Margin="0,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        <TextBlock Text="{loc:Translate ui.hizli_islemler_2}" FontFamily="{DynamicResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
                     </DockPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button Name="QuickActionsCollapseBtn" Content="⏵" Click="PanelBody_Toggle" Tag="{Binding ElementName=QuickActionsScrollViewer}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.kucult_buyut}" AutomationProperties.Name="{loc:Translate ui.kucult_buyut}"/>
@@ -773,7 +773,7 @@
 
                 <Rectangle Height="1.2" Fill="#333DA9FC" Margin="0,7"/>
 
-                <TextBlock Text="{loc:Translate ui.magaza}" FontFamily="{StaticResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="#fbca1f" Margin="0,0,0,5"/>
+                <TextBlock Text="{loc:Translate ui.magaza}" FontFamily="{DynamicResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BeykentYellowBrush}" Margin="0,0,0,5"/>
                 <Grid Margin="0,2">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -784,24 +784,24 @@
                 </Grid>
                 <TextBlock Text="{loc:Translate ui.yukseltmeler}" FontSize="9" Foreground="#889" Margin="1,4,0,2"/>
                 <UniformGrid Columns="2" Margin="0,0,0,3">
-                    <Button Content="🚀 $100" Click="BuyUpgradeBtn_Click" Tag="speed" Style="{StaticResource ModernButton}" FontSize="8" BorderThickness="2" Padding="2,5" Margin="1" ToolTip="{loc:Translate ui.hiz_upgradi_20}"/>
-                    <Button Content="⚡ $80" Click="BuyUpgradeBtn_Click" Tag="acceleration" Style="{StaticResource ModernButton}" FontSize="8" BorderThickness="2" Padding="2,5" Margin="1" ToolTip="{loc:Translate ui.hizlanma_upgradi_15}"/>
-                    <Button Content="💚 $60" Click="BuyUpgradeBtn_Click" Tag="efficiency" Style="{StaticResource ModernButton}" FontSize="8" BorderThickness="2" Padding="2,5" Margin="1" ToolTip="{loc:Translate ui.verimlilik_upgradi_25}"/>
-                    <Button Content="💪 $90" Click="BuyUpgradeBtn_Click" Tag="durability" Style="{StaticResource ModernButton}" FontSize="8" BorderThickness="2" Padding="2,5" Margin="1" ToolTip="{loc:Translate ui.dayaniklilik_upgradi_30}"/>
+                    <Button Content="🚀 $100" Click="BuyUpgradeBtn_Click" Tag="speed" Style="{StaticResource ModernButton}" FontSize="8" BorderThickness="{DynamicResource UiBorderThin}" Padding="2,5" Margin="1" ToolTip="{loc:Translate ui.hiz_upgradi_20}"/>
+                    <Button Content="⚡ $80" Click="BuyUpgradeBtn_Click" Tag="acceleration" Style="{StaticResource ModernButton}" FontSize="8" BorderThickness="{DynamicResource UiBorderThin}" Padding="2,5" Margin="1" ToolTip="{loc:Translate ui.hizlanma_upgradi_15}"/>
+                    <Button Content="💚 $60" Click="BuyUpgradeBtn_Click" Tag="efficiency" Style="{StaticResource ModernButton}" FontSize="8" BorderThickness="{DynamicResource UiBorderThin}" Padding="2,5" Margin="1" ToolTip="{loc:Translate ui.verimlilik_upgradi_25}"/>
+                    <Button Content="💪 $90" Click="BuyUpgradeBtn_Click" Tag="durability" Style="{StaticResource ModernButton}" FontSize="8" BorderThickness="{DynamicResource UiBorderThin}" Padding="2,5" Margin="1" ToolTip="{loc:Translate ui.dayaniklilik_upgradi_30}"/>
                 </UniformGrid>
                 <TextBlock Text="{loc:Translate ui.dekorasyonlar}" FontSize="9" Foreground="#889" Margin="1,4,0,2"/>
                 <UniformGrid Columns="2" Margin="0,0,0,3">
-                    <Button Content="🎨 $20" Click="BuyDecorationBtn_Click" Tag="paint" Style="{StaticResource ModernButton}" FontSize="8" BorderThickness="2" Padding="2,5" Margin="1" ToolTip="{loc:Translate ui.boya}"/>
-                    <Button Content="✨ $15" Click="BuyDecorationBtn_Click" Tag="sticker" Style="{StaticResource ModernButton}" FontSize="8" BorderThickness="2" Padding="2,5" Margin="1" ToolTip="{loc:Translate ui.sticker_rozet}"/>
-                    <Button Content="🏎️ $50" Click="BuyDecorationBtn_Click" Tag="spoiler" Style="{StaticResource ModernButton}" FontSize="8" BorderThickness="2" Padding="2,5" Margin="1" ToolTip="{loc:Translate ui.spoiler}"/>
-                    <Button Content="💡 $40" Click="BuyDecorationBtn_Click" Tag="lights" Style="{StaticResource ModernButton}" FontSize="8" BorderThickness="2" Padding="2,5" Margin="1" ToolTip="{loc:Translate ui.led_isik_guclu_glow}"/>
+                    <Button Content="🎨 $20" Click="BuyDecorationBtn_Click" Tag="paint" Style="{StaticResource ModernButton}" FontSize="8" BorderThickness="{DynamicResource UiBorderThin}" Padding="2,5" Margin="1" ToolTip="{loc:Translate ui.boya}"/>
+                    <Button Content="✨ $15" Click="BuyDecorationBtn_Click" Tag="sticker" Style="{StaticResource ModernButton}" FontSize="8" BorderThickness="{DynamicResource UiBorderThin}" Padding="2,5" Margin="1" ToolTip="{loc:Translate ui.sticker_rozet}"/>
+                    <Button Content="🏎️ $50" Click="BuyDecorationBtn_Click" Tag="spoiler" Style="{StaticResource ModernButton}" FontSize="8" BorderThickness="{DynamicResource UiBorderThin}" Padding="2,5" Margin="1" ToolTip="{loc:Translate ui.spoiler}"/>
+                    <Button Content="💡 $40" Click="BuyDecorationBtn_Click" Tag="lights" Style="{StaticResource ModernButton}" FontSize="8" BorderThickness="{DynamicResource UiBorderThin}" Padding="2,5" Margin="1" ToolTip="{loc:Translate ui.led_isik_guclu_glow}"/>
                 </UniformGrid>
 
                 <Rectangle Height="1.2" Fill="#333DA9FC" Margin="0,7"/>
 
                 <!-- Ayarlar: kirlenme/yakıt gibi genel oyun çarpanları - varsayılan olarak katlı. -->
                 <Grid Margin="0,0,0,4">
-                    <TextBlock Text="{loc:Translate ui.ayarlar}" FontFamily="{StaticResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="#fbca1f"/>
+                    <TextBlock Text="{loc:Translate ui.ayarlar}" FontFamily="{DynamicResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BeykentYellowBrush}"/>
                     <Button Name="SettingsToggleBtn" Content="⏵" Click="PanelBody_Toggle" Tag="{Binding ElementName=SettingsBody}" Style="{StaticResource IconButton}" Width="22" Height="22" HorizontalAlignment="Right" ToolTip="{loc:Translate ui.ac_kapa}" AutomationProperties.Name="{loc:Translate ui.ac_kapa}"/>
                 </Grid>
                 <StackPanel Name="SettingsBody" Visibility="Collapsed">
@@ -869,6 +869,7 @@
                     <Slider Name="SfxVolumeSlider" Style="{StaticResource ThemedSlider}" Minimum="0" Maximum="1" Value="0.85" SmallChange="0.05" LargeChange="0.1" ValueChanged="SfxVolumeSlider_ValueChanged" ToolTip="{loc:Translate ui.motor_korna_carpisma_gibi_efektler}" AutomationProperties.Name="{loc:Translate ui.efekt_sesi}"/>
 
                     <TextBlock Text="{loc:Translate ui.gorunum}" Style="{StaticResource SettingLabel}" Margin="1,10,0,2" Foreground="#AAB"/>
+                    <Button Name="AppearanceStudioBtn" Content="{loc:Translate ui.arayuz_kisisellestir}" Style="{StaticResource ModernButton}" FontSize="10" Padding="8,3" Margin="0,4,0,2" HorizontalAlignment="Left" Click="AppearanceStudioBtn_Click" ToolTip="{loc:Translate ui.arayuz_kisisellestir_t}" AutomationProperties.Name="{loc:Translate ui.arayuz_kisisellestir}"/>
                     <CheckBox Name="DirtEffectCheckBox" Content="{loc:Translate ui.kirlenme_efekti}" Foreground="#CCD" FontSize="10" Margin="0,8,0,3" Click="DirtEffectCheckBox_Click" ToolTip="{loc:Translate ui.arac_govdesinde_kirlilik_arttikca_camur_lekesi}"/>
                     <CheckBox Name="CollisionFxCheckBox" Content="{loc:Translate ui.carpisma_efekti}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="CollisionFxCheckBox_Click" IsChecked="True"/>
                     <CheckBox Name="TaskbarRoadCheckBox" Content="{loc:Translate ui.gorev_cubugu_yolu}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="TaskbarRoadCheckBox_Click"/>
@@ -931,7 +932,7 @@
                 <!-- Ortam/olay butonları (8 tane) varsayılan olarak katlı - panel her zaman uzun
                      ve dağınık durmasın diye. İhtiyaç oldukça tek tıkla açılabiliyor. -->
                 <Grid Margin="0,0,0,4">
-                    <TextBlock Text="{loc:Translate ui.ortam_amp_olaylar}" FontFamily="{StaticResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="#fbca1f"/>
+                    <TextBlock Text="{loc:Translate ui.ortam_amp_olaylar}" FontFamily="{DynamicResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BeykentYellowBrush}"/>
                     <Button Name="EnvironmentEventsToggleBtn" Content="⏵" Click="PanelBody_Toggle" Tag="{Binding ElementName=EnvironmentEventsBody}" Style="{StaticResource IconButton}" Width="22" Height="22" HorizontalAlignment="Right" ToolTip="{loc:Translate ui.ac_kapa}" AutomationProperties.Name="{loc:Translate ui.ac_kapa}"/>
                 </Grid>
                 <StackPanel Name="EnvironmentEventsBody" Visibility="Collapsed">
@@ -969,8 +970,8 @@
                     </Grid.ColumnDefinitions>
                     <DockPanel LastChildFill="True" Name="ExpansionsPanelHeader" Background="Transparent" Cursor="SizeAll" Tag="{Binding ElementName=ExpansionsPanel}"
                                 MouseLeftButtonDown="PanelHeader_MouseLeftButtonDown" MouseMove="PanelHeader_MouseMove" MouseLeftButtonUp="PanelHeader_MouseLeftButtonUp">
-                        <TextBlock Text="⠿" FontSize="10" Foreground="#3DA9FC" Margin="0,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                        <TextBlock Text="{loc:Translate ui.eklentiler}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
+                        <TextBlock Text="⠿" FontSize="10" Foreground="{DynamicResource UiHighlightBrush}" Margin="0,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        <TextBlock Text="{loc:Translate ui.eklentiler}" FontFamily="{DynamicResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
                     </DockPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button Name="ExpansionsScaleDownBtn" Content="➖" Click="PanelScaleDown_Click" Tag="{Binding ElementName=ExpansionsPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.paneli_kucult}" AutomationProperties.Name="{loc:Translate ui.paneli_kucult}"/>
@@ -980,12 +981,12 @@
                     </StackPanel>
                 </Grid>
 
-                <TextBlock Text="{loc:Translate ui.araclara_ekstra_davranislar_ozellikler_ekler_sonradan}" FontSize="10" Foreground="#C9D6E8" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                <TextBlock Text="{loc:Translate ui.araclara_ekstra_davranislar_ozellikler_ekler_sonradan}" FontSize="10" Foreground="{DynamicResource UiTextBrush}" TextWrapping="Wrap" Margin="0,0,0,10"/>
 
                 <ItemsControl Name="ExpansionsListControl">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Background="#12233F" BorderThickness="2" BorderBrush="#000000" CornerRadius="0" Padding="12" Margin="0,0,0,8">
+                            <Border Background="#12233F" BorderThickness="{DynamicResource UiBorderThin}" BorderBrush="{DynamicResource TextBlackBrush}" CornerRadius="{DynamicResource UiCornerRadius}" Padding="12" Margin="0,0,0,8">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto"/>
@@ -1003,7 +1004,7 @@
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding Name}" FontSize="10" FontWeight="Bold" Foreground="#FFFFFF"
                                                    TextWrapping="Wrap"/>
-                                        <TextBlock Text="{Binding Description}" FontSize="10" Foreground="#C9D6E8" TextWrapping="Wrap"
+                                        <TextBlock Text="{Binding Description}" FontSize="10" Foreground="{DynamicResource UiTextBrush}" TextWrapping="Wrap"
                                                    Margin="0,4,0,0"/>
                                     </StackPanel>
 
@@ -1015,15 +1016,15 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <Rectangle Height="2" Fill="#000000" Margin="0,12,0,10"/>
+                <Rectangle Height="2" Fill="{DynamicResource TextBlackBrush}" Margin="0,12,0,10"/>
 
                 <!-- IoT/MQTT Telemetri Yayını: isteğe bağlı, varsayılan kapalı. Kullanıcının kendi
                      MQTT broker'ına (ör. yerel Home Assistant/Mosquitto) filo telemetrisi yayınlar.
                      Gerçek bir donanım/broker gerektirdiğinden ve bu ortamda test edilecek fiziksel
                      bir broker bulunmadığından, bağlantı/yayın hataları sessizce ele alınır (bkz.
                      Services/IoTTelemetryService.cs) - başarısızlık oyunun geri kalanını etkilemez. -->
-                <TextBlock Text="{loc:Translate ui.iot_mqtt_telemetri_deneysel}" FontSize="10" FontWeight="Bold" Foreground="#3DA9FC" TextWrapping="Wrap" Margin="0,0,0,8"/>
-                <TextBlock Text="{loc:Translate ui.filo_verisini_arac_sayisi_para_mesafe}" FontSize="9" Foreground="#C9D6E8" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                <TextBlock Text="{loc:Translate ui.iot_mqtt_telemetri_deneysel}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource UiHighlightBrush}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                <TextBlock Text="{loc:Translate ui.filo_verisini_arac_sayisi_para_mesafe}" FontSize="9" Foreground="{DynamicResource UiTextBrush}" TextWrapping="Wrap" Margin="0,0,0,10"/>
                 <TextBox Name="IoTBrokerBox" Text="{loc:Translate ui.localhost_1883}" Style="{StaticResource ModernTextBox}" FontSize="10" Margin="0,0,0,6"
                          ToolTip="{loc:Translate ui.iot_broker_ipucu}"/>
                 <TextBox Name="IoTTopicBox" Text="{loc:Translate ui.automotion_telemetry}" Style="{StaticResource ModernTextBox}" FontSize="10" Margin="0,0,0,6"/>
@@ -1049,7 +1050,7 @@
                              ToolTip="{loc:Translate ui.iot_parola_ipucu}" AutomationProperties.Name="{loc:Translate ui.iot_parola}"/>
 
                 <Button Name="IoTConnectBtn" Content="{loc:Translate ui.baglan}" Click="IoTConnectBtn_Click" Style="{StaticResource ModernButton}" HorizontalAlignment="Stretch" Margin="0,0,0,6"/>
-                <TextBlock Name="IoTStatusTxt" Text="{loc:Translate ui.bagli_degil}" FontSize="9" Foreground="#C9D6E8" TextWrapping="Wrap"/>
+                <TextBlock Name="IoTStatusTxt" Text="{loc:Translate ui.bagli_degil}" FontSize="9" Foreground="{DynamicResource UiTextBrush}" TextWrapping="Wrap"/>
             </StackPanel>
         </Border>
 
@@ -1068,8 +1069,8 @@
                     </Grid.ColumnDefinitions>
                     <DockPanel LastChildFill="True" Name="MasterPanelHeader" Background="Transparent" Cursor="SizeAll" Tag="{Binding ElementName=MasterPanel}"
                                 MouseLeftButtonDown="PanelHeader_MouseLeftButtonDown" MouseMove="PanelHeader_MouseMove" MouseLeftButtonUp="PanelHeader_MouseLeftButtonUp">
-                        <TextBlock Text="⠿" FontSize="10" Foreground="#3DA9FC" Margin="0,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                        <TextBlock Text="{loc:Translate ui.paneller}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
+                        <TextBlock Text="⠿" FontSize="10" Foreground="{DynamicResource UiHighlightBrush}" Margin="0,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        <TextBlock Text="{loc:Translate ui.paneller}" FontFamily="{DynamicResource PixelFont}" FontSize="8" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
                     </DockPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button Name="MasterScaleDownBtn" Content="➖" Click="PanelScaleDown_Click" Tag="{Binding ElementName=MasterPanel}" Style="{StaticResource IconButton}" Width="18" Height="18" Margin="0,0" FontSize="10" ToolTip="{loc:Translate ui.paneli_kucult}" AutomationProperties.Name="{loc:Translate ui.paneli_kucult}"/>
@@ -1095,28 +1096,28 @@
              hız bilgisi. Tıklamaları geçirir, masaüstü kullanımını engellemez. Ayarlar > Görünüm'den
              açılıp kapanır (bkz. MainWindow.GameHud.cs). -->
         <Border Name="GameHudStrip" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,10,0,0" Padding="10,6"
-                Background="#E6152028" BorderBrush="#000000" BorderThickness="3" IsHitTestVisible="False" Visibility="Collapsed">
+                Background="#E6152028" BorderBrush="{DynamicResource TextBlackBrush}" BorderThickness="{DynamicResource UiBorderThick}" IsHitTestVisible="False" Visibility="Collapsed">
             <StackPanel>
             <StackPanel Orientation="Horizontal">
-                <TextBlock Name="GameHudMoneyTxt" Text="$0" Foreground="{StaticResource AccentBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBlock Name="GameHudMoneyTxt" Text="$0" Foreground="{DynamicResource AccentBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,10,0"/>
                 <TextBlock Name="GameHudCountTxt" Foreground="#FFFFFF" FontSize="10" VerticalAlignment="Center" Margin="0,0,10,0"/>
                 <Rectangle Width="2" Fill="#55FFFFFF" Margin="0,1,10,1"/>
                 <TextBlock Name="GameHudVehicleTxt" Foreground="#FFFFFF" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" MaxWidth="140" TextTrimming="CharacterEllipsis" Margin="0,0,10,0"/>
                 <StackPanel Name="GameHudVehicleStats" Orientation="Horizontal">
-                <TextBlock Text="{loc:Translate hud.fuel}" Foreground="#C9D6E8" FontSize="10" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                <Border Width="64" Height="10" Background="#33FFFFFF" BorderBrush="#000000" BorderThickness="1" VerticalAlignment="Center" Margin="0,0,10,0">
-                    <Border Name="GameHudFuelFill" HorizontalAlignment="Left" Width="0" Background="{StaticResource AccentBrush}"/>
+                <TextBlock Text="{loc:Translate hud.fuel}" Foreground="{DynamicResource UiTextBrush}" FontSize="10" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <Border Width="64" Height="10" Background="#33FFFFFF" BorderBrush="{DynamicResource TextBlackBrush}" BorderThickness="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                    <Border Name="GameHudFuelFill" HorizontalAlignment="Left" Width="0" Background="{DynamicResource AccentBrush}"/>
                 </Border>
-                <TextBlock Text="{loc:Translate hud.health}" Foreground="#C9D6E8" FontSize="10" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                <Border Width="64" Height="10" Background="#33FFFFFF" BorderBrush="#000000" BorderThickness="1" VerticalAlignment="Center" Margin="0,0,10,0">
-                    <Border Name="GameHudHpFill" HorizontalAlignment="Left" Width="0" Background="{StaticResource AccentBrush}"/>
+                <TextBlock Text="{loc:Translate hud.health}" Foreground="{DynamicResource UiTextBrush}" FontSize="10" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <Border Width="64" Height="10" Background="#33FFFFFF" BorderBrush="{DynamicResource TextBlackBrush}" BorderThickness="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                    <Border Name="GameHudHpFill" HorizontalAlignment="Left" Width="0" Background="{DynamicResource AccentBrush}"/>
                 </Border>
                     <TextBlock Name="GameHudSpeedTxt" Foreground="#FFFFFF" FontSize="10" VerticalAlignment="Center"/>
                     <TextBlock Name="GameHudRpmTxt" Foreground="#FFFFFF" FontSize="10" VerticalAlignment="Center" Margin="10,0,0,0"/>
-                    <TextBlock Name="GameHudGearTxt" Foreground="{StaticResource AccentBrush}" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                    <TextBlock Name="GameHudGearTxt" Foreground="{DynamicResource AccentBrush}" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Margin="10,0,0,0"/>
                 </StackPanel>
             </StackPanel>
-            <TextBlock Name="GameHudKeysTxt" Text="{loc:Translate hud.quick_keys}" Foreground="#C9D6E8" FontSize="9" Margin="0,4,0,0" Visibility="Collapsed"/>
+            <TextBlock Name="GameHudKeysTxt" Text="{loc:Translate hud.quick_keys}" Foreground="{DynamicResource UiTextBrush}" FontSize="9" Margin="0,4,0,0" Visibility="Collapsed"/>
             </StackPanel>
         </Border>
 
@@ -1131,18 +1132,18 @@
         </Button>
 
         <!-- Bildirim/Uyarı Toast'u (yakıt/hasar/başarım bildirimleri) -->
-        <Border Name="ToastPanel" Background="#F0001F5B" BorderThickness="3" BorderBrush="#000000" CornerRadius="0"
+        <Border Name="ToastPanel" Background="#F0001F5B" BorderThickness="{DynamicResource UiBorderThick}" BorderBrush="{DynamicResource TextBlackBrush}" CornerRadius="{DynamicResource UiCornerRadius}"
                 Padding="14,10" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,24"
                 Opacity="0" IsHitTestVisible="False" MaxWidth="320">
             <Border.Effect>
                 <DropShadowEffect Color="#000000" BlurRadius="0" ShadowDepth="4" Opacity="0.6"/>
             </Border.Effect>
-            <TextBlock Name="ToastText" Text="" FontFamily="{StaticResource PixelFont}" FontSize="9" FontWeight="Bold" Foreground="#fbca1f" TextWrapping="Wrap"/>
+            <TextBlock Name="ToastText" Text="" FontFamily="{DynamicResource PixelFont}" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource BeykentYellowBrush}" TextWrapping="Wrap"/>
         </Border>
 
         <!-- Araç Seçme ve Ekleme Modali (Vehicle Spawn Modal) - Galeri Düzeni -->
         <Grid Name="SpawnModal" Visibility="Collapsed" Background="#90000000" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-            <Border Name="SpawnModalBox" Width="920" Height="600" Background="#FFFFCC" CornerRadius="0" BorderThickness="4" BorderBrush="#000000" Padding="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Border Name="SpawnModalBox" Width="920" Height="600" Background="{DynamicResource LightBgBrush}" CornerRadius="{DynamicResource UiCornerRadius}" BorderThickness="4" BorderBrush="{DynamicResource TextBlackBrush}" Padding="20" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Border.Effect>
                     <DropShadowEffect BlurRadius="0" ShadowDepth="8" Opacity="1" Color="#000000" Direction="315"/>
                 </Border.Effect>
@@ -1155,7 +1156,7 @@
 
                     <!-- Header -->
                     <Grid Grid.Row="0" Margin="0,0,0,12">
-                        <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.arac_paketi_ve_ekipman_galerisi}" FontFamily="{StaticResource PixelFont}" FontSize="9" FontWeight="Black" Foreground="#000000" HorizontalAlignment="Center"/>
+                        <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.arac_paketi_ve_ekipman_galerisi}" FontFamily="{DynamicResource PixelFont}" FontSize="9" FontWeight="Black" Foreground="{DynamicResource TextBlackBrush}" HorizontalAlignment="Center"/>
                         <Button Content="✕" Click="CloseSpawnModal_Click" Style="{StaticResource IconButton}" Width="26" Height="26" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                     </Grid>
 
@@ -1168,15 +1169,15 @@
                         </Grid.ColumnDefinitions>
 
                         <!-- SOL: Araç Paketi -->
-                        <Border Grid.Column="0" Background="#EDEDF5" BorderThickness="3" BorderBrush="#000000">
+                        <Border Grid.Column="0" Background="#EDEDF5" BorderThickness="{DynamicResource UiBorderThick}" BorderBrush="{DynamicResource TextBlackBrush}">
                             <DockPanel>
-                                <Border DockPanel.Dock="Top" Background="#001F5B" BorderThickness="0,0,0,3" BorderBrush="#000000" Padding="10,8">
-                                    <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.arac_paketi_butun_araclar}" FontFamily="{StaticResource PixelFont}" FontSize="8" FontWeight="Black" Foreground="#fbca1f" HorizontalAlignment="Center"/>
+                                <Border DockPanel.Dock="Top" Background="{DynamicResource BeykentNavyBrush}" BorderThickness="0,0,0,3" BorderBrush="{DynamicResource TextBlackBrush}" Padding="10,8">
+                                    <TextBlock TextWrapping="Wrap" Text="{loc:Translate ui.arac_paketi_butun_araclar}" FontFamily="{DynamicResource PixelFont}" FontSize="8" FontWeight="Black" Foreground="{DynamicResource BeykentYellowBrush}" HorizontalAlignment="Center"/>
                                 </Border>
                                 <ScrollViewer VerticalScrollBarVisibility="Auto" Style="{StaticResource BeytriumScrollViewer}">
                                     <StackPanel Margin="10">
 
-                                        <TextBlock Text="{loc:Translate ui.otomobiller}" FontFamily="{StaticResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="#001F5B" Margin="2,4,0,4"/>
+                                        <TextBlock Text="{loc:Translate ui.otomobiller}" FontFamily="{DynamicResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BeykentNavyBrush}" Margin="2,4,0,4"/>
                                         <WrapPanel>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="car|sedan">
                                                 <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/car/car_sedan.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.sedan}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
@@ -1195,7 +1196,7 @@
                                             </Button>
                                         </WrapPanel>
 
-                                        <TextBlock Text="{loc:Translate ui.agir_vasita_cekiciler}" FontFamily="{StaticResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="#001F5B" Margin="2,10,0,4"/>
+                                        <TextBlock Text="{loc:Translate ui.agir_vasita_cekiciler}" FontFamily="{DynamicResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BeykentNavyBrush}" Margin="2,10,0,4"/>
                                         <WrapPanel>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="truck|hauler">
                                                 <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/truck/truck_hauler.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.uzun_yol_cekicisi}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
@@ -1214,7 +1215,7 @@
                                             </Button>
                                         </WrapPanel>
 
-                                        <TextBlock Text="{loc:Translate ui.motosiklet_ve_bisiklet}" FontFamily="{StaticResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="#001F5B" Margin="2,10,0,4"/>
+                                        <TextBlock Text="{loc:Translate ui.motosiklet_ve_bisiklet}" FontFamily="{DynamicResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BeykentNavyBrush}" Margin="2,10,0,4"/>
                                         <WrapPanel>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="motorcycle|sport">
                                                 <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/motorcycle/motorcycle_sport.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.spor_motosiklet}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
@@ -1224,7 +1225,7 @@
                                             </Button>
                                         </WrapPanel>
 
-                                        <TextBlock Text="{loc:Translate ui.otobusler}" FontFamily="{StaticResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="#001F5B" Margin="2,10,0,4"/>
+                                        <TextBlock Text="{loc:Translate ui.otobusler}" FontFamily="{DynamicResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BeykentNavyBrush}" Margin="2,10,0,4"/>
                                         <WrapPanel>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="bus|coach">
                                                 <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/bus/bus_coach.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.tur_otobusu}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
@@ -1240,7 +1241,7 @@
                                             </Button>
                                         </WrapPanel>
 
-                                        <TextBlock Text="{loc:Translate ui.traktorler}" FontFamily="{StaticResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="#001F5B" Margin="2,10,0,4"/>
+                                        <TextBlock Text="{loc:Translate ui.traktorler}" FontFamily="{DynamicResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BeykentNavyBrush}" Margin="2,10,0,4"/>
                                         <WrapPanel>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="tractor|farm">
                                                 <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/tractor/tractor_farm.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.tarim_traktoru}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
@@ -1256,36 +1257,36 @@
                         </Border>
 
                         <!-- SAĞ: Ekipman ve Dorse Galerisi -->
-                        <Border Grid.Column="2" Background="#EDEDF5" BorderThickness="3" BorderBrush="#000000">
+                        <Border Grid.Column="2" Background="#EDEDF5" BorderThickness="{DynamicResource UiBorderThick}" BorderBrush="{DynamicResource TextBlackBrush}">
                             <DockPanel>
-                                <Border DockPanel.Dock="Top" Background="#001F5B" BorderThickness="0,0,0,3" BorderBrush="#000000" Padding="10,8">
-                                    <TextBlock Text="{loc:Translate ui.ekipman_ve_dorse_galerisi}" FontFamily="{StaticResource PixelFont}" FontSize="10" FontWeight="Black" Foreground="#1ABCAA" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
+                                <Border DockPanel.Dock="Top" Background="{DynamicResource BeykentNavyBrush}" BorderThickness="0,0,0,3" BorderBrush="{DynamicResource TextBlackBrush}" Padding="10,8">
+                                    <TextBlock Text="{loc:Translate ui.ekipman_ve_dorse_galerisi}" FontFamily="{DynamicResource PixelFont}" FontSize="10" FontWeight="Black" Foreground="{DynamicResource BeykentBlueBrush}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
                                 </Border>
                                 <StackPanel Margin="10">
                                     <TextBlock Text="{loc:Translate ui.bir_araci_ekledikten_sonra_secili_arac}" FontSize="10" Foreground="#333333" TextWrapping="Wrap" Margin="2,0,2,10"/>
 
-                                    <Border Background="#FFFFFF" BorderThickness="2" BorderBrush="#000000" Padding="8" Margin="0,0,0,8">
+                                    <Border Background="#FFFFFF" BorderThickness="{DynamicResource UiBorderThin}" BorderBrush="{DynamicResource TextBlackBrush}" Padding="8" Margin="0,0,0,8">
                                         <StackPanel HorizontalAlignment="Center">
                                             <Image Source="pack://siteoforigin:,,,/Assets/Vehicles/trailer/trailer_flatbed.png" Stretch="Uniform" Height="36"/>
                                             <TextBlock Text="{loc:Translate ui.tir_dorse_1_duz_yatak}" FontSize="10" FontWeight="Black" HorizontalAlignment="Center" Margin="0,4,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
                                         </StackPanel>
                                     </Border>
 
-                                    <Border Background="#FFFFFF" BorderThickness="2" BorderBrush="#000000" Padding="8" Margin="0,0,0,8">
+                                    <Border Background="#FFFFFF" BorderThickness="{DynamicResource UiBorderThin}" BorderBrush="{DynamicResource TextBlackBrush}" Padding="8" Margin="0,0,0,8">
                                         <StackPanel HorizontalAlignment="Center">
                                             <Image Source="pack://siteoforigin:,,,/Assets/Vehicles/trailer/trailer_tanker.png" Stretch="Uniform" Height="36"/>
                                             <TextBlock Text="{loc:Translate ui.tir_dorse_2_sivi_tanker}" FontSize="10" FontWeight="Black" HorizontalAlignment="Center" Margin="0,4,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
                                         </StackPanel>
                                     </Border>
 
-                                    <Border Background="#FFFFFF" BorderThickness="2" BorderBrush="#000000" Padding="8" Margin="0,0,0,8">
+                                    <Border Background="#FFFFFF" BorderThickness="{DynamicResource UiBorderThin}" BorderBrush="{DynamicResource TextBlackBrush}" Padding="8" Margin="0,0,0,8">
                                         <StackPanel HorizontalAlignment="Center">
                                             <Image Source="pack://siteoforigin:,,,/Assets/Vehicles/trailer/trailer_equipment.png" Stretch="Uniform" Height="36"/>
                                             <TextBlock Text="{loc:Translate ui.traktor_romorku_1}" FontSize="10" FontWeight="Black" HorizontalAlignment="Center" Margin="0,4,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
                                         </StackPanel>
                                     </Border>
 
-                                    <Border Background="#FFFFFF" BorderThickness="2" BorderBrush="#000000" Padding="8">
+                                    <Border Background="#FFFFFF" BorderThickness="{DynamicResource UiBorderThin}" BorderBrush="{DynamicResource TextBlackBrush}" Padding="8">
                                         <StackPanel HorizontalAlignment="Center">
                                             <Image Source="pack://siteoforigin:,,,/Assets/Vehicles/trailer/trailer_wagon.png" Stretch="Uniform" Height="36"/>
                                             <TextBlock Text="{loc:Translate ui.traktor_romorku_2}" FontSize="10" FontWeight="Black" HorizontalAlignment="Center" Margin="0,4,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
@@ -1315,7 +1316,7 @@
                  Çözüm: gövde metinleri artık koyu renkli, okunaklı bir sistem fontuyla ve GARANTİ
                  satır yüksekliğiyle (LineHeight + BlockLineHeight) çiziliyor; kutu da uzun çeviriler
                  için genişletildi. Başlıklar pixel fontunu koruyor (tasarım dili bozulmasın). -->
-            <Border Name="HelpModalBox" Width="560" Height="560" Background="#FFFFCC" CornerRadius="0" BorderThickness="4" BorderBrush="#000000" Padding="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Border Name="HelpModalBox" Width="560" Height="560" Background="{DynamicResource LightBgBrush}" CornerRadius="{DynamicResource UiCornerRadius}" BorderThickness="4" BorderBrush="{DynamicResource TextBlackBrush}" Padding="20" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Border.Effect>
                     <DropShadowEffect BlurRadius="0" ShadowDepth="8" Opacity="1" Color="#000000" Direction="315"/>
                 </Border.Effect>
@@ -1341,7 +1342,7 @@
                     </Grid.RowDefinitions>
 
                     <Grid Grid.Row="0" Margin="0,0,0,12">
-                        <TextBlock Text="{loc:Translate ui.kisayollar}" FontFamily="{StaticResource PixelFont}" FontSize="10" FontWeight="Black" Foreground="#000000" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Text="{loc:Translate ui.kisayollar}" FontFamily="{DynamicResource PixelFont}" FontSize="10" FontWeight="Black" Foreground="{DynamicResource TextBlackBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         <!-- Dil geçiş butonu: karşı dilin adını gösterir, tıklanınca arayüzün
                              tamamı yeniden başlatma olmadan anında o dile geçer. -->
                         <Button Name="HelpLanguageToggleBtn" Click="HelpLanguageToggle_Click" Style="{StaticResource ModernButton}"
@@ -1352,7 +1353,7 @@
 
                     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Style="{StaticResource BeytriumScrollViewer}">
                         <StackPanel Margin="4,0,10,0">
-                            <TextBlock Text="{loc:Translate ui.genel}" FontFamily="{StaticResource PixelFont}" FontSize="9" FontWeight="Bold" Foreground="#001F5B" Margin="0,0,0,8"/>
+                            <TextBlock Text="{loc:Translate ui.genel}" FontFamily="{DynamicResource PixelFont}" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource BeykentNavyBrush}" Margin="0,0,0,8"/>
                             <TextBlock Text="{loc:Translate ui.r_arac_ekle_c_temizle_delete}" Style="{StaticResource HelpLine}"/>
                             <TextBlock Text="{loc:Translate ui.ctrls_kaydet_l_yukle_e_eklentiler}" Style="{StaticResource HelpLine}"/>
                             <TextBlock Text="{loc:Translate ui.q_secili_araci_imlece_cagir}" Style="{StaticResource HelpLine}"/>
@@ -1362,7 +1363,7 @@
                             <TextBlock Text="{loc:Translate ui.p_duraklat_w_basilisurt_arac_yika}" Style="{StaticResource HelpLine}"/>
                             <TextBlock Text="{loc:Translate ui.shifttik_secili_arac_lar_a_rota}" Style="{StaticResource HelpLine}" Margin="0,0,0,14"/>
 
-                            <TextBlock Text="{loc:Translate ui.surus_modu}" FontFamily="{StaticResource PixelFont}" FontSize="9" FontWeight="Bold" Foreground="#001F5B" Margin="0,0,0,8"/>
+                            <TextBlock Text="{loc:Translate ui.surus_modu}" FontFamily="{DynamicResource PixelFont}" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource BeykentNavyBrush}" Margin="0,0,0,8"/>
                             <TextBlock Text="{loc:Translate ui.bosluk_surus_modunu_ac_kapa}" Style="{StaticResource HelpLine}"/>
                             <TextBlock Text="{loc:Translate ui.wasd_ok_tuslari_sur_fren}" Style="{StaticResource HelpLine}"/>
                             <TextBlock Text="{loc:Translate ui.0_9_vites_sec_x_range}" Style="{StaticResource HelpLine}"/>
@@ -1377,7 +1378,7 @@
 
         <!-- Kayıt Listesi Modali (Save List) -->
         <Grid Name="SaveListModal" Visibility="Collapsed" Background="#90000000" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-            <Border Name="SaveListModalBox" Width="480" Height="420" Background="#FFFFCC" CornerRadius="0" BorderThickness="4" BorderBrush="#000000" Padding="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Border Name="SaveListModalBox" Width="480" Height="420" Background="{DynamicResource LightBgBrush}" CornerRadius="{DynamicResource UiCornerRadius}" BorderThickness="4" BorderBrush="{DynamicResource TextBlackBrush}" Padding="20" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Border.Effect>
                     <DropShadowEffect BlurRadius="0" ShadowDepth="8" Opacity="1" Color="#000000" Direction="315"/>
                 </Border.Effect>
@@ -1389,7 +1390,7 @@
                     </Grid.RowDefinitions>
 
                     <Grid Grid.Row="0" Margin="0,0,0,12">
-                        <TextBlock Text="{loc:Translate ui.kayitlar}" FontFamily="{StaticResource PixelFont}" FontSize="10" FontWeight="Black" Foreground="#000000" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{loc:Translate ui.kayitlar}" FontFamily="{DynamicResource PixelFont}" FontSize="10" FontWeight="Black" Foreground="{DynamicResource TextBlackBrush}" HorizontalAlignment="Center"/>
                         <Button Content="✕" Click="CloseSaveListModal_Click" Style="{StaticResource IconButton}" Width="24" Height="24" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                     </Grid>
 
@@ -1397,7 +1398,7 @@
                         <ItemsControl Name="SaveListControl">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="#12233F" BorderThickness="2" BorderBrush="#000000" Padding="10" Margin="0,0,0,8">
+                                    <Border Background="#12233F" BorderThickness="{DynamicResource UiBorderThin}" BorderBrush="{DynamicResource TextBlackBrush}" Padding="10" Margin="0,0,0,8">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*"/>
@@ -1406,7 +1407,7 @@
                                             </Grid.ColumnDefinitions>
                                             <StackPanel Grid.Column="0">
                                                 <TextBlock Text="{Binding Name}" FontSize="9" FontWeight="Bold" Foreground="#FFFFFF"/>
-                                                <TextBlock Text="{Binding Timestamp, StringFormat='dd.MM.yyyy HH:mm:ss'}" FontSize="10" Foreground="#C9D6E8" Margin="0,2,0,0"/>
+                                                <TextBlock Text="{Binding Timestamp, StringFormat='dd.MM.yyyy HH:mm:ss'}" FontSize="10" Foreground="{DynamicResource UiTextBrush}" Margin="0,2,0,0"/>
                                                 <TextBlock Text="{Binding VehicleCount, StringFormat='🚗 {0} araç'}" FontSize="10" Foreground="#95E1D3" Margin="0,2,0,0"/>
                                             </StackPanel>
                                             <Button Grid.Column="1" Content="📂" Tag="{Binding Name}" Click="LoadSaveRow_Click" Style="{StaticResource IconButton}" Width="30" Height="30" Margin="4,0" ToolTip="{loc:Translate ui.bu_kaydi_yukle}" AutomationProperties.Name="{loc:Translate ui.bu_kaydi_yukle}"/>
@@ -1426,7 +1427,7 @@
         <!-- Özel Sorgu ve Mesaj Modali (Custom Dialog Overlay) -->
         <Grid Name="CustomDialogOverlay" Visibility="Collapsed" Background="#90000000" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
             <Border Name="CustomDialogBox" Width="400" HorizontalAlignment="Center" VerticalAlignment="Center"
-                    Background="#FFFFCC" BorderThickness="4" BorderBrush="#000000" Padding="20">
+                    Background="{DynamicResource LightBgBrush}" BorderThickness="4" BorderBrush="{DynamicResource TextBlackBrush}" Padding="20">
                 <Border.Effect>
                     <DropShadowEffect BlurRadius="0" ShadowDepth="8" Opacity="1" Color="#000000" Direction="315"/>
                 </Border.Effect>
@@ -1438,18 +1439,18 @@
                     </Grid.RowDefinitions>
 
                     <!-- Title Bar -->
-                    <Border Grid.Row="0" Background="#fbca1f" BorderThickness="0,0,0,4" BorderBrush="#000000" Margin="-20,-20,-20,15" Padding="15,10">
-                        <TextBlock Name="CustomDialogTitle" Text="{loc:Translate ui.sorgu_mesaj}" FontFamily="Oswald, Impact, Arial Black, Segoe UI, Segoe UI Emoji" FontSize="16" FontWeight="Black" Foreground="#000000"/>
+                    <Border Grid.Row="0" Background="{DynamicResource BeykentYellowBrush}" BorderThickness="0,0,0,4" BorderBrush="{DynamicResource TextBlackBrush}" Margin="-20,-20,-20,15" Padding="15,10">
+                        <TextBlock Name="CustomDialogTitle" Text="{loc:Translate ui.sorgu_mesaj}" FontFamily="Oswald, Impact, Arial Black, Segoe UI, Segoe UI Emoji" FontSize="16" FontWeight="Black" Foreground="{DynamicResource TextBlackBrush}"/>
                     </Border>
 
                     <!-- Message Body -->
-                    <TextBlock Name="CustomDialogMessage" Grid.Row="1" Text="{loc:Translate ui.buraya_mesaj_icerigi_gelecek}" Foreground="#000000" FontSize="10" FontWeight="Bold" TextWrapping="Wrap" Margin="0,10,0,20"/>
+                    <TextBlock Name="CustomDialogMessage" Grid.Row="1" Text="{loc:Translate ui.buraya_mesaj_icerigi_gelecek}" Foreground="{DynamicResource TextBlackBrush}" FontSize="10" FontWeight="Bold" TextWrapping="Wrap" Margin="0,10,0,20"/>
 
                     <!-- Action Buttons -->
                     <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Name="CustomDialogYesBtn" Content="{loc:Translate ui.evet}" Click="CustomDialogYes_Click" Style="{StaticResource ModernButton}" Background="#fbca1f" Width="100" Margin="0,0,10,0"/>
-                        <Button Name="CustomDialogNoBtn" Content="{loc:Translate ui.hayir}" Click="CustomDialogNo_Click" Style="{StaticResource ModernButton}" Background="#1ABCAA" Width="100" Margin="0,0,10,0"/>
-                        <Button Name="CustomDialogOkBtn" Content="{loc:Translate ui.tamam}" Click="CustomDialogOk_Click" Style="{StaticResource ModernButton}" Background="#fbca1f" Width="100"/>
+                        <Button Name="CustomDialogYesBtn" Content="{loc:Translate ui.evet}" Click="CustomDialogYes_Click" Style="{StaticResource ModernButton}" Background="{DynamicResource BeykentYellowBrush}" Width="100" Margin="0,0,10,0"/>
+                        <Button Name="CustomDialogNoBtn" Content="{loc:Translate ui.hayir}" Click="CustomDialogNo_Click" Style="{StaticResource ModernButton}" Background="{DynamicResource BeykentBlueBrush}" Width="100" Margin="0,0,10,0"/>
+                        <Button Name="CustomDialogOkBtn" Content="{loc:Translate ui.tamam}" Click="CustomDialogOk_Click" Style="{StaticResource ModernButton}" Background="{DynamicResource BeykentYellowBrush}" Width="100"/>
                     </StackPanel>
                 </Grid>
             </Border>
