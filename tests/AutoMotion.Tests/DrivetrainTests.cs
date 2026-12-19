@@ -78,6 +78,8 @@ public class DrivetrainTests
     [Theory]
     [InlineData("car")]
     [InlineData("truck")]
+    [InlineData("motorcycle")]
+    [InlineData("train")]
     [InlineData("helicopter")]
     public void EngineSynth_IsAudible_AndStaysInRange(string type)
     {
@@ -88,5 +90,15 @@ public class DrivetrainTests
         synth.Render(buf, 0, buf.Length);
         Assert.All(buf, x => Assert.InRange(x, -1f, 1f));
         Assert.True(buf.Max(x => Math.Abs(x)) > 0.05f, "motor sesi neredeyse sessiz");
+    }
+
+    /// <summary>Korna, zil ve gaz sesi her araç için duyulur; motoru olmayan bisiklette gaz sesi yok.</summary>
+    [Fact]
+    public void VehicleSounds_HornAndRev_AreAudible()
+    {
+        foreach (var type in new[] { "car", "truck", "bus", "train", "tractor", "motorcycle", "bike" })
+            Assert.Contains(VehicleSounds.Horn(type), x => Math.Abs((int)x) > 3000);
+        Assert.Contains(MechanicalSounds.Rev(EngineVoice.For("car")), x => Math.Abs((int)x) > 3000);
+        Assert.Empty(MechanicalSounds.Rev(EngineVoice.For("bike")));
     }
 }

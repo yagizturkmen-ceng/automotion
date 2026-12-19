@@ -21,6 +21,10 @@ namespace AutoMotion.Utilities
         public double Resonance { get; init; }
         /// <summary>Patlamalar arası düzensizlik (0..1): dizel ve tek silindirli motorlar daha pürüzlü.</summary>
         public double Roughness { get; init; }
+        /// <summary>Susturucunun kestiği tiz sınırı (Hz): büyük dizel susturucu boğuk, spor motosiklet açık.</summary>
+        public double MufflerCutoff { get; init; } = 1500;
+        /// <summary>Benzinli motor: yüksek devirde gaz kesilince egzozda çıtırtı olur.</summary>
+        public bool Crackle { get; init; }
         public double IdleRpm { get; init; }
         public double RedlineRpm { get; init; }
 
@@ -33,14 +37,14 @@ namespace AutoMotion.Utilities
             {
                 "bike" => new EngineVoice { Type = vehicleType, Cylinders = 0, IdleRpm = d.IdleRpm, RedlineRpm = d.RedlineRpm },
                 "helicopter" => new EngineVoice { Type = vehicleType, Rotor = true, Resonance = 70, Roughness = 0.05, IdleRpm = d.IdleRpm, RedlineRpm = d.RedlineRpm },
-                "motorcycle" => Make(d, resonance: 420, roughness: 0.08, turbo: false),
-                "truck" or "bus" => Make(d, resonance: 140, roughness: 0.22, turbo: true),
-                "tractor" => Make(d, resonance: 120, roughness: 0.30, turbo: false),
-                "train" => Make(d, resonance: 95, roughness: 0.18, turbo: true),
-                _ => Make(d, resonance: 230, roughness: 0.10, turbo: false)
+                "motorcycle" => Make(d, resonance: 420, roughness: 0.08, turbo: false, muffler: 2800, crackle: true),
+                "truck" or "bus" => Make(d, resonance: 140, roughness: 0.22, turbo: true, muffler: 850, crackle: false),
+                "tractor" => Make(d, resonance: 120, roughness: 0.30, turbo: false, muffler: 1000, crackle: false),
+                "train" => Make(d, resonance: 95, roughness: 0.18, turbo: true, muffler: 700, crackle: false),
+                _ => Make(d, resonance: 230, roughness: 0.10, turbo: false, muffler: 1500, crackle: true)
             };
 
-            static EngineVoice Make(DrivetrainSpec d, double resonance, double roughness, bool turbo) => new()
+            static EngineVoice Make(DrivetrainSpec d, double resonance, double roughness, bool turbo, double muffler, bool crackle) => new()
             {
                 Type = d.Type,
                 Cylinders = Math.Max(1, d.Cylinders),
@@ -49,6 +53,8 @@ namespace AutoMotion.Utilities
                 Turbo = turbo,
                 Resonance = resonance,
                 Roughness = roughness,
+                MufflerCutoff = muffler,
+                Crackle = crackle && !d.IsDiesel,
                 IdleRpm = d.IdleRpm,
                 RedlineRpm = d.RedlineRpm
             };
@@ -69,19 +75,25 @@ namespace AutoMotion.Utilities
     /// <summary>
     /// Gerçek zamanlı motor sesi sentezleyicisi (dış ses dosyası kullanmaz).
     ///
-    /// Eski motor sesi devirle perdesi değişen tek bir üçgen dalgaydı - "vınlayan oyuncak" gibi
-    /// duyuluyordu. Gerçek bir motorun sesi ise ayrı ayrı egzoz patlamalarından oluşur: her ateşlemede
-    /// egzoz borusu kısa bir an çınlar ve söner. Bu sınıf tam olarak bunu yapar:
+    /// Gerçek bir motorun sesi tek bir tondan değil, egzoz valfi her açıldığında boruya çarpan basınç
+    /// darbelerinden oluşur. Bu darbeler egzoz borusunda gidip gelir (boru rezonansı), susturucuda
+    /// tizlerini kaybeder ve kulağa o tanıdık "tok" uğultu olarak ulaşır. Bu sınıf aynı zinciri izler:
     ///  - ateşleme sıklığı = devir x silindir / zaman (bkz. EngineVoice.FiringFrequency),
-    ///  - her patlama sönümlü bir rezonans (egzoz borusu) + gövde titreşimi,
+    ///  - her ateşlemede gerçek süreli bir basınç darbesi (egzoz valfi ~240 krank derecesi açık kalır),
+    ///    darbenin içinde de akışın türbülans hışırtısı,
+    ///  - egzoz borusu: geri beslemeli gecikme hattı (boru boyu = rezonans frekansı),
+    ///  - susturucu: iki kademeli alçak geçiren süzgeç; gaz açıldıkça ses açılır, kapanınca boğuklaşır,
     ///  - silindirler arası küçük güç farkları (pürüzlü rölanti, dizel takırtısı),
-    ///  - yük (gaz) arttıkça emme/egzoz hırıltısı ve turbo ıslığı,
-    ///  - helikopterde türbin uğultusu ve pala vuruşu.
+    ///  - yüksek devirde gaz kesilince benzinli motorda egzoz patlaması ("geri tepme" çıtırtısı),
+    ///  - turbo: yavaş dolan ıslık ve gaz kesilince tahliye valfinin "pışş" sesi,
+    ///  - helikopterde pala vuruşu, kuyruk rotoru vızıltısı ve türbin uğultusu.
     /// Ses ses kartı iş parçacığında üretilir; UI yalnızca hedef devri/yükü bildirir.
     /// </summary>
     public sealed class EngineSynth
     {
         private sealed record Target(EngineVoice Voice, float Rpm, float Load, float Amplitude);
+
+        private const int PipeBufferSize = 2048;
 
         private readonly int _sampleRate;
         private volatile Target _target = new(new EngineVoice(), 0, 0, 0);
@@ -91,10 +103,22 @@ namespace AutoMotion.Utilities
         private double _pulseTime;      // son patlamadan beri geçen süre (s)
         private double _pulseGain = 1;  // o patlamanın gücü (silindirler arası fark)
         private int _cylinderIndex;
-        private double _noiseLp, _clatterLp;
-        private double _turboPhase, _turbinePhase, _bodyPhase;
         private uint _rng = 0x9E3779B9;
         private readonly double[] _cylinderBias = new double[16];
+
+        // Egzoz borusu (gecikme hattı) ve susturucu durumları.
+        private readonly double[] _pipe = new double[PipeBufferSize];
+        private int _pipePos;
+        private double _pipeDamp, _muffler1, _muffler2, _dcIn, _dcOut;
+        private double _turbulenceLp, _intakeLp, _intakeLp2, _clatterLp1, _clatterLp2, _valveLp1, _valveLp2;
+
+        // Turbo, geri tepme ve tahliye valfi.
+        private double _boost, _turboPhase, _blowOff, _blowLp;
+        private bool _blowArmed;
+        private double _popTime = 1, _popGain;
+
+        // Helikopter.
+        private double _tailPhase, _tailTime, _turbinePhase, _rotorLp, _rotorLp2;
 
         public EngineSynth(int sampleRate)
         {
@@ -124,26 +148,30 @@ namespace AutoMotion.Utilities
             return _rng / (double)uint.MaxValue * 2.0 - 1.0;
         }
 
+        private static double Coef(double cutoffHz, double dt) => 1 - Math.Exp(-2 * Math.PI * cutoffHz * dt);
+
         public void Render(float[] buffer, int offset, int count)
         {
             var target = _target;
             var v = target.Voice;
             double dt = 1.0 / _sampleRate;
-            // ~25 ms devir, ~40 ms ses şiddeti yumuşatması: gaz açılıp kapanırken tık sesi olmaz.
-            double kRpm = 1 - Math.Exp(-dt / 0.025);
+            // Devir motorun ataletiyle (~60 ms) değişir; yük (gaz kelebeği) daha hızlı (~20 ms);
+            // ses şiddeti ~40 ms yumuşatılır: gaz açılıp kapanırken tık sesi olmaz.
+            double kRpm = 1 - Math.Exp(-dt / 0.060);
+            double kLoad = 1 - Math.Exp(-dt / 0.020);
             double kAmp = 1 - Math.Exp(-dt / 0.040);
 
             for (int i = 0; i < count; i++)
             {
                 _rpm += (target.Rpm - _rpm) * kRpm;
-                _load += (target.Load - _load) * kRpm;
+                _load += (target.Load - _load) * kLoad;
                 _amp += (target.Amplitude - _amp) * kAmp;
 
                 double sample = 0;
                 if (_amp > 1e-4 && !v.IsSilent)
                     sample = v.Rotor ? RotorSample(v, dt) : PistonSample(v, dt);
 
-                // Yumuşak sınırlama: gürültü + patlama üst üste binince bile -1..1 dışına taşmaz.
+                // Yumuşak sınırlama: patlamalar üst üste binince bile -1..1 dışına taşmaz.
                 double s = sample * _amp;
                 buffer[offset + i] = (float)(s / (1.0 + Math.Abs(s)));
             }
@@ -152,75 +180,121 @@ namespace AutoMotion.Utilities
         private double PistonSample(EngineVoice v, double dt)
         {
             double range = Math.Max(1, v.RedlineRpm - v.IdleRpm);
+            double rpm = Math.Max(_rpm, v.IdleRpm * 0.2);
             double frac = Math.Clamp((_rpm - v.IdleRpm) / range, 0, 1);
-            double firing = EngineVoice.FiringFrequency(v, Math.Max(_rpm, v.IdleRpm * 0.5));
+            double firing = EngineVoice.FiringFrequency(v, rpm);
+            double load = _load;
 
             _phase += firing * dt;
             _pulseTime += dt;
+            _popTime += dt;
             if (_phase >= 1)
             {
                 _phase -= Math.Floor(_phase);
                 _pulseTime = 0;
                 _cylinderIndex = (_cylinderIndex + 1) % Math.Max(1, v.Cylinders);
                 // Patlama gücü: silindirin sabit farkı + anlık düzensizlik. Rölantide daha pürüzlü.
-                double rough = v.Roughness * (1.2 - 0.7 * frac);
-                _pulseGain = 1 + _cylinderBias[_cylinderIndex % _cylinderBias.Length] * rough + NextNoise() * rough * 0.5;
-                _pulseGain *= 0.75 + 0.5 * _load;
+                double rough = v.Roughness * (1.3 - 0.8 * frac);
+                _pulseGain = 1 + _cylinderBias[_cylinderIndex % _cylinderBias.Length] * rough + NextNoise() * rough * 0.6;
+                // Gaz kapalıyken silindire az hava girer: darbeler zayıflar (motor freni sesi).
+                _pulseGain *= 0.45 + 0.75 * load;
+
+                // Geri tepme: benzinli motorda yüksek devirde gaz kesilince egzozda yanan yakıt.
+                if (v.Crackle && load < 0.08 && frac > 0.35 && NextNoise() > 0.93)
+                {
+                    _popTime = 0;
+                    _popGain = 0.6 + 0.4 * Math.Abs(NextNoise());
+                }
             }
 
-            // Egzoz çınlaması: her patlamada sönümlü bir rezonans. Yüksek devirde patlamalar sıklaşıp
-            // üst üste biner, ses "brap"tan sürekli bir uğultuya döner - tıpkı gerçeğindeki gibi.
-            double period = 1.0 / Math.Max(1, firing);
-            double tau = Math.Min(period * 0.55, 0.006);
-            double decay = Math.Exp(-_pulseTime / tau);
-            double ring = Math.Sin(2 * Math.PI * v.Resonance * (1 + 0.25 * frac) * _pulseTime);
-            double pulse = decay * (0.65 * ring + 0.35) * _pulseGain;
+            // Egzoz darbesi: valf açılınca basınç hızla yükselir, valf açık kaldığı sürece söner.
+            // Valf ~240 krank derecesi açıktır; rölantide darbeler ayrı ayrı duyulur ("güp güp"),
+            // yüksek devirde üst üste biner ve sürekli bir çığlığa dönüşür - tıpkı gerçeğindeki gibi.
+            double exhaustOpen = (v.TwoStroke ? 130.0 : 240.0) / 360.0 * 60.0 / rpm;
+            double tau = Math.Min(exhaustOpen * 0.22, 0.7 / Math.Max(1, firing));
+            double env = (1 - Math.Exp(-_pulseTime / 0.00035)) * Math.Exp(-_pulseTime / tau);
+            _turbulenceLp += (NextNoise() - _turbulenceLp) * Coef(2500, dt);
+            double excitation = env * _pulseGain * (1 + _turbulenceLp * (0.5 + 0.6 * load));
 
-            // Gövde: ateşleme frekansında yumuşak bir taban (motorun "dolgunluğu").
-            _bodyPhase += firing * dt;
-            if (_bodyPhase > 1e6) _bodyPhase -= Math.Floor(_bodyPhase);
-            double body = Math.Sin(2 * Math.PI * _bodyPhase) * 0.45;
+            if (_popTime < 0.02)
+            {
+                _valveLp1 += (NextNoise() - _valveLp1) * 0.5;
+                excitation += _valveLp1 * Math.Exp(-_popTime / 0.003) * _popGain * 2.2;
+            }
 
-            // Emme/egzoz hırıltısı: yükle ve devirle artan, filtrelenmiş gürültü.
-            double cutoff = 300 + firing * 6;
-            double a = 1 - Math.Exp(-2 * Math.PI * cutoff * dt);
-            _noiseLp += (NextNoise() - _noiseLp) * a;
-            double breath = _noiseLp * (0.12 + 0.45 * _load) * (0.4 + 0.6 * frac);
+            // Egzoz borusu: darbe borunun ucundan ters işaretle geri yansır; gecikme = boru boyu.
+            int delay = (int)Math.Clamp(_sampleRate / (2.0 * Math.Max(40, v.Resonance)), 8, PipeBufferSize - 1);
+            int readPos = _pipePos - delay;
+            if (readPos < 0) readPos += PipeBufferSize;
+            _pipeDamp += (_pipe[readPos] - _pipeDamp) * 0.55;          // boru duvarında tiz kaybı
+            double pipeOut = excitation - 0.58 * _pipeDamp;
+            _pipe[_pipePos] = pipeOut;
+            _pipePos = (_pipePos + 1) % PipeBufferSize;
 
-            double sample = pulse * 0.9 + body + breath;
+            // Susturucu: gaz açıldıkça ve devir arttıkça ses açılır, gaz kapalıyken boğuklaşır.
+            double cutoff = v.MufflerCutoff * (0.45 + 0.85 * load) * (0.75 + 0.5 * frac);
+            double m = Coef(cutoff, dt);
+            _muffler1 += (pipeOut - _muffler1) * m;
+            _muffler2 += (_muffler1 - _muffler2) * m;
 
-            // Dizel takırtısı: her patlamanın başında kısa, sert, tiz bir vuruş (enjektör/yanma sesi).
+            // Darbeler tek yönlü (hep pozitif) basınçtır: hoparlöre DC gitmesin.
+            double dc = _muffler2 - _dcIn + 0.995 * _dcOut;
+            _dcIn = _muffler2;
+            _dcOut = dc;
+            // Rölantide kulak düşük frekansa daha az duyarlıdır: devir düştükçe kazancı biraz artır.
+            double sample = dc * 2.0 * (1.9 - 1.0 * frac);
+
+            // Emme hırıltısı: gaz açıkken hava filtresinden gelen, darbelerle nabız atan gürültü.
+            double n = NextNoise();
+            _intakeLp += (n - _intakeLp) * Coef(900 + 900 * frac, dt);
+            _intakeLp2 += (_intakeLp - _intakeLp2) * Coef(250, dt);
+            sample += (_intakeLp - _intakeLp2) * load * (0.15 + 0.35 * frac) * (0.55 + 0.45 * env);
+
+            // Supap mekanizması: hafif, tiz tıkırtı (yüksek devirde motorun "metal" sesi).
+            _valveLp2 += (n - _valveLp2) * Coef(5000, dt);
+            sample += (n - _valveLp2) * 0.02 * (0.3 + frac) * Math.Exp(-_pulseTime / 0.0015);
+
+            // Dizel takırtısı: her yanmada enjektörün ve sert yanmanın kuru, tiz vuruşu.
             if (v.Diesel)
             {
-                double click = Math.Exp(-_pulseTime / 0.0007);
-                _clatterLp += (NextNoise() - _clatterLp) * 0.6;
-                sample += _clatterLp * click * (0.55 - 0.25 * frac);
+                double click = Math.Exp(-_pulseTime / 0.0012);
+                _clatterLp1 += (n - _clatterLp1) * Coef(4500, dt);
+                _clatterLp2 += (_clatterLp1 - _clatterLp2) * Coef(1200, dt);
+                sample += (_clatterLp1 - _clatterLp2) * click * (0.9 - 0.45 * frac) * (0.6 + 0.4 * _pulseGain);
             }
 
-            // Turbo ıslığı: devir ve yükle yükselen ince bir ton.
+            // Turbo: türbin yavaş dolar (gecikme), ıslığı devirle yükselir; gaz kesilince tahliye
+            // valfi fazla basıncı "pışş" diye boşaltır.
             if (v.Turbo)
             {
-                double boost = frac * (0.3 + 0.7 * _load);
-                _turboPhase += (1800 + 3200 * boost) * dt;
+                double want = frac * load;
+                double kBoost = 1 - Math.Exp(-dt / (want > _boost ? 0.7 : 0.35));
+                _boost += (want - _boost) * kBoost;
+                _turboPhase += (2600 + 5200 * _boost) * dt;
                 if (_turboPhase > 1e6) _turboPhase -= Math.Floor(_turboPhase);
-                sample += Math.Sin(2 * Math.PI * _turboPhase) * 0.05 * boost;
+                sample += Math.Sin(2 * Math.PI * _turboPhase) * 0.035 * _boost;
+
+                if (_boost > 0.35) _blowArmed = true;
+                if (_blowArmed && load < 0.1) { _blowOff = _boost; _blowArmed = false; }
+                if (_blowOff > 1e-3)
+                {
+                    _blowLp += (n - _blowLp) * 0.3;
+                    sample += (n - _blowLp) * _blowOff * 0.5;
+                    _blowOff *= Math.Exp(-dt / 0.12);
+                }
             }
 
-            return sample * 0.9;
+            return sample;
         }
 
         private double RotorSample(EngineVoice v, double dt)
         {
             double range = Math.Max(1, v.RedlineRpm - v.IdleRpm);
             double frac = Math.Clamp((_rpm - v.IdleRpm) / range, 0, 1);
+            double n = NextNoise();
 
-            // Türbin: yüksek, düz bir uğultu (iki yakın ton - hafif dalgalanma verir).
-            _turbinePhase += (700 + 500 * frac) * dt;
-            if (_turbinePhase > 1e6) _turbinePhase -= Math.Floor(_turbinePhase);
-            double whine = (Math.Sin(2 * Math.PI * _turbinePhase) + 0.5 * Math.Sin(2 * Math.PI * _turbinePhase * 1.503)) * 0.07;
-
-            // Pala vuruşu ("vop-vop"): ana rotor ~5 tur/s, 4 pala = ~20 Hz. Yük arttıkça (kolektif
-            // çekildikçe) palalar havayı daha sert keser.
+            // Ana rotor pala vuruşu ("vop-vop"): ~5 tur/s, 4 pala = ~20 Hz. Kolektif çekildikçe
+            // palalar havayı daha sert keser ve vuruş belirginleşir.
             double bladeRate = 13 + 7 * frac;
             _phase += bladeRate * dt;
             _pulseTime += dt;
@@ -228,14 +302,27 @@ namespace AutoMotion.Utilities
             {
                 _phase -= Math.Floor(_phase);
                 _pulseTime = 0;
-                _pulseGain = 0.8 + 0.4 * _load + NextNoise() * 0.05;
+                _pulseGain = 0.7 + 0.5 * _load + n * 0.06;
             }
-            double thump = Math.Exp(-_pulseTime / 0.018) * Math.Sin(2 * Math.PI * v.Resonance * _pulseTime) * _pulseGain;
+            _rotorLp += (n - _rotorLp) * Coef(220, dt);
+            _rotorLp2 += (_rotorLp - _rotorLp2) * Coef(60, dt);
+            double thumpEnv = Math.Exp(-_pulseTime / 0.022);
+            double thump = (Math.Sin(2 * Math.PI * v.Resonance * _pulseTime) * 0.8 + (_rotorLp - _rotorLp2) * 3) * thumpEnv * _pulseGain;
 
-            _noiseLp += (NextNoise() - _noiseLp) * 0.08;
-            double swish = _noiseLp * Math.Exp(-_pulseTime / 0.03) * 0.5;
+            // Kuyruk rotoru: ana rotordan ~5 kat hızlı, daha tiz bir vızıltı.
+            _tailPhase += bladeRate * 5.2 * dt;
+            _tailTime += dt;
+            if (_tailPhase >= 1) { _tailPhase -= Math.Floor(_tailPhase); _tailTime = 0; }
+            double tail = Math.Sin(2 * Math.PI * 340 * _tailTime) * Math.Exp(-_tailTime / 0.003) * 0.25;
 
-            return thump * 1.1 + swish + whine;
+            // Türbin: kompresörün yüksek, ince ıslığı ve geniş bantlı jet uğultusu.
+            _turbinePhase += (5200 + 1400 * frac) * dt;
+            if (_turbinePhase > 1e6) _turbinePhase -= Math.Floor(_turbinePhase);
+            double whine = Math.Sin(2 * Math.PI * _turbinePhase) * 0.025;
+            _muffler1 += (n - _muffler1) * Coef(1400, dt);
+            double roar = _muffler1 * (0.18 + 0.12 * frac);
+
+            return thump * 1.2 + tail + whine + roar;
         }
     }
 
@@ -306,6 +393,37 @@ namespace AutoMotion.Utilities
         }
 
         /// <summary>
+        /// Tek seferlik gaz verme ("vrınn"): motor rölantiden hızla yükselir, gaz bırakılınca yavaşça
+        /// rölantiye iner. Ses, sürekli motor sesiyle aynı sentezleyiciden gelir; yani her araç kendi
+        /// motoruyla bağırır (dizel kamyon tok, motosiklet tiz).
+        /// </summary>
+        public static short[] Rev(EngineVoice voice)
+        {
+            if (voice == null || voice.IsSilent) return Array.Empty<short>();
+            var synth = new EngineSynth(SampleRate);
+            const double total = 1.1;
+            int n = (int)(SampleRate * total);
+            var engine = new float[n];
+            double peak = voice.IdleRpm + (voice.RedlineRpm - voice.IdleRpm) * 0.6;
+            const int block = 128;
+            for (int i = 0; i < n; i += block)
+            {
+                double t = i / (double)SampleRate;
+                bool throttle = t < 0.28;
+                double rpm = throttle
+                    ? voice.IdleRpm + (peak - voice.IdleRpm) * (1 - Math.Exp(-t / 0.12))
+                    : voice.IdleRpm + (peak - voice.IdleRpm) * Math.Exp(-(t - 0.28) / 0.25);
+                double amp = 0.9 * Math.Min(1, t / 0.03) * Math.Min(1, (total - t) / 0.15);
+                synth.Set(voice, rpm, throttle ? 1 : 0, amp);
+                synth.Render(engine, i, Math.Min(block, n - i));
+            }
+            var buf = new short[n];
+            for (int i = 0; i < n; i++)
+                buf[i] = (short)Math.Clamp(engine[i] * 0.85 * short.MaxValue, short.MinValue, short.MaxValue);
+            return buf;
+        }
+
+        /// <summary>
         /// Marş: marş motorunun dişli vınlaması ile birlikte motorun birkaç kez "öksürüp" çalışması.
         /// Patlama sıklığı EngineVoice'tan gelir, yani dizel kamyon tok ve yavaş, motosiklet hızlı
         /// ve tiz uyanır.
@@ -337,15 +455,23 @@ namespace AutoMotion.Utilities
 
             var rng = new Random(99);
             var buf = new short[n];
+            double whinePhase = 0, gritLp = 0;
             for (int i = 0; i < n; i++)
             {
                 double t = i / (double)SampleRate;
                 double starter = 0;
+                if (!voice.Rotor && t < 0.012)
+                    starter += (rng.NextDouble() * 2 - 1) * Math.Exp(-t / 0.002) * 0.5;   // marş rölesi "tık"
                 if (t < crank && !voice.Rotor)
                 {
-                    // Marş motoru: hızlı dönen dişlinin vınlaması + kompresyonla gelen salınım.
-                    double wobble = 0.6 + 0.4 * Math.Sin(2 * Math.PI * (voice.Diesel ? 5 : 8) * t);
-                    starter = (Math.Sin(2 * Math.PI * 320 * t) * 0.25 + (rng.NextDouble() * 2 - 1) * 0.08) * wobble;
+                    // Marş motoru: dişlinin vızıltılı vınlaması; her sıkıştırma zamanında motor marşı
+                    // zorlar, vınlama yavaşlayıp hızlanır ("rır-rır-rır").
+                    double compressions = voice.IdleRpm * 0.25 / 60.0 * Math.Max(1, voice.Cylinders) / 2.0;
+                    double load = 0.5 + 0.5 * Math.Sin(2 * Math.PI * compressions * t);
+                    whinePhase += (240 + 70 * load) / SampleRate;
+                    double whine = Math.Sin(2 * Math.PI * whinePhase) + 0.5 * Math.Sin(4 * Math.PI * whinePhase) + 0.3 * Math.Sin(6 * Math.PI * whinePhase);
+                    gritLp += ((rng.NextDouble() * 2 - 1) - gritLp) * 0.3;
+                    starter += (whine * 0.11 + gritLp * 0.1) * (0.55 + 0.45 * load);
                 }
                 double s = engine[i] + starter;
                 double fade = Math.Min(1, (total - t) / 0.1);
