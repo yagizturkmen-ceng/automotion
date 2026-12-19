@@ -287,6 +287,12 @@
 
                 <Separator Margin="0,15" Background="#403DA9FC" Height="1"/>
 
+                <TextBlock Text="{loc:Translate ui.gunluk_gorevler}" FontSize="10" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,0,0,8"/>
+                <TextBlock Name="DailyStreakTxt" Foreground="#C9D6E8" FontSize="8" Margin="0,0,0,4"/>
+                <TextBlock Name="DailyGoalsTxt" Foreground="#C9D6E8" FontSize="9" TextWrapping="Wrap" Margin="0,0,0,4"/>
+
+                <Separator Margin="0,15" Background="#403DA9FC" Height="1"/>
+
                 <TextBlock Text="{loc:Translate ui.basarimlar}" FontSize="10" FontWeight="Bold" Foreground="#3DA9FC" Margin="0,0,0,8"/>
                 <TextBlock Name="AchievementsSummaryTxt" Text="{loc:Translate ui.0_0_kazanildi}" Foreground="#C9D6E8" FontSize="8" Margin="0,0,0,6"/>
                 <ItemsControl Name="AchievementsListControl">

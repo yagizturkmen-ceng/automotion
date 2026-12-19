@@ -88,6 +88,7 @@ Güncel sürüm **1.1.0**.
 | **Oyuncaklar** | Masaüstüne top ve trafik konisi fırlatma; yakındaki araçlar peşinden gidip çarptıkça oyuncak sekerek kaçar |
 | **Oyun döngüsü** | Yakıt, kirlenme, hasar ve onarım; kargo teslimat görevleri; trafik ışıkları; yağmur ve gece-gündüz döngüsü |
 | **Ekonomi** | Para sistemi, kalıcı yükseltmeler (hız, hızlanma, verimlilik, dayanıklılık), dekorasyonlar, dorse ve ekipman |
+| **Günlük görevler** | Her gün 3 görev (yol, kazanç, yıkama, tamir, buluşma); biten görevler para verir, hepsi bitince art arda gün serisine göre ek ödül |
 | **Arayüz** | Dört düzen: klasik (simge çubuğu ve sekmeli panel), Akıllı Dock, Kontrol Merkezi, Kenar çekmecesi. Araca sağ tıkla açılan halka menü; hız, devir, vites, yakıt ve sağlığı gösteren oyun HUD'u |
 | **Davranış profilleri** | Sakin, Günlük ve Oyuncu: ses, efektler, kirlenme ve yakıt tüketimini tek tıkla birlikte ayarlar |
 | **Erişilebilirlik** | "Hareketi azalt" ayarı: sekme, sarsıntı, titreme ve far parlamalarını kısar; fizik ve sürüş aynı kalır |

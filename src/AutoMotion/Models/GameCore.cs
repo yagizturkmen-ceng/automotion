@@ -355,6 +355,12 @@ namespace AutoMotion.Models
         /// <summary>Kargo teslimat serisi - art arda başarılı teslimatlarda ödül kademeli artar.
         /// Önceden MainWindow'da geçici bir alandı, uygulama kapanınca sıfırlanıyordu.</summary>
         public int CargoStreak { get; set; }
+
+        /// <summary>Günlük görevler: hangi günün görevleri, görevler ve art arda tamamlanan gün serisi.</summary>
+        public string DailyDay { get; set; } = "";
+        public List<DailyGoal> DailyGoals { get; set; } = new();
+        public int DailyStreak { get; set; }
+        public string DailyLastCompleted { get; set; } = "";
     }
 
     /// <summary>Başarım tanımı: benzersiz kimlik, görünen ad ve kilidinin ne zaman açılacağını belirleyen koşul.</summary>
