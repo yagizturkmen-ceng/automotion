@@ -56,16 +56,17 @@ namespace AutoMotion.Expansions
             if (platforms == null) return false;
             var wide = platforms.Where(p => p.Right - p.Left >= 80).ToList();
             if (wide.Count < 2) return false;
-            for (int attempt = 0; attempt < 8; attempt++)
-            {
-                var a = wide[Random.Shared.Next(wide.Count)];
-                var b = wide[Random.Shared.Next(wide.Count)];
-                if (a.Id == b.Id) continue;
-                if (Math.Abs((a.Left + a.Right) / 2 - (b.Left + b.Right) / 2) < 150) continue;
-                from = a; to = b;
-                return true;
-            }
-            return false;
+            // Önce birbirinden yeterince uzak tüm çiftleri topla, sonra birini seç; rastgele deneme
+            // sınırı uygun çift varken bile rotayı (ve testi) ara sıra başarısız kılıyordu.
+            var pairs = new System.Collections.Generic.List<(WindowPlatform A, WindowPlatform B)>();
+            foreach (var a in wide)
+                foreach (var b in wide)
+                    if (a.Id != b.Id && Math.Abs((a.Left + a.Right) / 2 - (b.Left + b.Right) / 2) >= 150)
+                        pairs.Add((a, b));
+            if (pairs.Count == 0) return false;
+            var pick = pairs[Random.Shared.Next(pairs.Count)];
+            from = pick.A; to = pick.B;
+            return true;
         }
 
         /// <summary>Yeni bir kargo görevi (rastgele paket + teslimat noktası) başlatır. Hem dışarıdan
