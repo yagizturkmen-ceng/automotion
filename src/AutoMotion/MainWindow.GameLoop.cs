@@ -433,6 +433,7 @@ namespace AutoMotion
             UpdateWpmRace();
             PublishIotTelemetryIfDue();
             CheckReminders();
+            CheckUserReminders();
             CheckGreetings();
             UpdateClickThrough();
             RenderGame();
