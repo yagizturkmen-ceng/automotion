@@ -269,6 +269,7 @@ namespace AutoMotion
                 activeWinRight = -1;
             }
 
+            PollGamepad();
             if (drivenVehicle != null && drivenVehicle.IsDestroyed)
             {
                 StopDriving();
@@ -286,6 +287,7 @@ namespace AutoMotion
                                  - (pressedDriveKeys.Contains(Key.S) || pressedDriveKeys.Contains(Key.Down) ? 1 : 0);
                 double horizontal = (pressedDriveKeys.Contains(Key.D) || pressedDriveKeys.Contains(Key.Right) ? 1 : 0)
                                    - (pressedDriveKeys.Contains(Key.A) || pressedDriveKeys.Contains(Key.Left) ? 1 : 0);
+                ApplyGamepadAxes(ref vertical, ref horizontal);
 
                 // Gaz/fren girdisi ham tuş durumuyla (0/1) değil, her karede hedefe doğru yumuşakça
                 // kayan bir değerle uygulanır - ani tuş basış/bırakışlarda sarsıntılı değil, akıcı

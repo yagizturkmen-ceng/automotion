@@ -362,6 +362,7 @@ namespace AutoMotion
             // ── Düşük efekt (performans) modu.
             if (prefs.LowEffectsMode) SetLowEffectsMode(true);
             if (prefs.PixelArtVehicles) SetPixelArtVehicles(true);
+            SetGamepadEnabled(prefs.GamepadEnabled);
             collisionEffectsEnabled = prefs.CollisionEffects;
             taskbarRoadEnabled = prefs.TaskbarRoad;
             MotionComfort.Reduced = prefs.ReduceMotion;

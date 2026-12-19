@@ -470,6 +470,8 @@
   "ui.otomobiller": "🚘 OTOMOBİLLER",
   "ui.oyun_hud_seridi": "Oyun HUD şeridi",
   "ui.oyun_hud_seridi_tooltip": "Sol üstte para, araç sayısı ve seçili aracın yakıt, sağlık ve hız bilgisini gösterir",
+  "ui.oyun_kumandasi": "Oyun kumandası",
+  "ui.oyun_kumandasi_tooltip": "Xbox kumandasıyla sürüş: tetikler gaz/fren, sol çubuk yön, RB/LB vites, A korna, Start sür/bırak",
   "ui.p_duraklat_w_basilisurt_arac_yika": "P: Duraklat    W (basılı+sürt): Araç Yıka",
   "ui.panelden_ayir": "Panelden Ayır",
   "ui.panelden_ayir_bagimsiz_pencereye_cikar": "Panelden Ayır (bağımsız pencereye çıkar)",

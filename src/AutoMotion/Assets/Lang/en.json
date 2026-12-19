@@ -470,6 +470,8 @@
   "ui.otomobiller": "🚘 CARS",
   "ui.oyun_hud_seridi": "Game HUD strip",
   "ui.oyun_hud_seridi_tooltip": "Shows money, vehicle count and the selected vehicle's fuel, health and speed at the top left",
+  "ui.oyun_kumandasi": "Gamepad",
+  "ui.oyun_kumandasi_tooltip": "Drive with an Xbox controller: triggers throttle/brake, left stick steer, RB/LB gears, A horn, Start drive/stop",
   "ui.p_duraklat_w_basilisurt_arac_yika": "P: Pause    W (hold + drag): Wash Vehicle",
   "ui.panelden_ayir": "Detach Panel",
   "ui.panelden_ayir_bagimsiz_pencereye_cikar": "Detach Panel (move to its own window)",
