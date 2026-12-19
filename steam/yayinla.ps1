@@ -36,7 +36,7 @@ $steamDir = $PSScriptRoot
 # İki klasör düzeni desteklenir: GitHub deposu (src\AutoMotion) ve eski yerel düzen (AutoMotion).
 $appRel = if (Test-Path (Join-Path $root "src\AutoMotion\AutoMotion.csproj")) { "src\AutoMotion" } else { "AutoMotion" }
 $appDir = Join-Path $root $appRel
-$publishRel = "$appRel\bin\Release\net9.0-windows\win-x64\publish"
+$publishRel = "$appRel\bin\Release\net9.0-windows10.0.19041.0\win-x64\publish"
 $publishDir = Join-Path $root $publishRel
 
 function Fail($msg) { Write-Host "HATA: $msg" -ForegroundColor Red; exit 1 }
