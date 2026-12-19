@@ -642,7 +642,7 @@ namespace AutoMotion.Models
                 if (Fuel > 0)
                 {
                     double speed = Math.Sqrt(VelocityX * VelocityX + VelocityY * VelocityY);
-                    Fuel -= FuelConsumption * (speed / 2) * dt * fuelMultiplier;
+                    Fuel -= FuelRules.PerFrame(MaxFuel, speed, MaxSpeed, FuelConsumption * fuelMultiplier) * dt;
                     Mileage += speed * 0.01 * dt;
                     TireWear = Math.Min(100, TireWear + speed * 0.004 * dt);
 
