@@ -62,6 +62,9 @@ namespace AutoMotion.Services
         /// <summary>Hareketi azalt: sekme, sarsıntı, titreme ve far parlamaları kısılır.</summary>
         public bool ReduceMotion { get; set; }
 
+        /// <summary>Uygulama arka plandayken de çalışan Ctrl+Alt kısayolları.</summary>
+        public bool GlobalHotkeys { get; set; } = true;
+
         /// <summary>Çarpışmada kıvılcım efekti.</summary>
         public bool CollisionEffects { get; set; } = true;
 

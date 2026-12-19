@@ -166,6 +166,17 @@ Tek tuşlu kısayollar ayarlardan topluca kapatılabilir; bir metin kutusuna yaz
 | `C` | Tüm araçları siler (onay sorar) |
 | `Delete` | Seçili aracı siler |
 
+### Genel kısayollar
+
+Uygulama arka plandayken ya da gizliyken de çalışır; Ayarlar > Görünüm altındaki "Genel kısayollar" ile kapatılabilir.
+
+| Tuş | Sonuç |
+|---|---|
+| `Ctrl+Alt+G` | Uygulamayı gizler veya gösterir |
+| `Ctrl+Alt+Q` | Seçili aracı imlecin olduğu yere çağırır |
+| `Ctrl+Alt+H` | Korna çalar |
+| `Ctrl+Alt+P` | Araçları duraklatır veya devam ettirir |
+
 ### Sürüş modu
 
 Sürüş açıkken klavye yalnızca aracı kontrol eder.
