@@ -1018,7 +1018,7 @@ namespace AutoMotion
         private void DrawVehicleImage(Vehicle vehicle, VehicleVisual visual, RotateTransform rotateTransform,
                                       double bodyOffsetY, double spawnScale, double spawnOpacity)
         {
-            double displayWidth = vehicle.Width * 1.8;
+            double displayWidth = vehicle.Width * Vehicle.ArtScale;
             double displayHeight = displayWidth / visual.AspectRatio;
             int paintHue = vehicle.PaintHue;
             var bitmap = GetVehicleArt(visual.ImagePath, paintHue, displayWidth);
@@ -1351,7 +1351,10 @@ namespace AutoMotion
             bool hasPaintDecoration = vehicle.Decorations.Contains("paint");
             var visual = GetVisualForVehicle(vehicle);
 
-            if (visual != null && GetVehicleBitmap(visual.ImagePath) != null)
+            bool drawsArt = visual != null && GetVehicleBitmap(visual.ImagePath) != null;
+            // Fizik, ekran kenarlarını çizilen görselin gerçek boyuna göre hesaplasın (bkz. VehicleBounds).
+            vehicle.ArtAspectRatio = drawsArt && visual.AspectRatio > 0 ? visual.AspectRatio : 0;
+            if (drawsArt)
             {
                 DrawVehicleImage(vehicle, visual, rotateTransform, bodyOffsetY, spawnScale, spawnOpacity);
             }
