@@ -97,6 +97,7 @@ Güncel sürüm **1.1.0**.
 | **Kalıcılık** | JSON kayıt sistemi (diske zorlanmış atomik yazım), ayarlanabilir otomatik kayıt, kayıt yönetim ekranı |
 | **Entegrasyon** | Sistem tepsisi, mini HUD widget'ı, MQTT ile IoT filo telemetrisi (Home Assistant / Mosquitto), Steamworks, komut satırı |
 | **Güncelleme** | Açılışta GitHub Releases üzerinden yeni sürüm denetimi (kapatılabilir) ve elle denetleme düğmesi |
+| **Hatırlatmalar** | Ayarlar'dan saat ve mesaj yazılır; saati gelince pankartlı araç mesajı ekrandan geçirir. Tek seferlik ya da her gün |
 | **Yerelleştirme** | Türkçe, İngilizce ve Almanca arayüz, anlık dil değişimi |
 
 ## Kurulum

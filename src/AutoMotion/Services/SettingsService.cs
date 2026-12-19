@@ -117,6 +117,9 @@ namespace AutoMotion.Services
         /// <summary>Kullanıcının yükleme uyarısını onayladığı DLL'ler ("dosya|sha256", bkz. PluginLoader).</summary>
         public List<string> ApprovedPlugins { get; set; } = new();
 
+        /// <summary>Kullanıcının kendi hatırlatmaları (saat, mesaj, her gün).</summary>
+        public List<AutoMotion.Models.UserReminder> Reminders { get; set; } = new();
+
         /// <summary>Panel adı → konum/büyüklük/sabitleme (eski panel_layout.json).</summary>
         public Dictionary<string, PanelLayoutEntry> PanelLayout { get; set; } = new();
     }
@@ -197,6 +200,8 @@ namespace AutoMotion.Services
                         Migrate(settings);
                         settings.PanelLayout ??= new Dictionary<string, PanelLayoutEntry>();
                         settings.ApprovedPlugins ??= new List<string>();
+                        settings.Reminders ??= new List<AutoMotion.Models.UserReminder>();
+                        settings.Reminders.RemoveAll(r => r == null);
                         LastError = null;
                         return settings;
                     }

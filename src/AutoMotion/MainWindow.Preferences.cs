@@ -367,6 +367,7 @@ namespace AutoMotion
             MotionComfort.Reduced = prefs.ReduceMotion;
             if (ReduceMotionCheckBox != null) ReduceMotionCheckBox.IsChecked = prefs.ReduceMotion;
             InitRealWeather(prefs.RealWeather, prefs.WeatherCity);
+            RefreshReminderList();
             Dispatcher.BeginInvoke(new Action(ShowOnboardingIfNeeded), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             if (CollisionFxCheckBox != null) CollisionFxCheckBox.IsChecked = collisionEffectsEnabled;
             RefreshBehaviorProfileButtons(prefs.BehaviorProfile);
