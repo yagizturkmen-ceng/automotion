@@ -134,6 +134,9 @@ namespace AutoMotion.Services
 
         /// <summary>Panel adı → konum/büyüklük/sabitleme (eski panel_layout.json).</summary>
         public Dictionary<string, PanelLayoutEntry> PanelLayout { get; set; } = new();
+
+        /// <summary>Arayüz renk paleti, özel renkler, köşe/kenarlık ve yazı tipi seçimleri.</summary>
+        public AutoMotion.Models.UiAppearance Appearance { get; set; } = new();
     }
 
     /// <summary>
@@ -213,6 +216,7 @@ namespace AutoMotion.Services
                         settings.PanelLayout ??= new Dictionary<string, PanelLayoutEntry>();
                         settings.ApprovedPlugins ??= new List<string>();
                         settings.Reminders ??= new List<AutoMotion.Models.UserReminder>();
+                        settings.Appearance ??= new AutoMotion.Models.UiAppearance();
                         settings.Reminders.RemoveAll(r => r == null);
                         LastError = null;
                         return settings;

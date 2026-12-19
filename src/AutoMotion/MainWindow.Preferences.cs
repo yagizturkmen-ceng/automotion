@@ -341,6 +341,10 @@ namespace AutoMotion
             if (DirtMultiplierSlider != null) DirtMultiplierSlider.Value = dirt;
             if (FuelMultiplierSlider != null) FuelMultiplierSlider.Value = fuel;
 
+            // ── Arayüz görünümü (palet, özel renkler, köşe/kenarlık, yazı tipi). Varsayılan değerler
+            //    özgün görünümün aynısıdır, ayarı hiç açmamış kullanıcı için bir şey değişmez.
+            AutoMotion.Services.AppearanceService.ApplyToApplication(prefs.Appearance);
+
             // ── Tema. Tema sayısı sürümler arasında değişebileceğinden indeks sınır dışıysa
             //    varsayılana düşülür (aksi halde SetTheme tanımsız bir temaya giderdi).
             if (prefs.ThemeIndex >= 0 && prefs.ThemeIndex < themeEngine.ThemeCount)
