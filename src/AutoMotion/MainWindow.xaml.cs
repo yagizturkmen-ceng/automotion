@@ -823,6 +823,7 @@ namespace AutoMotion
             try { soundEngine?.Dispose(); } catch (Exception caught) { ErrorLog.Write(caught, "MainWindow"); }
             try { audioCapture?.StopRecording(); audioCapture?.Dispose(); } catch (Exception caught) { ErrorLog.Write(caught, "MainWindow"); }
             StopTypingPulse();
+            UnregisterGlobalHotkeys();
             try { cpuCounter?.Dispose(); } catch (Exception caught) { ErrorLog.Write(caught, "MainWindow"); }
             try { _ = iotService.DisconnectAsync(); } catch (Exception caught) { ErrorLog.Write(caught, "MainWindow"); }
             try { saveManager.Save("AutoSave", gameCore.Save()); } catch (Exception caught) { ErrorLog.Write(caught, "MainWindow"); }

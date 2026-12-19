@@ -366,6 +366,7 @@ namespace AutoMotion
             taskbarRoadEnabled = prefs.TaskbarRoad;
             MotionComfort.Reduced = prefs.ReduceMotion;
             if (ReduceMotionCheckBox != null) ReduceMotionCheckBox.IsChecked = prefs.ReduceMotion;
+            SetGlobalHotkeysEnabled(prefs.GlobalHotkeys);
             InitRealWeather(prefs.RealWeather, prefs.WeatherCity);
             Dispatcher.BeginInvoke(new Action(ShowOnboardingIfNeeded), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             if (CollisionFxCheckBox != null) CollisionFxCheckBox.IsChecked = collisionEffectsEnabled;

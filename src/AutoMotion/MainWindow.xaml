@@ -871,6 +871,7 @@
                     <CheckBox Name="DesktopModeCheckBox" Content="{loc:Translate ui.masaustu_modu}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="DesktopModeCheckBox_Click" ToolTip="{loc:Translate ui.masaustu_modu_tooltip}"/>
                     <CheckBox Name="PixelArtCheckBox" Content="{loc:Translate ui.pixel_art}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="PixelArtCheckBox_Click" ToolTip="{loc:Translate ui.pixel_art_tooltip}"/>
                     <CheckBox Name="ReduceMotionCheckBox" Content="{loc:Translate ui.hareketi_azalt}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="ReduceMotionCheckBox_Click" ToolTip="{loc:Translate ui.hareketi_azalt_tooltip}"/>
+                    <CheckBox Name="GlobalHotkeysCheckBox" Content="{loc:Translate ui.genel_kisayollar}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="GlobalHotkeysCheckBox_Click" IsChecked="True" ToolTip="{loc:Translate ui.genel_kisayollar_tooltip}"/>
                     <CheckBox Name="RealWeatherCheckBox" Content="{loc:Translate ui.gercek_hava}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="RealWeatherCheckBox_Click" ToolTip="{loc:Translate ui.gercek_hava_tooltip}"/>
                     <Grid Margin="0,2,0,4">
                         <Grid.ColumnDefinitions>
