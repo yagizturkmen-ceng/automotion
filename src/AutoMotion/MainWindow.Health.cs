@@ -1,3 +1,4 @@
+using AutoMotion.Utilities;
 using System;
 using System.Diagnostics;
 using System.Windows.Threading;
@@ -55,7 +56,7 @@ namespace AutoMotion
                 sample.Handles = process.HandleCount;
                 sample.Threads = process.Threads.Count;
             }
-            catch { /* sayaç okunamazsa satır yine yazılır, eksik alanlar 0 kalır */ }
+            catch (Exception caught) { ErrorLog.Write(caught, "MainWindow.Health"); /* sayaç okunamazsa satır yine yazılır, eksik alanlar 0 kalır */ }
 
             sample.GcHeapMb = GC.GetTotalMemory(forceFullCollection: false) / (1024 * 1024);
             sample.Vehicles = gameCore?.AutoMotions.Count ?? 0;

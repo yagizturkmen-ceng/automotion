@@ -1,3 +1,4 @@
+using AutoMotion.Utilities;
 using System;
 using System.Runtime.InteropServices;
 using AutoMotion.Models;
@@ -47,7 +48,7 @@ public partial class MainWindow
     private void StopTypingPulse()
     {
         if (typingHookHandle == IntPtr.Zero) return;
-        try { UnhookWindowsHookEx(typingHookHandle); } catch { }
+        try { UnhookWindowsHookEx(typingHookHandle); } catch (Exception caught) { ErrorLog.Write(caught, "MainWindow.TypingPulse"); }
         typingHookHandle = IntPtr.Zero;
     }
 

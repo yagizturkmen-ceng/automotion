@@ -1,3 +1,4 @@
+using AutoMotion.Utilities;
 using System;
 using System.Collections.Generic;
 using Steamworks;
@@ -36,7 +37,7 @@ namespace AutoMotion.Services
 
                 // Sunucudan bu oyuncunun mevcut başarım/istatistik durumunu iste - başarım
                 // açmadan önce yerel önbelleğin dolu olması gerekir.
-                try { SteamUserStats.RequestCurrentStats(); } catch { }
+                try { SteamUserStats.RequestCurrentStats(); } catch (Exception caught) { ErrorLog.Write(caught, "SteamworksBridge"); }
 
                 return bridge;
             }
@@ -97,14 +98,14 @@ namespace AutoMotion.Services
         {
             if (!_initialized) return;
             try { SteamFriends.SetRichPresence(key, value); }
-            catch { /* Rich Presence kritik değil */ }
+            catch (Exception caught) { ErrorLog.Write(caught, "SteamworksBridge"); /* Rich Presence kritik değil */ }
         }
 
         public void RunCallbacks()
         {
             if (!_initialized) return;
             try { SteamAPI.RunCallbacks(); }
-            catch { /* istemci kapanmış olabilir */ }
+            catch (Exception caught) { ErrorLog.Write(caught, "SteamworksBridge"); /* istemci kapanmış olabilir */ }
         }
 
         // Geri çağrı nesneleri alan olarak tutulur: yerel değişken olsalar çöp toplayıcı sonuç
@@ -179,8 +180,8 @@ namespace AutoMotion.Services
             if (!_initialized) return;
             _initialized = false;
 
-            try { SteamUserStats.StoreStats(); } catch { }
-            try { SteamAPI.Shutdown(); } catch { }
+            try { SteamUserStats.StoreStats(); } catch (Exception caught) { ErrorLog.Write(caught, "SteamworksBridge"); }
+            try { SteamAPI.Shutdown(); } catch (Exception caught) { ErrorLog.Write(caught, "SteamworksBridge"); }
         }
     }
 }

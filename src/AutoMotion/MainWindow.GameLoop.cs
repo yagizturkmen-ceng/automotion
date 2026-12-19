@@ -255,7 +255,7 @@ namespace AutoMotion
                     }
                 }
             }
-            catch { }
+            catch (Exception caught) { ErrorLog.Write(caught, "MainWindow.GameLoop"); }
 
             // Görev Çubuğu Otoyolu (Odak Modu): kullanıcı tam ekrana yakın bir pencerede
             // "çalışırken" (aktif pencere neredeyse ekranın tamamını kaplıyorsa) araçlar o

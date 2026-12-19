@@ -597,7 +597,7 @@ namespace AutoMotion
                     trayIcon?.ShowBalloonTip(4000, "AutoMotion", Loc.T("tray.still_running_hint"),
                         System.Windows.Forms.ToolTipIcon.Info);
                 }
-                catch { /* balon gösterilemezse de uygulama tepside çalışmaya devam eder */ }
+                catch (Exception caught) { ErrorLog.Write(caught, "MainWindow"); /* balon gösterilemezse de uygulama tepside çalışmaya devam eder */ }
             }
         }
 
@@ -867,22 +867,22 @@ namespace AutoMotion
                     System.IO.File.AppendAllText("exit-trace.txt",
                         $"[{DateTime.Now:HH:mm:ss.fff}] ExitApplication cagrildi\r\n{Environment.StackTrace}\r\n\r\n");
                 }
-                catch { }
+                catch (Exception caught) { ErrorLog.Write(caught, "MainWindow"); }
             }
 
-            try { trayIcon.Visible = false; } catch { }
-            try { soundEngine?.Dispose(); } catch { }
-            try { audioCapture?.StopRecording(); audioCapture?.Dispose(); } catch { }
+            try { trayIcon.Visible = false; } catch (Exception caught) { ErrorLog.Write(caught, "MainWindow"); }
+            try { soundEngine?.Dispose(); } catch (Exception caught) { ErrorLog.Write(caught, "MainWindow"); }
+            try { audioCapture?.StopRecording(); audioCapture?.Dispose(); } catch (Exception caught) { ErrorLog.Write(caught, "MainWindow"); }
             StopTypingPulse();
-            try { cpuCounter?.Dispose(); } catch { }
-            try { _ = iotService.DisconnectAsync(); } catch { }
-            try { saveManager.Save("AutoSave", gameCore.Save()); } catch { }
-            try { SavePanelLayout(); } catch { }
+            try { cpuCounter?.Dispose(); } catch (Exception caught) { ErrorLog.Write(caught, "MainWindow"); }
+            try { _ = iotService.DisconnectAsync(); } catch (Exception caught) { ErrorLog.Write(caught, "MainWindow"); }
+            try { saveManager.Save("AutoSave", gameCore.Save()); } catch (Exception caught) { ErrorLog.Write(caught, "MainWindow"); }
+            try { SavePanelLayout(); } catch (Exception caught) { ErrorLog.Write(caught, "MainWindow"); }
             // Bekleyen gecikmeli ayar yazması varsa (ör. son saniyede oynatılan çarpan kaydırıcısı)
             // süreç sonlanmadan diske insin.
-            try { settings.Flush(); } catch { }
-            try { trayIcon?.Dispose(); } catch { }
-            try { windowIcon?.Dispose(); } catch { }
+            try { settings.Flush(); } catch (Exception caught) { ErrorLog.Write(caught, "MainWindow"); }
+            try { trayIcon?.Dispose(); } catch (Exception caught) { ErrorLog.Write(caught, "MainWindow"); }
+            try { windowIcon?.Dispose(); } catch (Exception caught) { ErrorLog.Write(caught, "MainWindow"); }
 
             System.Windows.Application.Current.Shutdown();
         }
@@ -1044,7 +1044,7 @@ namespace AutoMotion
                         monitorFloors.Add((screen.Bounds.Left / sx - Left, screen.Bounds.Right / sx - Left, screen.WorkingArea.Bottom / sy - Top));
                     }
                 }
-                catch { }
+                catch (Exception caught) { ErrorLog.Write(caught, "MainWindow"); }
             }
             else
             {

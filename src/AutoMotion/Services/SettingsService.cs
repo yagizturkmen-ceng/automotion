@@ -1,3 +1,4 @@
+using AutoMotion.Utilities;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -257,7 +258,7 @@ namespace AutoMotion.Services
                     MigratedFromLegacyFiles = true;
                 }
             }
-            catch { /* okunamayan eski dosya: o tercih varsayılana düşer */ }
+            catch (Exception caught) { ErrorLog.Write(caught, "SettingsService"); /* okunamayan eski dosya: o tercih varsayılana düşer */ }
 
             try
             {
@@ -267,7 +268,7 @@ namespace AutoMotion.Services
                     MigratedFromLegacyFiles = true;
                 }
             }
-            catch { }
+            catch (Exception caught) { ErrorLog.Write(caught, "SettingsService"); }
 
             try
             {
@@ -279,7 +280,7 @@ namespace AutoMotion.Services
                     MigratedFromLegacyFiles = true;
                 }
             }
-            catch { }
+            catch (Exception caught) { ErrorLog.Write(caught, "SettingsService"); }
 
             return settings;
         }
@@ -367,7 +368,7 @@ namespace AutoMotion.Services
                 string target = _filePath + $".corrupt-{DateTime.Now:yyyyMMddHHmmss}";
                 File.Move(_filePath, target);
             }
-            catch { /* taşınamıyorsa da açılış engellenmemeli - üzerine yazılır */ }
+            catch (Exception caught) { ErrorLog.Write(caught, "SettingsService"); /* taşınamıyorsa da açılış engellenmemeli - üzerine yazılır */ }
         }
 
         private static void TryDeleteFile(string path)
@@ -377,7 +378,7 @@ namespace AutoMotion.Services
                 if (!string.IsNullOrEmpty(path) && File.Exists(path))
                     File.Delete(path);
             }
-            catch { /* silinemezse zararsız: settings.json artık tek kaynak, eskiye bakılmıyor */ }
+            catch (Exception caught) { ErrorLog.Write(caught, "SettingsService"); /* silinemezse zararsız: settings.json artık tek kaynak, eskiye bakılmıyor */ }
         }
 
         public void Dispose()

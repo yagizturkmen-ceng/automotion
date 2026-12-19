@@ -224,7 +224,7 @@ namespace AutoMotion
 
                 ShowToast(Loc.T("msg.hos_geldin_kisayollar_icin_sag_ustteki"));
             }
-            catch { /* onboarding kritik değil, sessizce atlanır */ }
+            catch (Exception caught) { ErrorLog.Write(caught, "MainWindow.Panels"); /* onboarding kritik değil, sessizce atlanır */ }
         }
 
         /// <summary>
@@ -252,7 +252,7 @@ namespace AutoMotion
                 settings.Current.PanelLayout = layout;
                 settings.Save();
             }
-            catch { }
+            catch (Exception caught) { ErrorLog.Write(caught, "MainWindow.Panels"); }
         }
 
         private void LoadPanelLayout()
@@ -282,7 +282,7 @@ namespace AutoMotion
                     }
                 }
             }
-            catch { }
+            catch (Exception caught) { ErrorLog.Write(caught, "MainWindow.Panels"); }
         }
 
         // ─────────────────────────────────────────────────────────────────────────────────────────
@@ -686,7 +686,7 @@ namespace AutoMotion
                 Canvas.SetLeft(panel, Math.Max(0, Math.Min(left, ActualWidth - w)));
                 Canvas.SetTop(panel, Math.Max(0, Math.Min(top, ActualHeight - h)));
             }
-            catch { /* düzen henüz hazır olmayabilir */ }
+            catch (Exception caught) { ErrorLog.Write(caught, "MainWindow.Panels"); /* düzen henüz hazır olmayabilir */ }
         }
 
         // Panel sürükleme (⠿ tutamacından)

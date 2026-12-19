@@ -1,3 +1,4 @@
+using AutoMotion.Utilities;
 using System;
 using System.Collections.Generic;
 
@@ -114,7 +115,7 @@ namespace AutoMotion.Services
         public static void Shutdown()
         {
             try { _bridge.Shutdown(); }
-            catch { /* kapanışta Steam hatası uygulamayı engellememeli */ }
+            catch (Exception caught) { ErrorLog.Write(caught, "SteamService"); /* kapanışta Steam hatası uygulamayı engellememeli */ }
             finally
             {
                 _bridge = new NullSteamBridge();

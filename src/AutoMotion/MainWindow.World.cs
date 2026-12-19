@@ -292,7 +292,7 @@ namespace AutoMotion
                     ShowToast(Loc.T("msg.low_battery", (int)(power.BatteryLifePercent * 100)));
                 }
             }
-            catch { }
+            catch (Exception caught) { ErrorLog.Write(caught, "MainWindow.World"); }
         }
 
         /// <summary>
