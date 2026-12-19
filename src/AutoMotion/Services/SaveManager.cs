@@ -1,3 +1,4 @@
+using AutoMotion.Utilities;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -362,7 +363,7 @@ namespace AutoMotion.Services
                     $"saves.bozuk-{DateTime.Now:yyyyMMdd-HHmmss}.json");
                 File.Move(_savesFile, quarantine, overwrite: true);
             }
-            catch { /* karantina başarısız olsa da yeniden inşa devam etmeli */ }
+            catch (Exception caught) { ErrorLog.Write(caught, "SaveManager"); /* karantina başarısız olsa da yeniden inşa devam etmeli */ }
         }
 
         /// <summary>Kurtarma sırasında indekse geri alınacak azami yetim kayıt sayısı.</summary>
@@ -418,7 +419,7 @@ namespace AutoMotion.Services
                         });
                         recoveredAny = true;
                     }
-                    catch { /* gerçekten bozuk bir dosya - indekse alma, diskte dursun */ }
+                    catch (Exception caught) { ErrorLog.Write(caught, "SaveManager"); /* gerçekten bozuk bir dosya - indekse alma, diskte dursun */ }
                 }
 
                 ArchiveRemainingOrphans(orphans.Skip(MaxRecoveredOrphans));
@@ -444,7 +445,7 @@ namespace AutoMotion.Services
                     if (File.Exists(target)) continue; // aynı adlı arşiv varsa dokunma (GUID adlar zaten benzersiz)
                     File.Move(file, target);
                 }
-                catch { /* taşınamayan dosya yerinde kalır - bir sonraki açılışta yeniden denenir */ }
+                catch (Exception caught) { ErrorLog.Write(caught, "SaveManager"); /* taşınamayan dosya yerinde kalır - bir sonraki açılışta yeniden denenir */ }
             }
         }
 
@@ -463,7 +464,7 @@ namespace AutoMotion.Services
                 if (!string.IsNullOrEmpty(path) && File.Exists(path))
                     File.Delete(path);
             }
-            catch { /* dosya kilitliyse indeksten düşmesi yine de doğru davranış */ }
+            catch (Exception caught) { ErrorLog.Write(caught, "SaveManager"); /* dosya kilitliyse indeksten düşmesi yine de doğru davranış */ }
         }
     }
 

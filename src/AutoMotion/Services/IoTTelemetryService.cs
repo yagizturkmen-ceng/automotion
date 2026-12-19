@@ -1,3 +1,4 @@
+using AutoMotion.Utilities;
 using System;
 using System.Security.Authentication;
 using System.Text;
@@ -231,7 +232,7 @@ namespace AutoMotion.Services
                 if (client.IsConnected)
                     await client.DisconnectAsync();
             }
-            catch { }
+            catch (Exception caught) { ErrorLog.Write(caught, "IoTTelemetryService"); }
             finally
             {
                 client.Dispose();

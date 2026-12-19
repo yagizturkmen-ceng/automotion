@@ -1,3 +1,4 @@
+using AutoMotion.Utilities;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -127,7 +128,7 @@ namespace AutoMotion.Services
             {
                 if (tempDir != null)
                 {
-                    try { Directory.Delete(tempDir, true); } catch { /* geçici klasör; kalırsa zararsız */ }
+                    try { Directory.Delete(tempDir, true); } catch (Exception caught) { ErrorLog.Write(caught, "VehiclePackService"); /* geçici klasör; kalırsa zararsız */ }
                 }
             }
         }

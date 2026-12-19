@@ -54,7 +54,7 @@ namespace AutoMotion
                     key.DeleteValue(StartWithWindowsRunKeyName, false);
                 }
             }
-            catch { /* yetersiz izin vb. - sessizce yoksay, kritik değil */ }
+            catch (Exception caught) { ErrorLog.Write(caught, "MainWindow.Tray"); /* yetersiz izin vb. - sessizce yoksay, kritik değil */ }
         }
 
         /// <summary>
@@ -254,7 +254,7 @@ namespace AutoMotion
                 SetClassLongPtr(hwnd, GCLP_HICON, windowIcon.Handle);
                 SetClassLongPtr(hwnd, GCLP_HICONSM, windowIconSmall.Handle);
             }
-            catch { /* ikon kozmetik - başarısız olursa sessizce atlanır */ }
+            catch (Exception caught) { ErrorLog.Write(caught, "MainWindow.Tray"); /* ikon kozmetik - başarısız olursa sessizce atlanır */ }
         }
     }
 }

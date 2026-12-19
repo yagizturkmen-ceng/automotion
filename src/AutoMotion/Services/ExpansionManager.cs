@@ -1,3 +1,4 @@
+using AutoMotion.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -78,7 +79,7 @@ namespace AutoMotion.Services
             }
             catch (Exception ex)
             {
-                try { expansion.Disable(gameCore); } catch { /* bozuk eklentinin kapanış hatası yutulur */ }
+                try { expansion.Disable(gameCore); } catch (Exception caught) { ErrorLog.Write(caught, "ExpansionManager"); /* bozuk eklentinin kapanış hatası yutulur */ }
                 PluginFailed?.Invoke(expansion, ex);
             }
         }

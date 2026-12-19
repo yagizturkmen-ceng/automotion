@@ -1,3 +1,4 @@
+using AutoMotion.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -29,7 +30,7 @@ namespace AutoMotion
         private void LoadExternalPlugins()
         {
             string folder = PluginLoader.DefaultFolder;
-            try { Directory.CreateDirectory(folder); } catch { /* klasör açılamazsa aşağıda boş liste döner */ }
+            try { Directory.CreateDirectory(folder); } catch (Exception caught) { ErrorLog.Write(caught, "MainWindow.Plugins"); /* klasör açılamazsa aşağıda boş liste döner */ }
 
             var dlls = PluginLoader.FindDlls(folder);
             var approved = settings.Current.ApprovedPlugins ??= new List<string>();

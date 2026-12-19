@@ -186,7 +186,7 @@ namespace AutoMotion.Services
             {
                 if (_disposed || _suspended || _output == null) return;
                 _suspended = true;
-                try { _output.Pause(); } catch { }
+                try { _output.Pause(); } catch (Exception caught) { ErrorLog.Write(caught, "AudioEngine"); }
             }
         }
 
@@ -196,7 +196,7 @@ namespace AutoMotion.Services
             {
                 if (_disposed || !_suspended || _output == null) return;
                 _suspended = false;
-                try { _output.Play(); } catch { }
+                try { _output.Play(); } catch (Exception caught) { ErrorLog.Write(caught, "AudioEngine"); }
             }
         }
 
@@ -217,7 +217,7 @@ namespace AutoMotion.Services
                     && inputs.Count >= MaxConcurrentSfx + 1) return;
 
                 try { _sfxBus.AddMixerInput(new CachedSoundSampleProvider(sound)); }
-                catch { /* mikser o an okuma yapıyor olabilir - bir sesi kaçırmak kritik değil */ }
+                catch (Exception caught) { ErrorLog.Write(caught, "AudioEngine"); /* mikser o an okuma yapıyor olabilir - bir sesi kaçırmak kritik değil */ }
             }
         }
 
@@ -245,8 +245,8 @@ namespace AutoMotion.Services
 
         private void DisposeInternals()
         {
-            try { _output?.Stop(); } catch { }
-            try { _output?.Dispose(); } catch { }
+            try { _output?.Stop(); } catch (Exception caught) { ErrorLog.Write(caught, "AudioEngine"); }
+            try { _output?.Dispose(); } catch (Exception caught) { ErrorLog.Write(caught, "AudioEngine"); }
             _output = null;
         }
     }
