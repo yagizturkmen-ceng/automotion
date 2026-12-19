@@ -17,7 +17,7 @@ public class UiAppearanceTests
         // Varsayılan palet özgün Styles.xaml renkleriyle aynı kalmalı (ayarı açmayan için hiçbir şey değişmez).
         string styles = File.ReadAllText(Path.Combine(TestPaths.AppDir, "Styles.xaml"));
         var def = new UiAppearance();
-        Assert.Contains("BeykentYellowColor\">" + def.ResolveColor(UiRoles.Accent).ToLowerInvariant(), styles.ToLowerInvariant());
+        Assert.Contains(("BeykentYellowColor\">" + def.ResolveColor(UiRoles.Accent)).ToLowerInvariant(), styles.ToLowerInvariant());
         Assert.Contains("BeykentNavyColor\">" + def.ResolveColor(UiRoles.Navy), styles);
         Assert.Contains("UiSurfaceBrush\" Color=\"" + def.ResolveColor(UiRoles.Surface), styles);
 
