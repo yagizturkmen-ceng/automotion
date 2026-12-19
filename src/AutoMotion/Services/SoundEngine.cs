@@ -138,41 +138,22 @@ namespace AutoMotion.Services
             Play("starter_" + vehicleType, () => MechanicalSounds.Starter(voice));
         }
 
+        /// <summary>Lastik cıyaklaması: dar bantlı, perdesi titreyen sürtünme sesi (bkz. VehicleSounds.TireSqueal).</summary>
         public void PlayDrift() =>
-            // Tiz frekanstan pes frekansa hızlı kayan testere dalga + hafif gürültü (lastik cıyaklaması)
-            Play("drift", () => WaveSynth.Mix(
-                WaveSynth.RenderTone(1400, 90, 0.28, WaveSynth.Wave.Sawtooth, freqEnd: 500),
-                WaveSynth.RenderTone(0, 90, 0.12, WaveSynth.Wave.Noise)));
+            Play("drift", VehicleSounds.TireSqueal);
 
-        /// <summary>Yumuşak çift tonlu korna: kare dalganın sert "bip"i yerine, gerçek kornalar gibi
-        /// aralarında büyük üçlü olan iki sinüs ve hafif bir üçgen gövde. Ağır araçlar daha pes ve uzun.</summary>
-        public void PlayHorn(string vehicleType)
-        {
-            var (freq, durationMs, volume) = vehicleType switch
-            {
-                "truck" => (196.0, 340, 0.16),
-                "bus" => (220.0, 320, 0.16),
-                "train" => (165.0, 480, 0.16),
-                "tractor" => (247.0, 260, 0.14),
-                _ => (392.0, 220, 0.13)
-            };
-
-            Play("horn_" + vehicleType, () => WaveSynth.Mix(
-                WaveSynth.RenderTone(freq, durationMs, volume, WaveSynth.Wave.Sine),
-                WaveSynth.RenderTone(freq * 1.26, durationMs, volume * 0.8, WaveSynth.Wave.Sine),
-                WaveSynth.RenderTone(freq, durationMs, volume * 0.25, WaveSynth.Wave.Triangle)));
-        }
+        /// <summary>Gerçek korna türleri: otomobilde vızıltılı disk korna çifti, kamyon/otobüste havalı
+        /// trompet, trende beş borulu düdük akoru, bisiklette zil (bkz. VehicleSounds.Horn).</summary>
+        public void PlayHorn(string vehicleType) =>
+            Play("horn_" + vehicleType, () => VehicleSounds.Horn(vehicleType));
 
         /// <summary>Tek seferlik kısa gaz sesi - sürekli motor tonundan farklı olarak anlık bir
-        /// tepki için (ör. araç sevildiğinde). Araç tipine göre perdesi değişir.</summary>
+        /// tepki için (ör. araç sevildiğinde). Aracın kendi motor sentezinden üretilir.</summary>
         public void PlayRev(string vehicleType)
         {
-            float baseFreq = IdleFrequencyFor(vehicleType);
-            if (baseFreq <= 0f) return; // motoru olmayan araç (bisiklet)
-
-            Play("rev_" + vehicleType, () => WaveSynth.Concat(
-                WaveSynth.RenderTone(baseFreq, 90, 0.26, WaveSynth.Wave.Triangle, freqEnd: baseFreq * 1.9),
-                WaveSynth.RenderTone(baseFreq * 1.9, 70, 0.20, WaveSynth.Wave.Triangle, freqEnd: baseFreq * 1.2)));
+            var voice = VoiceFor(vehicleType);
+            if (voice.IsSilent) return; // motoru olmayan araç (bisiklet)
+            Play("rev_" + vehicleType, () => MechanicalSounds.Rev(voice));
         }
 
         // ------------------------------------------------------------------ motor sesi (sürekli)
