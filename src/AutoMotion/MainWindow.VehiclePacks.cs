@@ -39,9 +39,7 @@ namespace AutoMotion
         private void OnVehiclePackInstalled(VehiclePack pack)
         {
             // Aynı paketin yeni sürümü kurulduysa eski görseller önbellekte kalmasın.
-            foreach (var key in vehicleImageCache.Keys.Where(k => k.StartsWith(pack.Folder, StringComparison.OrdinalIgnoreCase)).ToList())
-                vehicleImageCache.Remove(key);
-            failedImagePaths.RemoveWhere(k => k.StartsWith(pack.Folder, StringComparison.OrdinalIgnoreCase));
+            vehicleImages.InvalidateFolder(pack.Folder);
             vehicleArtCache.Clear();
 
             SpawnVehicleOnGround(pack.Type, pack.BrandKey);

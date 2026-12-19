@@ -317,61 +317,10 @@ namespace AutoMotion
         private readonly List<VehicleParticle> particles = new();
         private readonly List<SkidMark> skidMarks = new();
 
-        // Gerçek marka görselleri önbelleği (Araç Listesi entegrasyonu) - her kare yeniden yüklenmesin diye
-        private readonly Dictionary<string, BitmapImage> vehicleImageCache = new();
+        // Araç görselleri önbelleği (yükleme, başarısız yolların hatırlanması): Services/VehicleImageCache.cs
+        private readonly VehicleImageCache vehicleImages = new();
 
-        private readonly HashSet<string> failedImagePaths = new();
-
-        /// <summary>
-        /// Görseli yükler; başarısız olursa (eksik dosya, bozuk kaynak vb.) uygulamayı
-        /// çökertmek yerine null döner ve aynı yolu bir daha denemez (fallback çizime düşülür).
-        /// </summary>
-        private BitmapImage GetVehicleBitmap(string imagePath)
-        {
-            if (vehicleImageCache.TryGetValue(imagePath, out var cached))
-                return cached;
-            if (failedImagePaths.Contains(imagePath))
-                return null;
-
-            try
-            {
-                // Mutlak dosya yolu (kullanıcının kendi eklediği araç görseli, ör. "C:\...") olduğu
-                // gibi kullanılır; proje içi göreli yol ("/Assets/Vehicles/...") ise artık gömülü
-                // WPF Resource DEĞİL - exe'nin yanına kopyalanan gerçek bir Content dosyası (bkz.
-                // AutoMotion.csproj). Bu sayede kullanıcı PNG'yi Photoshop'ta güncelleyip uygulamayı
-                // yeniden başlattığında, tam bir yeniden derleme gerekmeden en güncel görsel yüklenir.
-                string fullPath = System.IO.Path.IsPathFullyQualified(imagePath)
-                    ? imagePath
-                    : System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, imagePath.TrimStart('/', '\\').Replace('/', System.IO.Path.DirectorySeparatorChar));
-
-                if (!System.IO.File.Exists(fullPath))
-                    throw new System.IO.FileNotFoundException("Araç görseli bulunamadı: " + fullPath);
-
-                var bmp = new BitmapImage();
-                bmp.BeginInit();
-                bmp.UriSource = new Uri(fullPath, UriKind.Absolute);
-                bmp.CacheOption = BitmapCacheOption.OnLoad;
-                bmp.EndInit();
-
-                bmp.Freeze();
-                vehicleImageCache[imagePath] = bmp;
-                return bmp;
-            }
-            catch (Exception ex)
-            {
-                failedImagePaths.Add(imagePath);
-                try
-                {
-                    string logDir = System.IO.Path.Combine(
-                        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AutoMotion");
-                    System.IO.Directory.CreateDirectory(logDir);
-                    System.IO.File.AppendAllText(System.IO.Path.Combine(logDir, "error.log"),
-                        $"[{DateTime.Now}] Görsel yüklenemedi: {imagePath}\n{ex}\n\n");
-                }
-                catch { }
-                return null;
-            }
-        }
+        private BitmapImage GetVehicleBitmap(string imagePath) => vehicleImages.Get(imagePath);
 
         // Kullanıcının içe aktardığı özel araç görselleri (marka anahtarı -> VehicleVisual)
         private readonly Dictionary<string, VehicleVisual> customVisuals = new();
