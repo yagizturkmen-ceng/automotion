@@ -10,6 +10,10 @@ namespace AutoMotion
     {
         private bool pixelArtVehicles;
         private readonly Dictionary<string, BitmapSource> vehicleArtCache = new();
+        private long vehicleArtCacheBytes;
+
+        /// <summary>Boyalı kopyaların toplam bellek sınırı: 4K görsellerin her kopyası yaklaşık 25 MB.</summary>
+        private const long VehicleArtCacheMaxBytes = 400L * 1024 * 1024;
 
         /// <summary>Piksel görünümde bir "piksel" kaç DIP'e karşılık gelir.</summary>
         private const double PixelArtBlock = 2.0;
@@ -54,8 +58,14 @@ namespace AutoMotion
                 result = source; // dönüşüm başarısızsa orijinal görsel kullanılır
             }
 
-            if (vehicleArtCache.Count > 256) vehicleArtCache.Clear();
+            long bytes = (long)result.PixelWidth * result.PixelHeight * 4;
+            if (vehicleArtCache.Count > 256 || vehicleArtCacheBytes + bytes > VehicleArtCacheMaxBytes)
+            {
+                vehicleArtCache.Clear();
+                vehicleArtCacheBytes = 0;
+            }
             vehicleArtCache[key] = result;
+            if (!ReferenceEquals(result, source)) vehicleArtCacheBytes += bytes;
             return result;
         }
 

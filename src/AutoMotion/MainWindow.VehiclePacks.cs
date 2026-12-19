@@ -41,6 +41,7 @@ namespace AutoMotion
             // Aynı paketin yeni sürümü kurulduysa eski görseller önbellekte kalmasın.
             vehicleImages.InvalidateFolder(pack.Folder);
             vehicleArtCache.Clear();
+            vehicleArtCacheBytes = 0;
 
             SpawnVehicleOnGround(pack.Type, pack.BrandKey);
             ShowToast(Loc.T("msg.vehicle_pack_added", pack.Name));
