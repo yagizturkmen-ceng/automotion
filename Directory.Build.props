@@ -1,0 +1,7 @@
+<Project>
+  <!-- Tüm projeler için ortak derleme kuralları. Kod tabanı şu an sıfır uyarıyla derleniyor;
+       uyarıları hata saymak bu durumu korur: yeni bir uyarı sessizce birikmez, derlemeyi durdurur. -->
+  <PropertyGroup>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>
