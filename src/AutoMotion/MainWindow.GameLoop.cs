@@ -466,6 +466,8 @@ namespace AutoMotion
             miniHud?.UpdateStats(gameCore.AutoMotions.Count, gameCore.GameData.Money, gameCore.GameData.TotalMileage);
             miniHud?.UpdateMiniMap(gameCore.AutoMotions, RenderCanvas.ActualWidth, RenderCanvas.ActualHeight);
 
+            UpdateDailyChallenges();
+
             int unlockedCount = gameCore.GameData.UnlockedAchievements.Count;
             AchievementsSummaryTxt.Text = Loc.T("ui.achievements_summary", unlockedCount, GameCore.AchievementCatalog.Count);
             // Artık sadece kazanılanlar değil, TÜM başarımlar listeleniyor - henüz kazanılmayanlar
