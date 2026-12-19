@@ -62,6 +62,10 @@ namespace AutoMotion.Models
         public bool PendingDizzy { get; set; }
         /// <summary>Far yakıp söndürme parlaklığı (0-10): okşanınca iki kez, burna dokununca bir kez.</summary>
         public double HeadlightFlash { get; private set; }
+
+        /// <summary>Farları bir anlığına yakar (müzik vuruşu); güç 0..1, sonra kendiliğinden söner.</summary>
+        public void PulseHeadlights(double strength)
+            => HeadlightFlash = Math.Max(HeadlightFlash, 10 * Math.Clamp(strength, 0, 1));
         private double blinkTimer;
         private bool doubleBlink;
 
