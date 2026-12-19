@@ -18,6 +18,9 @@ public static class FuelRules
     /// <summary>Azami hızda kesintisiz sürüşte dolu deponun bitme süresi (dakika).</summary>
     public const double FullTankMinutesAtTopSpeed = 40.0;
 
+    /// <summary>Yakıt alımının fiyatı: ücretsiz.</summary>
+    public const int Price = 0;
+
     /// <summary>Saniyedeki fizik karesi (Vehicle.Update dt birimi).</summary>
     private const double FramesPerSecond = 60.0;
 
