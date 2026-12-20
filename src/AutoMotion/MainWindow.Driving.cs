@@ -207,8 +207,9 @@ namespace AutoMotion
         /// Kademeli kollarda (tren, helikopter) güç kesilmez.</summary>
         private static double ShiftPauseFrames(GearboxStyle style) => style switch
         {
-            GearboxStyle.HeavyRange => 24,
-            GearboxStyle.Tractor => 26,
+            // Ticari araçlarda (kamyon, otobüs, traktör) ağır kol ve büyük debriyaj geçişi uzatır.
+            GearboxStyle.HeavyRange => 42,
+            GearboxStyle.Tractor => 40,
             GearboxStyle.FootShift => 7,
             GearboxStyle.GripShift => 9,
             GearboxStyle.ThrottleNotch or GearboxStyle.Collective => 0,
@@ -277,7 +278,12 @@ namespace AutoMotion
             gearLastColumn = currentColumn;
 
             PopAnimate(GearCurrentTxtScale);
-            if (animateKnob && changed) soundEngine.PlayGearShift(gearLayout.Style);
+            if (animateKnob && changed)
+            {
+                soundEngine.PlayGearShift(gearLayout.Style);
+                // Havalı şanzımanlı ağır araçlarda büyütmede hava valfi tıslar.
+                if (gearLayout.Style == GearboxStyle.HeavyRange && drivenVehicle.GearShiftUp) soundEngine.PlayRangeShift();
+            }
         }
 
         /// <summary>Vitesin H düzenindeki kulvarı; N için -99, bilinmeyen için -1 döner.</summary>
