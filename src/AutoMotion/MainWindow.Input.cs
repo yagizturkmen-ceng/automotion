@@ -492,9 +492,11 @@ namespace AutoMotion
                 draggedVehicle.VelocityX = Math.Clamp(draggedVehicle.VelocityX, -25, 25);
                 draggedVehicle.VelocityY = Math.Clamp(draggedVehicle.VelocityY, -25, 25);
 
+                var dropped = draggedVehicle;
                 draggedVehicle = null;
                 RenderCanvas.Cursor = Cursors.Arrow;
                 RenderCanvas.ReleaseMouseCapture();
+                TryTargetIconUnder(dropped, e.GetPosition(RenderCanvas));
             }
 
             if (draggedObstacle != null)
@@ -575,6 +577,14 @@ namespace AutoMotion
             // satın alıyor, C "tüm araçları sil" sorusunu açıyordu).
             if (Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase or System.Windows.Controls.PasswordBox)
                 return;
+
+            // Masaüstü simgesi açılmak üzereyken Esc açmayı iptal eder.
+            if (e.Key == Key.Escape && openFilePath != null)
+            {
+                CancelDesktopOpen();
+                e.Handled = true;
+                return;
+            }
 
             // Sürüş Modu aktifken klavye tamamen araç kontrolüne ayrılır (WASD/Ok tuşları),
             // diğer kısayollar (R, C, S, L...) yanlışlıkla tetiklenmesin diye devre dışı kalır.
