@@ -99,6 +99,15 @@ namespace AutoMotion.Services
         /// <summary>Şakalarda kullanılacak görsellerin klasörü (yalnız okunur); boşsa yerleşik notlar.</summary>
         public string DesktopPranksFolder { get; set; } = "";
 
+        /// <summary>Araçların kendi kendine pencerelerle oynama sıklığı: Off, Rare (öntanımlı) ya da Often.</summary>
+        public string WindowPlayMode { get; set; } = "Rare";
+
+        /// <summary>Kendi kendine yapılabilecek pencere eylemleri (WindowAction adları); kapatma öntanımlı yok.</summary>
+        public List<string> WindowPlayAutoActions { get; set; } = new() { "Minimize", "SnapLeft", "SnapRight", "Nudge" };
+
+        /// <summary>Araçların hiç dokunmayacağı uygulamaların süreç adları.</summary>
+        public List<string> WindowPlayProtectedApps { get; set; } = new();
+
         /// <summary>Arayüz düzeni: "dock" (Akıllı Dock, varsayılan) ya da "classic" (bkz. UiLayoutRules).</summary>
         public string UiLayout { get; set; } = "dock";
 

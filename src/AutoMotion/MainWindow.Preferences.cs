@@ -383,6 +383,7 @@ namespace AutoMotion
             ApplyPersistedUiLayout(prefs);
             ApplyGameHudPreference(prefs);
             ApplyDesktopPrankPreferences(prefs);
+            ApplyWindowPlayPreferences(prefs);
             ApplyUpdatePreference(prefs);
             ApplyExternalPluginsPreference(prefs);
 
