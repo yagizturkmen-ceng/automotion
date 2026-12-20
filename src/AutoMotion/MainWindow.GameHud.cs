@@ -14,13 +14,72 @@ namespace AutoMotion
         private void ApplyGameHudPreference(AppSettings prefs)
         {
             GameHudCheckBox.IsChecked = prefs.GameHud;
-            GameHudStrip.Visibility = prefs.GameHud ? Visibility.Visible : Visibility.Collapsed;
+            GameHudBar.Visibility = prefs.GameHud ? Visibility.Visible : Visibility.Collapsed;
+            SetGameHudCollapsed(prefs.GameHudCollapsed);
+            SetTopBarCollapsed(prefs.TopBarCollapsed);
+            TopBarDraggableCheckBox.IsChecked = prefs.TopBarDraggable;
+
+            DockWrapper.SizeChanged -= DockWrapper_LayoutChanged;
+            DockWrapper.SizeChanged += DockWrapper_LayoutChanged;
+            DockWrapper.IsVisibleChanged -= DockWrapper_VisibleChanged;
+            DockWrapper.IsVisibleChanged += DockWrapper_VisibleChanged;
+            PlaceGameHudBelowDock();
+        }
+
+        private void DockWrapper_LayoutChanged(object sender, SizeChangedEventArgs e) => PlaceGameHudBelowDock();
+        private void DockWrapper_VisibleChanged(object sender, DependencyPropertyChangedEventArgs e) => PlaceGameHudBelowDock();
+
+        /// <summary>HUD şeridini üst çubuğun altına yerleştirir; çubuk genişleyince sol ucu şeridin altında kalmaz.</summary>
+        private void PlaceGameHudBelowDock()
+        {
+            double top = UiLayoutRules.HudTopBelowDock(DockWrapper.Margin.Top, DockWrapper.ActualHeight, DockWrapper.IsVisible);
+            GameHudBar.Margin = new Thickness(10, top, 0, 0);
+        }
+
+        private void SetGameHudCollapsed(bool collapsed)
+        {
+            GameHudStrip.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+            GameHudToggleBtn.Content = collapsed ? "⏵" : "⏴";
+            renderedRectCache.Remove(GameHudToggleBtn);
+            if (!collapsed) UpdateGameHud();
+        }
+
+        private void SetTopBarCollapsed(bool collapsed)
+        {
+            TopBarContent.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+            TopBarHideBtn.Content = collapsed ? "⏵" : "⏴";
+            renderedRectCache.Remove(DockWrapper);
+        }
+
+        private void GameHudToggleBtn_Click(object sender, RoutedEventArgs e)
+        {
+            bool collapsed = GameHudStrip.Visibility == Visibility.Visible;
+            SetGameHudCollapsed(collapsed);
+            settings.Current.GameHudCollapsed = collapsed;
+            settings.Save();
+            PlayUiClick();
+        }
+
+        private void TopBarHideBtn_Click(object sender, RoutedEventArgs e)
+        {
+            bool collapsed = TopBarContent.Visibility == Visibility.Visible;
+            SetTopBarCollapsed(collapsed);
+            settings.Current.TopBarCollapsed = collapsed;
+            settings.Save();
+            PlayUiClick();
+        }
+
+        private void TopBarDraggableCheckBox_Click(object sender, RoutedEventArgs e)
+        {
+            settings.Current.TopBarDraggable = TopBarDraggableCheckBox.IsChecked == true;
+            settings.Save();
+            PlayUiClick();
         }
 
         private void GameHudCheckBox_Click(object sender, RoutedEventArgs e)
         {
             bool on = GameHudCheckBox.IsChecked == true;
-            GameHudStrip.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+            GameHudBar.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
             settings.Current.GameHud = on;
             settings.Save();
             if (on) UpdateGameHud();
@@ -30,7 +89,7 @@ namespace AutoMotion
         /// <summary>Şeridi tazeler (UpdateUI içinden).</summary>
         private void UpdateGameHud()
         {
-            if (GameHudStrip.Visibility != Visibility.Visible) return;
+            if (GameHudBar.Visibility != Visibility.Visible || GameHudStrip.Visibility != Visibility.Visible) return;
 
             GameHudMoneyTxt.Text = $"${gameCore.GameData.Money}";
             GameHudCountTxt.Text = Loc.T("dock.vehicle_count", gameCore.AutoMotions.Count);
