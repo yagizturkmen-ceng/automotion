@@ -25,7 +25,7 @@
     <Authors>Yağız</Authors>
     <Company>Yağız</Company>
     <Copyright>© 2026 Yağız</Copyright>
-    <Version>1.1.0</Version>
+    <Version>1.6.0</Version>
     <!-- Arayüz dilleri: Türkçe, İngilizce, Almanca (bkz. Loc.SupportedLanguages). Self-contained pakete
          WPF/WinForms çerçevesinin 13 dildeki hata/diyalog çevirileri (cs/, ja/, zh-Hans/...) kopyalanıyordu;
          yalnızca desteklenen diller kalsın. Yeni dil eklenince buraya da eklenmeli. -->
