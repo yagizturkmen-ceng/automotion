@@ -115,10 +115,13 @@ namespace AutoMotion.Models
                 else if (GearShiftCooldown > 0)
                     // Büyütmede gaz kesilir, devir yeni vitesin biraz altına düşer; küçültmede ara gaz
                     // verilir, devir yeni vitesin biraz üstüne fırlar.
-                    target = Drivetrain.RpmAtSpeed(d, speedKmh, Gear, EffectiveRangeHigh) * (GearShiftUp ? 0.95 : 1.05);
+                    target = Drivetrain.RpmAtSpeed(d, speedKmh, Gear, EffectiveRangeHigh) * (GearShiftUp ? (d.IsDiesel ? 0.9 : 0.95) : 1.05);
                 else
                     target = Drivetrain.RpmAtSpeed(d, speedKmh, Gear, EffectiveRangeHigh);
-                load = throttle;
+                // Geçişte debriyaj basılıyken motor yükü düşer, ses yumuşar; debriyaj bağlandıkça geri gelir.
+                load = GearShiftCooldown > 0
+                    ? throttle * Drivetrain.ShiftPowerFactor(1 - GearShiftCooldown / Math.Max(1, GearShiftDuration))
+                    : throttle;
             }
             else
             {
