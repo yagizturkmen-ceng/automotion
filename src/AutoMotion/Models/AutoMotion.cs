@@ -102,7 +102,18 @@ namespace AutoMotion.Models
         public int EdgeSide { get; set; } = 0;
 
         /// <summary>Sürülen araç duvardayken yerçekiminin duvar boyunca aşağı çeken payı.</summary>
-        private const double DrivenWallSlide = 0.15;
+        public const double DrivenWallSlide = 0.15;
+
+        /// <summary>Sürülen araç duvara ancak bu hızın üstünde çarparsa tırmanmaya geçer; daha yavaş
+        /// dayanınca zeminde kalır. Böylece köşede zemin ile duvar arasında gidip gelmez.</summary>
+        private const double DrivenWallEntrySpeed = 1.5;
+
+        /// <summary>Sürülen araç köşede yere inince duvardan uzaklaştıran küçük itiş.</summary>
+        private const double DrivenCornerPush = 1.2;
+
+        /// <summary>Sürülen araç duvarın dibinde artık yukarı tırmanmıyorsa zemine döner. Eskiden
+        /// yalnız hızlı kayarak inen araç zemine dönebiliyordu; yavaş olan köşede takılı kalıyordu.</summary>
+        private bool DrivenSettledAtWallFoot => IsDriven && VelocityY >= -0.05;
         private double wanderTimer;
         private int wanderDir = 1;
 
@@ -864,8 +875,9 @@ namespace AutoMotion.Models
                             // fırlıyormuş gibi bir "ters gitme" hissine) sebep oluyordu. VelocityY (araç
                             // zaten sahip olduğu dikey hız) duvar boyunca tırmanma hızı olarak korunur.
                             // Yatay hız duvara çarpıp sönmek yerine tırmanma hızına aktarılır (momentum korunur).
-                            if (X <= halfLength + 6) { EdgeSide = -1; X = halfXSmoothed; VelocityY = Math.Min(VelocityY, -Math.Abs(VelocityX) * 0.7); VelocityX = 0; }
-                            else if (X >= canvasWidth - halfLength - 6) { EdgeSide = 1; X = canvasWidth - halfXSmoothed; VelocityY = Math.Min(VelocityY, -Math.Abs(VelocityX) * 0.7); VelocityX = 0; }
+                            bool mayClimb = !IsDriven || Math.Abs(VelocityX) >= DrivenWallEntrySpeed;
+                            if (mayClimb && X <= halfLength + 6) { EdgeSide = -1; X = halfXSmoothed; VelocityY = Math.Min(VelocityY, -Math.Abs(VelocityX) * 0.7); VelocityX = 0; }
+                            else if (mayClimb && X >= canvasWidth - halfLength - 6) { EdgeSide = 1; X = canvasWidth - halfXSmoothed; VelocityY = Math.Min(VelocityY, -Math.Abs(VelocityX) * 0.7); VelocityX = 0; }
                         }
                         else if (EdgeSide == -1)
                         {
@@ -879,7 +891,7 @@ namespace AutoMotion.Models
                             // gidiyor" ve köşede sıkışıp kalıyormuş gibi davranıyordu. Doğrusu işareti
                             // ÇEVİRMEK: VelocityX = -VelocityY.
                             if (Y <= UpExtent(1) + 6) { EdgeSide = 2; Y = upSmoothed; VelocityX = -VelocityY; VelocityY = 0; }
-                            else if (Y >= effectiveFloorY - DownExtent(1) - 6 && VelocityY > 0.5) { EdgeSide = 0; Y = effectiveFloorY - downSmoothed; VelocityX = VelocityY * 0.7; VelocityY = 0; }
+                            else if (Y >= effectiveFloorY - DownExtent(1) - 6 && (VelocityY > 0.5 || DrivenSettledAtWallFoot)) { EdgeSide = 0; Y = effectiveFloorY - downSmoothed; VelocityX = Math.Max(VelocityY * 0.7, IsDriven ? DrivenCornerPush : 0); VelocityY = 0; }
                             else if (X > halfXSmoothed + 40) { EdgeSide = 0; }
                         }
                         else if (EdgeSide == 1)
@@ -888,7 +900,7 @@ namespace AutoMotion.Models
                             // sağ köşeden uzağa) devam etmeli - eskiden işaret burada da ters (VelocityX =
                             // -VelocityY, pozitif çıkıp aracı köşeye geri itiyordu) idi.
                             if (Y <= UpExtent(1) + 6) { EdgeSide = 2; Y = upSmoothed; VelocityX = VelocityY; VelocityY = 0; }
-                            else if (Y >= effectiveFloorY - DownExtent(1) - 6 && VelocityY > 0.5) { EdgeSide = 0; Y = effectiveFloorY - downSmoothed; VelocityX = -VelocityY * 0.7; VelocityY = 0; }
+                            else if (Y >= effectiveFloorY - DownExtent(1) - 6 && (VelocityY > 0.5 || DrivenSettledAtWallFoot)) { EdgeSide = 0; Y = effectiveFloorY - downSmoothed; VelocityX = -Math.Max(VelocityY * 0.7, IsDriven ? DrivenCornerPush : 0); VelocityY = 0; }
                             else if (X < canvasWidth - halfXSmoothed - 40) { EdgeSide = 0; }
                         }
                         else if (EdgeSide == 2)
