@@ -380,6 +380,7 @@ namespace AutoMotion
             SetNowPlayingEnabled(prefs.ShowNowPlaying);
             if (TaskbarRoadCheckBox != null) TaskbarRoadCheckBox.IsChecked = taskbarRoadEnabled;
             ApplyLightAndDesktopPreferences(prefs);
+            ApplyDesktopOpenPreferences(prefs);
             ApplyPersistedUiLayout(prefs);
             ApplyGameHudPreference(prefs);
             ApplyDesktopPrankPreferences(prefs);
