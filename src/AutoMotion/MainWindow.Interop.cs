@@ -192,9 +192,8 @@ namespace AutoMotion
             if (IsPointOverThrowToy(pt)) return true;
             foreach (var vehicle in gameCore.AutoMotions)
             {
-                if (pt.X >= vehicle.X - vehicle.Width / 2 - margin && pt.X <= vehicle.X + vehicle.Width / 2 + margin &&
-                    pt.Y >= vehicle.Y - vehicle.Height / 2 - margin && pt.Y <= vehicle.Y + vehicle.Height / 2 + margin)
-                    return true;
+                // Görünen gövde + dorse (bkz. VehicleBounds.ContainsDrawnPoint); fizik kutusu çok küçük kalıyordu.
+                if (vehicle.ContainsDrawnPoint(pt.X, pt.Y)) return true;
             }
             foreach (var obs in gameCore.Obstacles)
             {

@@ -44,5 +44,59 @@ namespace AutoMotion.Models
 
         /// <summary>Fizik merkezinden görselin sol/sağ kenarına uzaklık (mevcut yönelimde).</summary>
         public double ExtentSide => SideExtent(OnVerticalWall ? 1 : 0);
+
+        /// <summary>Tutma/sağ tık alanına görselin çevresinde eklenen pay (piksel).</summary>
+        public const double HitMargin = 8;
+
+        // Çizim katmanının her karede yazdığı, ekranda GÖRÜNEN gövde ve dorse kutuları (merkez,
+        // yarı boyutlar, dönüş açısı). Tutma ve sağ tık alanı eskiden yalnızca fizik kutusuna
+        // bakıyordu; görsel kutunun 1,8 katı uzunlukta ve yukarı doğru uzun çizildiği için tır gibi
+        // araçların gövdesinin çoğu fareye "boş masaüstü" gibi davranıyordu.
+        private bool hasDrawnBody;
+        private double bodyCx, bodyCy, bodyHw, bodyHh, bodyAngle;
+        private bool hasDrawnTrailer;
+        private double trailerCx, trailerCy, trailerHw, trailerHh, trailerAngle;
+
+        /// <summary>Çizilen gövde kutusunu kaydeder (görselin merkezi etrafında döner).</summary>
+        public void SetDrawnBody(double cx, double cy, double halfWidth, double halfHeight, double angleDegrees)
+        {
+            hasDrawnBody = true;
+            (bodyCx, bodyCy, bodyHw, bodyHh, bodyAngle) = (cx, cy, halfWidth, halfHeight, angleDegrees);
+        }
+
+        public void ClearDrawnBody() => hasDrawnBody = false;
+
+        /// <summary>Çizilen dorse kutusunu kaydeder.</summary>
+        public void SetDrawnTrailer(double cx, double cy, double halfWidth, double halfHeight, double angleDegrees)
+        {
+            hasDrawnTrailer = true;
+            (trailerCx, trailerCy, trailerHw, trailerHh, trailerAngle) = (cx, cy, halfWidth, halfHeight, angleDegrees);
+        }
+
+        public void ClearDrawnTrailer() => hasDrawnTrailer = false;
+
+        /// <summary>Nokta, aracın ekranda görünen gövdesinin (ve takılı dorsesinin) üstünde mi?
+        /// Görsel henüz çizilmediyse fizik kutusu ve görsel boyu üzerinden hesaplanır.</summary>
+        public bool ContainsDrawnPoint(double px, double py, double margin = HitMargin)
+        {
+            if (hasDrawnTrailer && InRotatedBox(px, py, trailerCx, trailerCy, trailerHw, trailerHh, trailerAngle, margin))
+                return true;
+            if (hasDrawnBody)
+                return InRotatedBox(px, py, bodyCx, bodyCy, bodyHw, bodyHh, bodyAngle, margin);
+            double dx = px - X, dy = py - Y;
+            return dx >= -ExtentSide - margin && dx <= ExtentSide + margin
+                && dy >= -ExtentUp - margin && dy <= ExtentDown + margin;
+        }
+
+        /// <summary>Merkezi etrafında açıyla dönmüş kutuya, kenarlarına pay eklenerek nokta testi.</summary>
+        public static bool InRotatedBox(double px, double py, double cx, double cy, double halfWidth, double halfHeight,
+                                        double angleDegrees, double margin)
+        {
+            double rad = -angleDegrees * Math.PI / 180.0;
+            double dx = px - cx, dy = py - cy;
+            double lx = dx * Math.Cos(rad) - dy * Math.Sin(rad);
+            double ly = dx * Math.Sin(rad) + dy * Math.Cos(rad);
+            return Math.Abs(lx) <= halfWidth + margin && Math.Abs(ly) <= halfHeight + margin;
+        }
     }
 }
