@@ -46,7 +46,7 @@ namespace AutoMotion
 
         private void SetTopBarCollapsed(bool collapsed)
         {
-            TopBarContent.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+            TopBarScroll.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
             TopBarHideBtn.Content = collapsed ? "⏵" : "⏴";
             renderedRectCache.Remove(DockWrapper);
         }
@@ -62,11 +62,19 @@ namespace AutoMotion
 
         private void TopBarHideBtn_Click(object sender, RoutedEventArgs e)
         {
-            bool collapsed = TopBarContent.Visibility == Visibility.Visible;
+            bool collapsed = TopBarScroll.Visibility == Visibility.Visible;
             SetTopBarCollapsed(collapsed);
             settings.Current.TopBarCollapsed = collapsed;
             settings.Save();
             PlayUiClick();
+        }
+
+        /// <summary>Üst çubukta fare tekerleği yatay kaydırır (çubuk taşmıyorsa olay olduğu gibi geçer).</summary>
+        private void TopBarScroll_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
+        {
+            if (TopBarScroll.ScrollableWidth <= 0) return;
+            TopBarScroll.ScrollToHorizontalOffset(TopBarScroll.HorizontalOffset - e.Delta);
+            e.Handled = true;
         }
 
         private void TopBarDraggableCheckBox_Click(object sender, RoutedEventArgs e)
