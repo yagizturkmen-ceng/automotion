@@ -1080,6 +1080,8 @@ namespace AutoMotion
             Canvas.SetLeft(cache.Container, vehicle.X - displayWidth / 2);
             Canvas.SetTop(cache.Container, vehicle.Y + vehicle.Height / 2 - displayHeight + bodyOffsetY);
             scene.Place(cache.Container);
+            vehicle.SetDrawnBody(vehicle.X, vehicle.Y + vehicle.Height / 2 - displayHeight / 2 + bodyOffsetY,
+                displayWidth / 2 * spawnScale, displayHeight / 2 * spawnScale, rotateTransform.Angle);
         }
 
         /// <summary>
@@ -1117,10 +1119,12 @@ namespace AutoMotion
             Canvas.SetLeft(cache.Container, centerX - displayWidth / 2);
             Canvas.SetTop(cache.Container, centerY - displayHeight / 2);
             scene.Place(cache.Container);
+            vehicle.SetDrawnTrailer(centerX, centerY, displayWidth / 2, displayHeight / 2, angleDegrees);
         }
 
         private void DrawVehicle(Vehicle vehicle)
         {
+            vehicle.ClearDrawnTrailer(); // dorse bu karede çizilirse yeniden yazılır
             // Bozulan Araç Çekicisi: HP sıfırlanan araç anında silinmiyor, kısa bir "çekiliyor"
             // süresi boyunca solarak ve yanında bir çekici ikonuyla ekranda kalıyor.
             if (vehicle.TowCountdown >= 0)
@@ -1360,6 +1364,7 @@ namespace AutoMotion
             }
             else
             {
+                vehicle.ClearDrawnBody();
                 var baseColor = (Color)ColorConverter.ConvertFromString(vehicle.Color);
                 var bodyBrush = new LinearGradientBrush
                 {
