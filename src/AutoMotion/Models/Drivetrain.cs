@@ -259,6 +259,37 @@ namespace AutoMotion.Models
         /// Otomatik vites seçimi (yapay zekâyla gezen araçlar için, motor sesi ve gösterge): devri
         /// rölantinin biraz üstünde tutan en yüksek vitesi seçer.
         /// </summary>
+        /// <summary>Vites geçişi sırasında tekerleğe giden güç oranı (0-1). progress: 0 geçişin başı,
+        /// 1 sonu. İlk yarıda debriyaj basılıdır (güç yok), ikinci yarıda debriyaj yumuşakça bırakılır.</summary>
+        public static double ShiftPowerFactor(double progress)
+        {
+            progress = Math.Clamp(progress, 0, 1);
+            if (progress < 0.45) return 0.03;
+            double t = (progress - 0.45) / 0.55;
+            return 0.03 + 0.97 * t * t * (3 - 2 * t);
+        }
+
+        /// <summary>Küçültme motoru kırmızı çizginin üstüne çıkaracaksa vites girmez (aşırı devir koruması).</summary>
+        public static bool DownshiftAllowed(DrivetrainSpec s, double speedKmh, int toGear, bool rangeHigh) =>
+            s.NotchControl || toGear <= 0 || RpmAtSpeed(s, speedKmh, toGear, rangeHigh) <= s.RedlineRpm * 1.03;
+
+        /// <summary>Otomatik şanzıman kararı: gaz ne kadar basılıysa o kadar yüksek devirde büyütür,
+        /// devir düşünce küçültür. Değişim yoksa aynı vitesi döndürür. Yalnız ileri viteslerde çalışır.</summary>
+        public static int AutoShiftTarget(DrivetrainSpec s, double speedKmh, double throttle, int gear, bool rangeHigh)
+        {
+            if (s.NotchControl || gear < 1 || s.ForwardGears < 2) return gear;
+            throttle = Math.Clamp(throttle, 0, 1);
+            double band = s.RedlineRpm - s.IdleRpm;
+            double rpm = RpmAtSpeed(s, speedKmh, gear, rangeHigh);
+            double up = s.IdleRpm + band * (0.5 + 0.42 * throttle);
+            if (gear < s.ForwardGears && rpm >= up && RpmAtSpeed(s, speedKmh, gear + 1, rangeHigh) > s.IdleRpm * 1.05)
+                return gear + 1;
+            double down = s.IdleRpm + band * (0.18 + 0.25 * throttle);
+            if (gear > 1 && rpm <= down && RpmAtSpeed(s, speedKmh, gear - 1, rangeHigh) < up * 0.95)
+                return gear - 1;
+            return gear;
+        }
+
         public static int AutoGear(DrivetrainSpec s, double speedKmh, bool rangeHigh = true)
         {
             if (s.NotchControl)
