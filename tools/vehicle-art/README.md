@@ -11,3 +11,14 @@
 Gerekenler: `pip install vtracer opencv-python-headless pillow numpy`, `rsvg-convert`.
 SVG çıktıları Figma'ya sürükle-bırak ile düzenlenebilir vektör olarak aktarılabilir.
 `wheels.json` değerleri `Models/VehicleVisuals.cs` içindeki `WheelSpec` değerleriyle aynıdır.
+
+## 4K dışa aktarım
+Görseller uzun kenarı 3840 piksel olacak şekilde dışa aktarılır (tekerlek ve ön katmanlar gövdeyle aynı oranda).
+
+- Özgün çizimi ilk sürümde (`f051576`) bulunan 16 araç: özgün PNG `trace.py` içindeki `clean()` ile kenar halesinden
+  temizlenir, Real-ESRGAN x4plus ile iki geçişte (4x, ardından 3840 hedefe) büyütülür. Vektör kopyadan büyütmek
+  izleme bulanıklığını da büyüttüğü için özgün çizim kullanılır.
+- Elle boyanmış 6 araç (pikap, ambulans, itfaiye, mobil vinç, karavan, kepçe) bugünkü PNG'den aynı modelle büyütülür.
+- Büyütmeden önce şeffaf piksellerin rengi kenardan doldurulur; kayıtta şeffaf piksellerin rengi sıfırlanır.
+- Tekerlek görselleri: gövdeyle örtüşen kısım yeni gövdeden kesilir, gövde altında kalıp doldurulmuş kısım büyütülür.
+- Kontrol: 4K görsel eski boyuta küçültülüp eskisiyle hizası ve rengi karşılaştırılır.

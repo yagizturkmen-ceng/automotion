@@ -76,7 +76,7 @@ namespace AutoMotion.Models
 
         static VehicleVisuals()
         {
-            // Görseller özgün çizimlerin vektörleştirilmiş, 2 kat çözünürlüklü sürümleridir (bkz.
+            // Görseller özgün çizimlerin uzun kenarı 3840 piksel (4K) dışa aktarımlarıdır (bkz.
             // tools/vehicle-art). Tekerlek konumları görsellerdeki lastik çemberinden otomatik ölçülür;
             // aynı aks çiftinde ortak yarıçap ve ortak zemin çizgisi uygulanır (traktör hariç: ön/arka
             // lastik gerçekte farklı boyutta). Her tekerlek ayrıca "<görsel>_w<i>.png" olarak ayrı

@@ -1180,74 +1180,74 @@
                                         <TextBlock Text="{loc:Translate ui.otomobiller}" FontFamily="{DynamicResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BeykentNavyBrush}" Margin="2,4,0,4"/>
                                         <WrapPanel>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="car|sedan">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/car/car_sedan.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.sedan}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Stretch="Uniform" Height="42"><Image.Source><BitmapImage UriSource="pack://siteoforigin:,,,/Assets/Vehicles/car/car_sedan.png" DecodePixelHeight="168"/></Image.Source></Image><TextBlock Text="{loc:Translate ui.sedan}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="car|sport">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/car/car_sport.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.spor_sedan}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Stretch="Uniform" Height="42"><Image.Source><BitmapImage UriSource="pack://siteoforigin:,,,/Assets/Vehicles/car/car_sport.png" DecodePixelHeight="168"/></Image.Source></Image><TextBlock Text="{loc:Translate ui.spor_sedan}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="car|luxury">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/car/car_luxury.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.luks_sedan}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Stretch="Uniform" Height="42"><Image.Source><BitmapImage UriSource="pack://siteoforigin:,,,/Assets/Vehicles/car/car_luxury.png" DecodePixelHeight="168"/></Image.Source></Image><TextBlock Text="{loc:Translate ui.luks_sedan}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="car|pickup">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/car/car_pickup.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.pikap}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Stretch="Uniform" Height="42"><Image.Source><BitmapImage UriSource="pack://siteoforigin:,,,/Assets/Vehicles/car/car_pickup.png" DecodePixelHeight="168"/></Image.Source></Image><TextBlock Text="{loc:Translate ui.pikap}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="car|ambulance">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/car/car_ambulance.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.ambulans}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Stretch="Uniform" Height="42"><Image.Source><BitmapImage UriSource="pack://siteoforigin:,,,/Assets/Vehicles/car/car_ambulance.png" DecodePixelHeight="168"/></Image.Source></Image><TextBlock Text="{loc:Translate ui.ambulans}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                         </WrapPanel>
 
                                         <TextBlock Text="{loc:Translate ui.agir_vasita_cekiciler}" FontFamily="{DynamicResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BeykentNavyBrush}" Margin="2,10,0,4"/>
                                         <WrapPanel>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="truck|hauler">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/truck/truck_hauler.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.uzun_yol_cekicisi}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Stretch="Uniform" Height="42"><Image.Source><BitmapImage UriSource="pack://siteoforigin:,,,/Assets/Vehicles/truck/truck_hauler.png" DecodePixelHeight="168"/></Image.Source></Image><TextBlock Text="{loc:Translate ui.uzun_yol_cekicisi}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="truck|rig">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/truck/truck_rig.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.agir_vasita_cekici}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Stretch="Uniform" Height="42"><Image.Source><BitmapImage UriSource="pack://siteoforigin:,,,/Assets/Vehicles/truck/truck_rig.png" DecodePixelHeight="168"/></Image.Source></Image><TextBlock Text="{loc:Translate ui.agir_vasita_cekici}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="truck|freight">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/truck/truck_freight.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.yuk_cekicisi}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Stretch="Uniform" Height="42"><Image.Source><BitmapImage UriSource="pack://siteoforigin:,,,/Assets/Vehicles/truck/truck_freight.png" DecodePixelHeight="168"/></Image.Source></Image><TextBlock Text="{loc:Translate ui.yuk_cekicisi}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="truck|firetruck">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/truck/truck_firetruck.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.itfaiye}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Stretch="Uniform" Height="42"><Image.Source><BitmapImage UriSource="pack://siteoforigin:,,,/Assets/Vehicles/truck/truck_firetruck.png" DecodePixelHeight="168"/></Image.Source></Image><TextBlock Text="{loc:Translate ui.itfaiye}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="truck|crane">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/truck/truck_crane.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.mobil_vinc}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Stretch="Uniform" Height="42"><Image.Source><BitmapImage UriSource="pack://siteoforigin:,,,/Assets/Vehicles/truck/truck_crane.png" DecodePixelHeight="168"/></Image.Source></Image><TextBlock Text="{loc:Translate ui.mobil_vinc}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                         </WrapPanel>
 
                                         <TextBlock Text="{loc:Translate ui.motosiklet_ve_bisiklet}" FontFamily="{DynamicResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BeykentNavyBrush}" Margin="2,10,0,4"/>
                                         <WrapPanel>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="motorcycle|sport">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/motorcycle/motorcycle_sport.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.spor_motosiklet}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Stretch="Uniform" Height="42"><Image.Source><BitmapImage UriSource="pack://siteoforigin:,,,/Assets/Vehicles/motorcycle/motorcycle_sport.png" DecodePixelHeight="168"/></Image.Source></Image><TextBlock Text="{loc:Translate ui.spor_motosiklet}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="motorcycle|race">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/motorcycle/motorcycle_race.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.yaris_motosikleti}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Stretch="Uniform" Height="42"><Image.Source><BitmapImage UriSource="pack://siteoforigin:,,,/Assets/Vehicles/motorcycle/motorcycle_race.png" DecodePixelHeight="168"/></Image.Source></Image><TextBlock Text="{loc:Translate ui.yaris_motosikleti}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                         </WrapPanel>
 
                                         <TextBlock Text="{loc:Translate ui.otobusler}" FontFamily="{DynamicResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BeykentNavyBrush}" Margin="2,10,0,4"/>
                                         <WrapPanel>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="bus|coach">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/bus/bus_coach.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.tur_otobusu}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Stretch="Uniform" Height="42"><Image.Source><BitmapImage UriSource="pack://siteoforigin:,,,/Assets/Vehicles/bus/bus_coach.png" DecodePixelHeight="168"/></Image.Source></Image><TextBlock Text="{loc:Translate ui.tur_otobusu}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="bus|intercity">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/bus/bus_intercity.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.sehirlerarasi_otobus}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Stretch="Uniform" Height="42"><Image.Source><BitmapImage UriSource="pack://siteoforigin:,,,/Assets/Vehicles/bus/bus_intercity.png" DecodePixelHeight="168"/></Image.Source></Image><TextBlock Text="{loc:Translate ui.sehirlerarasi_otobus}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="bus|midi">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/bus/bus_midi.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.midibus}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Stretch="Uniform" Height="42"><Image.Source><BitmapImage UriSource="pack://siteoforigin:,,,/Assets/Vehicles/bus/bus_midi.png" DecodePixelHeight="168"/></Image.Source></Image><TextBlock Text="{loc:Translate ui.midibus}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="bus|camper">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/bus/bus_camper.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.karavan}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Stretch="Uniform" Height="42"><Image.Source><BitmapImage UriSource="pack://siteoforigin:,,,/Assets/Vehicles/bus/bus_camper.png" DecodePixelHeight="168"/></Image.Source></Image><TextBlock Text="{loc:Translate ui.karavan}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                         </WrapPanel>
 
                                         <TextBlock Text="{loc:Translate ui.traktorler}" FontFamily="{DynamicResource PixelFont}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BeykentNavyBrush}" Margin="2,10,0,4"/>
                                         <WrapPanel>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="tractor|farm">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/tractor/tractor_farm.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.tarim_traktoru}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Stretch="Uniform" Height="42"><Image.Source><BitmapImage UriSource="pack://siteoforigin:,,,/Assets/Vehicles/tractor/tractor_farm.png" DecodePixelHeight="168"/></Image.Source></Image><TextBlock Text="{loc:Translate ui.tarim_traktoru}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ModernButton}" Margin="4" Padding="6" Width="130" MinHeight="90" Click="SpawnVehicleSelect_Click" Tag="tractor|dozer">
-                                                <StackPanel><Image Source="pack://siteoforigin:,,,/Assets/Vehicles/tractor/tractor_dozer.png" Stretch="Uniform" Height="42"/><TextBlock Text="{loc:Translate ui.kepce}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
+                                                <StackPanel><Image Stretch="Uniform" Height="42"><Image.Source><BitmapImage UriSource="pack://siteoforigin:,,,/Assets/Vehicles/tractor/tractor_dozer.png" DecodePixelHeight="168"/></Image.Source></Image><TextBlock Text="{loc:Translate ui.kepce}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0" FontWeight="Bold" TextWrapping="Wrap"/></StackPanel>
                                             </Button>
                                         </WrapPanel>
 
@@ -1267,28 +1267,28 @@
 
                                     <Border Background="#FFFFFF" BorderThickness="{DynamicResource UiBorderThin}" BorderBrush="{DynamicResource TextBlackBrush}" Padding="8" Margin="0,0,0,8">
                                         <StackPanel HorizontalAlignment="Center">
-                                            <Image Source="pack://siteoforigin:,,,/Assets/Vehicles/trailer/trailer_flatbed.png" Stretch="Uniform" Height="36"/>
+                                            <Image Stretch="Uniform" Height="36"><Image.Source><BitmapImage UriSource="pack://siteoforigin:,,,/Assets/Vehicles/trailer/trailer_flatbed.png" DecodePixelHeight="144"/></Image.Source></Image>
                                             <TextBlock Text="{loc:Translate ui.tir_dorse_1_duz_yatak}" FontSize="10" FontWeight="Black" HorizontalAlignment="Center" Margin="0,4,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
                                         </StackPanel>
                                     </Border>
 
                                     <Border Background="#FFFFFF" BorderThickness="{DynamicResource UiBorderThin}" BorderBrush="{DynamicResource TextBlackBrush}" Padding="8" Margin="0,0,0,8">
                                         <StackPanel HorizontalAlignment="Center">
-                                            <Image Source="pack://siteoforigin:,,,/Assets/Vehicles/trailer/trailer_tanker.png" Stretch="Uniform" Height="36"/>
+                                            <Image Stretch="Uniform" Height="36"><Image.Source><BitmapImage UriSource="pack://siteoforigin:,,,/Assets/Vehicles/trailer/trailer_tanker.png" DecodePixelHeight="144"/></Image.Source></Image>
                                             <TextBlock Text="{loc:Translate ui.tir_dorse_2_sivi_tanker}" FontSize="10" FontWeight="Black" HorizontalAlignment="Center" Margin="0,4,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
                                         </StackPanel>
                                     </Border>
 
                                     <Border Background="#FFFFFF" BorderThickness="{DynamicResource UiBorderThin}" BorderBrush="{DynamicResource TextBlackBrush}" Padding="8" Margin="0,0,0,8">
                                         <StackPanel HorizontalAlignment="Center">
-                                            <Image Source="pack://siteoforigin:,,,/Assets/Vehicles/trailer/trailer_equipment.png" Stretch="Uniform" Height="36"/>
+                                            <Image Stretch="Uniform" Height="36"><Image.Source><BitmapImage UriSource="pack://siteoforigin:,,,/Assets/Vehicles/trailer/trailer_equipment.png" DecodePixelHeight="144"/></Image.Source></Image>
                                             <TextBlock Text="{loc:Translate ui.traktor_romorku_1}" FontSize="10" FontWeight="Black" HorizontalAlignment="Center" Margin="0,4,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
                                         </StackPanel>
                                     </Border>
 
                                     <Border Background="#FFFFFF" BorderThickness="{DynamicResource UiBorderThin}" BorderBrush="{DynamicResource TextBlackBrush}" Padding="8">
                                         <StackPanel HorizontalAlignment="Center">
-                                            <Image Source="pack://siteoforigin:,,,/Assets/Vehicles/trailer/trailer_wagon.png" Stretch="Uniform" Height="36"/>
+                                            <Image Stretch="Uniform" Height="36"><Image.Source><BitmapImage UriSource="pack://siteoforigin:,,,/Assets/Vehicles/trailer/trailer_wagon.png" DecodePixelHeight="144"/></Image.Source></Image>
                                             <TextBlock Text="{loc:Translate ui.traktor_romorku_2}" FontSize="10" FontWeight="Black" HorizontalAlignment="Center" Margin="0,4,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
                                         </StackPanel>
                                     </Border>
