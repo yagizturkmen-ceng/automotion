@@ -212,6 +212,9 @@ namespace AutoMotion.Models
         /// sol/sağ - helikopter/uçuş modunda dikey kontrol) girdisini geçerli vitese göre
         /// ölçeklenmiş ivme/tepe hız ile doğrudan hıza uygular (1:1 kontrol hissi).
         /// </summary>
+        /// <summary>Sürülen araç zemindeyken yönü hıza göre değişmez; gaz, aracın baktığı yöne itilir.</summary>
+        public bool DriveFacingLocked => IsDriven && EdgeSide == 0 && !IsFlying && Type != "helicopter";
+
         public void ApplyDriveInput(double throttle, double strafe, double dt = 1.0)
         {
             if (dt <= 0) dt = 1.0;
@@ -281,7 +284,7 @@ namespace AutoMotion.Models
             {
                 // Gidilen yönün tersine basılırsa motor değil fren çalışır: fren gücü motordan
                 // bağımsızdır, böylece yavaş hızlanan araç yine de kısa mesafede durur.
-                double push = throttle * dirSign;
+                double push = throttle * dirSign * (DriveFacingLocked && FacingLeft ? -1.0 : 1.0);
                 if (push * VelocityX < 0)
                 {
                     double brake = drive.BrakeKmhPerSec / SpeedDisplayScale / 60.0;

@@ -170,4 +170,14 @@ public class DrivetrainTests
         for (int i = 0; i < 120 && v.EdgeSide != 0; i++) v.Update(i, none, noObstacles, 1200, 800);
         Assert.Equal(0, v.EdgeSide);
     }
+
+    /// <summary>Sürülen araç geri viteste baktığı yönün tersine gider, kendisi dönmez.</summary>
+    [Fact]
+    public void Reverse_MovesBackward_RelativeToFacing()
+    {
+        var car = new Vehicle(0, 0, "car") { IsDriven = true, FacingLeft = true, Gear = -1, VelocityX = 0, VelocityY = 0 };
+        for (int i = 0; i < 10; i++) car.ApplyDriveInput(1, 0, 1);
+        Assert.True(car.VelocityX > 0);
+        Assert.True(car.FacingLeft);
+    }
 }
