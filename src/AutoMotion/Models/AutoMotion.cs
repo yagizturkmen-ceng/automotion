@@ -1333,10 +1333,7 @@ namespace AutoMotion.Models
 
         public bool IsPointInside(double px, double py)
         {
-            double dx = px - X;
-            double dy = py - Y;
-            double distance = Math.Sqrt(dx * dx + dy * dy);
-            return distance < Math.Max(Width, Height);
+            return ContainsDrawnPoint(px, py);
         }
 
         public AutoMotionData Serialize()
