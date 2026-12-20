@@ -192,6 +192,9 @@ namespace AutoMotion.Models
         /// <summary>Duvarda gazın tırmanmaya dönen payı. Kütle arttıkça güç ayrıca azalır.</summary>
         private const double WallClimbPower = 0.45;
 
+        /// <summary>Duvarda en düşük tırmanma ivmesi: aşağı çeken payın (yerçekimi 0.4 x DrivenWallSlide) 1,5 katı.</summary>
+        public const double WallMinClimb = 0.4 * DrivenWallSlide * 1.5;
+
         /// <summary>Verilen vites için tepe hız (piksel/kare). Motor sesi gibi N'de referans gerektiren
         /// hesaplar bu yolu kullanır.</summary>
         public double GearMaxSpeedFor(int gear) =>
@@ -266,7 +269,9 @@ namespace AutoMotion.Models
             {
                 // Duvarda gaz aracı duvarın içine değil, duvar boyunca yukarı iter. Eskiden gaz
                 // yatay hıza işlediği için araç duvara yapışıp hiç kurtulamıyordu.
-                double climb = appliedAccel * WallClimbPower / Math.Sqrt(Math.Max(1.0, Mass));
+                // Her araç yavaş da olsa tırmanabilsin: güç, duvar boyunca aşağı çeken yerçekiminden
+                // biraz fazla kalacak kadar alttan sınırlanır.
+                double climb = Math.Max(appliedAccel * WallClimbPower / Math.Sqrt(Math.Max(1.0, Mass)), WallMinClimb);
                 VelocityY -= throttle * climb * dirSign * dt;
             }
             else
