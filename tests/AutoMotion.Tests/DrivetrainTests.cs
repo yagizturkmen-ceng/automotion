@@ -109,7 +109,7 @@ public class DrivetrainTests
     [InlineData("truck", 2)]
     public void OnSideWall_ThrottleClimbsInLowGear(string type, int expectedGear)
     {
-        var v = new Vehicle(0, 0, type) { EdgeSide = 1 };
+        var v = new Vehicle(0, 0, type) { EdgeSide = 1, VelocityX = 0, VelocityY = 0 };
         Assert.Equal(expectedGear, v.WallClimbGear);
         v.Gear = v.WallClimbGear;
         for (int i = 0; i < 10; i++) v.ApplyDriveInput(1, 0);
