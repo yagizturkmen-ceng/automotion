@@ -89,6 +89,12 @@ namespace AutoMotion.Services
         /// <summary>Masaüstü modu: araçlar masaüstünde dolaşıp ikonlara çarpar (ikonlar taşınmaz).</summary>
         public bool DesktopMode { get; set; }
 
+        /// <summary>Araç masaüstü simgesini açarken patinaj yerine korna çalsın.</summary>
+        public bool DesktopOpenWithHorn { get; set; }
+
+        /// <summary>Kullanıcının "bir daha sorma" dediği uygulama ve kısayolların tam yolları.</summary>
+        public List<string> ApprovedDesktopLaunches { get; set; } = new();
+
         /// <summary>Hava durumunu şehre göre gerçek veriden al (Open-Meteo).</summary>
         public bool RealWeather { get; set; }
         public string WeatherCity { get; set; } = "";

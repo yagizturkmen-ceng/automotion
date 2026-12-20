@@ -8,8 +8,11 @@ namespace AutoMotion.Models;
 /// Masaüstü ikonlarının üzerinden geçmeme kuralı (saf mantık, test edilebilir).
 /// Araç merkezi ve yarı genişlik/yükseklik ikon dikdörtgeniyle çakışıyorsa "üstünden geçiyor" sayılır.
 /// </summary>
-/// <summary>Masaüstündeki bir ikon: adı (dosya adı) ve ekran koordinatlarında dikdörtgeni.</summary>
-public readonly record struct DesktopIcon(string Name, Rect Bounds);
+/// <summary>
+/// Masaüstündeki bir ikon: görünen adı, ekran koordinatlarında (fiziksel piksel) dikdörtgeni ve
+/// bulunabildiyse gerçek yolu (dosya, klasör ya da "::{...}" kabuk klasörü; bulunamazsa null).
+/// </summary>
+public readonly record struct DesktopIcon(string Name, Rect Bounds, string Path = null);
 
 /// <summary>İkon çarpışması: dışarı itme vektörü ve çarpılan yüzeyin normali.</summary>
 public readonly record struct IconHit(bool Hit, double PushX, double PushY, double NormalX, double NormalY);

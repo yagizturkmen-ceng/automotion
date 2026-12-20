@@ -85,6 +85,8 @@ namespace AutoMotion
                 actions.Add(new(Loc.T("radial.item"), "", () => UseLastItemOn(vehicle)));
             }
 
+            actions.Add(new(Loc.T("radial.open_desktop"), "", () => ShowDesktopOpenMenu(vehicle)));
+
             bool driving = drivenVehicle == vehicle;
             actions.Add(new(Loc.T(driving ? "radial.drive_stop" : "radial.drive"), "", () =>
             {

@@ -19,11 +19,19 @@ public class OpenFileRulesTests
     }
 
     [Fact]
-    public void Drive_target_sits_above_icon_center()
+    public void Drive_target_sits_above_local_icon_center()
     {
-        var icon = new DesktopIcon("a.txt", new Rect(500, 300, 64, 64));
-        var target = OpenFileRules.DriveTarget(icon, 100, 50, 20);
-        Assert.Equal(500 - 100 + 32, target.X, 3);
-        Assert.Equal(300 - 50 - 20 - 6, target.Y, 3);
+        var target = OpenFileRules.DriveTarget(new Rect(400, 250, 64, 64), 20);
+        Assert.Equal(400 + 32, target.X, 3);
+        Assert.Equal(250 - 20 - 6, target.Y, 3);
+    }
+
+    [Fact]
+    public void Drive_target_uses_dpi_corrected_rect()
+    {
+        // %150 ölçekte fiziksel 600 px, pencere-yerel 400 DIP olmalı.
+        var local = DesktopIconRules.ToLocal(new Rect(600, 300, 96, 96), 1.5, 1.5, 0, 0);
+        var target = OpenFileRules.DriveTarget(local, 10);
+        Assert.Equal(400 + 32, target.X, 3);
     }
 }
