@@ -1,0 +1,47 @@
+name: Yazar denetimi
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  yazar-denetimi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Commit yazarlarını ve ek satırlarını denetle
+        env:
+          OLAY: ${{ github.event_name }}
+          PR_TABAN: ${{ github.event.pull_request.base.sha }}
+          PR_UC: ${{ github.event.pull_request.head.sha }}
+          ONCEKI: ${{ github.event.before }}
+          SON: ${{ github.sha }}
+        run: |
+          if [ "$OLAY" = "pull_request" ]; then
+            ARALIK="$PR_TABAN..$PR_UC"
+          elif [ -n "$ONCEKI" ] && git cat-file -e "$ONCEKI^{commit}" 2>/dev/null; then
+            ARALIK="$ONCEKI..$SON"
+          else
+            ARALIK="$SON^!"
+          fi
+          echo "Denetlenen aralık: $ARALIK"
+          HATA=0
+          for c in $(git rev-list "$ARALIK"); do
+            KIMLIK=$(git log -1 --format='%ae %ce' "$c")
+            if echo "$KIMLIK" | grep -qi 'anthropic\.com'; then
+              echo "::error::$c yazar ya da committer olarak izin verilmeyen bir kimlik taşıyor."
+              HATA=1
+            fi
+            if git log -1 --format='%B' "$c" | grep -qiE '^co-authored-by:.*anthropic\.com'; then
+              echo "::error::$c mesajında izin verilmeyen bir Co-Authored-By satırı var."
+              HATA=1
+            fi
+          done
+          if [ "$HATA" -ne 0 ]; then
+            echo "Bu commit'leri kendi git kimliğinizle yeniden yazın ve ek satırlarını silin."
+            exit 1
+          fi
+          echo "Tüm commit'ler temiz."
