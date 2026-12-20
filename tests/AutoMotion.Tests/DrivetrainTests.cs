@@ -142,4 +142,32 @@ public class DrivetrainTests
         Assert.False(Drivetrain.DownshiftAllowed(d, Drivetrain.SpeedAtRpm(d, d.RedlineRpm, 3, true), 1, true));
         Assert.True(Drivetrain.ShiftPowerFactor(0.1) < 0.1 && Drivetrain.ShiftPowerFactor(1) > 0.99);
     }
+
+    /// <summary>Her kara aracı duvarda yavaş da olsa tırmanır: gaz, aşağı çeken yerçekimini yener.</summary>
+    [Theory]
+    [InlineData("car")]
+    [InlineData("truck")]
+    [InlineData("bus")]
+    [InlineData("tractor")]
+    [InlineData("train")]
+    [InlineData("motorcycle")]
+    [InlineData("bike")]
+    public void OnSideWall_EveryVehicleOutclimbsSlide(string type)
+    {
+        var v = new Vehicle(0, 0, type) { EdgeSide = 1, VelocityX = 0, VelocityY = 0 };
+        v.Gear = v.WallClimbGear;
+        v.ApplyDriveInput(1, 0);
+        Assert.True(-v.VelocityY > 0.4 * Vehicle.DrivenWallSlide);
+    }
+
+    /// <summary>Sürülen araç köşede, duvarın dibinde duruyorsa takılı kalmaz, zemine döner.</summary>
+    [Fact]
+    public void DrivenVehicle_InCorner_ReturnsToFloor()
+    {
+        var v = new Vehicle(1190, 790, "truck") { IsDriven = true, EdgeSide = 1, VelocityX = 0, VelocityY = 0 };
+        var none = new List<Vehicle>();
+        var noObstacles = new List<Obstacle>();
+        for (int i = 0; i < 120 && v.EdgeSide != 0; i++) v.Update(i, none, noObstacles, 1200, 800);
+        Assert.Equal(0, v.EdgeSide);
+    }
 }
