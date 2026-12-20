@@ -12,11 +12,17 @@ namespace AutoMotion.Services
         // eklendi - REQUIREMENTS.md'de "tema galerisi sınırlı" olarak not edilmiş, önceki oturumlarda
         // planlanıp ertelenmiş bir madde (D-09).
         public int ThemeCount => 11;
+
+        /// <summary>Temanın dil dosyasındaki ad anahtarı (theme.name.00 ... theme.name.10).</summary>
+        public static string NameKey(int theme) => $"theme.name.{theme:00}";
         private static bool IsNightNow => DateTime.Now.Hour >= 20 || DateTime.Now.Hour < 6;
 
-        public Brush GetBackgroundBrush()
+        public Brush GetBackgroundBrush() => BackgroundFor(currentTheme);
+
+        // Tema seçim penceresindeki küçük önizlemeler de aynı fırçaları kullanır.
+        public static Brush BackgroundFor(int theme)
         {
-            return currentTheme switch
+            return theme switch
             {
                 0 => Brushes.Transparent,
                 1 => new SolidColorBrush(Color.FromArgb(240, 255, 255, 204)), // #FFFFCC Light Mode
@@ -81,9 +87,11 @@ namespace AutoMotion.Services
             };
         }
 
-        public Brush GetGridColor()
+        public Brush GetGridColor() => GridFor(currentTheme);
+
+        public static Brush GridFor(int theme)
         {
-            return currentTheme switch
+            return theme switch
             {
                 0 => new SolidColorBrush(Color.FromArgb(35, 150, 150, 150)),
                 2 => new SolidColorBrush(Color.FromArgb(60, 100, 100, 120)),

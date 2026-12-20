@@ -28,6 +28,9 @@ namespace AutoMotion
         // Button handlers
         private void ThemeBtn_Click(object sender, RoutedEventArgs e)
         {
+            // Basılı tutup seçim penceresi açıldıysa bırakınca ayrıca bir sonraki temaya geçme.
+            if (sender != null && themeHoldOpened) { themeHoldOpened = false; return; }
+
             currentTheme = (currentTheme + 1) % themeEngine.ThemeCount;
             themeEngine.SetTheme(currentTheme);
 
