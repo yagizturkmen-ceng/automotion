@@ -192,7 +192,7 @@ namespace AutoMotion
             double h = RenderCanvas.ActualHeight;
 
             Canvas.SetLeft(MasterPanel, 10);
-            Canvas.SetTop(MasterPanel, 70);
+            Canvas.SetTop(MasterPanel, 110); // üst çubuk ve altındaki HUD şeridinin altında
         }
 
         /// <summary>Sürükle-taşı/sabitleme durumu izlenen tüm panellerin (Border, Sabitle butonu) eşleşmesi.</summary>

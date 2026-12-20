@@ -65,6 +65,10 @@ namespace AutoMotion
             RangeSwitchBtn.Visibility = drivenVehicle.HasRangeSplitter ? Visibility.Visible : Visibility.Collapsed;
             drivenVehicle.RangeHigh = true;
             UpdateRangeSwitchVisual();
+            bool canAuto = !drivenVehicle.Drive.NotchControl && drivenVehicle.Drive.ForwardGears > 1;
+            AutoShiftBtn.Visibility = canAuto ? Visibility.Visible : Visibility.Collapsed;
+            drivenVehicle.AutoShift = canAuto && autoShiftPreferred;
+            UpdateAutoShiftVisual();
 
             int startGear = Drivetrain.StartGear(drivenVehicle.Drive);
             drivenVehicle.Gear = startGear;
@@ -194,7 +198,7 @@ namespace AutoMotion
             string range = drivenVehicle.HasRangeSplitter && gear > 0
                 ? Loc.T(drivenVehicle.RangeHigh ? "ui.range_kisa_yuksek" : "ui.range_kisa_dusuk")
                 : "";
-            string gearText = gear switch { -1 => "R", 0 => "N", _ => gear + range };
+            string gearText = gear switch { -1 => "R", 0 => "N", _ => (drivenVehicle.AutoShift ? "D" : "") + gear + range };
             GearCurrentTxt.Text = Loc.T(IsNotchControl ? "ui.kademe_etiket" : "ui.vites_etiket") + ": " + gearText;
         }
 
@@ -227,11 +231,14 @@ namespace AutoMotion
             if (drivenVehicle == null || !gearLayout.Slots.ContainsKey(gear)) return;
 
             bool changed = drivenVehicle.Gear != gear;
-            if (animateKnob && changed)
+            if (animateKnob && changed && !drivenVehicle.CanShiftTo(gear))
             {
-                double pause = ShiftPauseFrames(gearLayout.Style);
-                if (pause > 0) drivenVehicle.GearShiftCooldown = pause;
+                // Aşırı devir koruması: vites girmez, kol eski yuvasına döner.
+                SetGear(drivenVehicle.Gear);
+                return;
             }
+            if (animateKnob && changed)
+                drivenVehicle.BeginGearShift(gear > drivenVehicle.Gear, ShiftPauseFrames(gearLayout.Style));
             drivenVehicle.Gear = gear;
             UpdateGearText();
             HighlightActiveGearSlot(gear);
@@ -347,10 +354,28 @@ namespace AutoMotion
             if (drivenVehicle == null || !drivenVehicle.HasRangeSplitter) return;
             drivenVehicle.RangeHigh = !drivenVehicle.RangeHigh;
             // Menzil değişimi de gerçek kamyonda olduğu gibi kısa bir güç kesintisiyle olur.
-            if (drivenVehicle.Gear != 0) drivenVehicle.GearShiftCooldown = ShiftPauseFrames(gearLayout.Style);
+            if (drivenVehicle.Gear != 0) drivenVehicle.BeginGearShift(drivenVehicle.RangeHigh, ShiftPauseFrames(gearLayout.Style));
             UpdateRangeSwitchVisual();
             UpdateGearText();
             soundEngine.PlayRangeShift();
+        }
+
+        private bool autoShiftPreferred;
+
+        /// <summary>Otomatik/elle vites anahtarı (Z). Tercih araç değişince de korunur.</summary>
+        private void AutoShiftBtn_Click(object sender, RoutedEventArgs e)
+        {
+            if (drivenVehicle == null || AutoShiftBtn.Visibility != Visibility.Visible) return;
+            autoShiftPreferred = drivenVehicle.AutoShift = !drivenVehicle.AutoShift;
+            UpdateAutoShiftVisual();
+            UpdateGearText();
+            PlayUiClick();
+        }
+
+        private void UpdateAutoShiftVisual()
+        {
+            if (drivenVehicle == null) return;
+            AutoShiftBtn.Content = Loc.T(drivenVehicle.AutoShift ? "ui.vites_otomatik" : "ui.vites_elle");
         }
 
         private void UpdateRangeSwitchVisual()
