@@ -123,6 +123,22 @@ namespace AutoMotion
         /// hızlı hareket eden araç. Ses şiddeti o aracın hızına bağlı olduğundan, filo yavaşlayınca
         /// ses kendiliğinden kısılır; hiçbir şey hareket etmiyorsa tamamen susar.
         /// </summary>
+        private long lastReverseBeepMs;
+
+        /// <summary>Ticari araç ve ambulans geri vitesteyken saniyede bir bip çalar.</summary>
+        private void UpdateReverseBeeper()
+        {
+            if (drivenVehicle.Gear != -1 || !drivenVehicle.HasReverseBeeper)
+            {
+                lastReverseBeepMs = 0;
+                return;
+            }
+            long now = Environment.TickCount64;
+            if (now - lastReverseBeepMs < 1000) return;
+            lastReverseBeepMs = now;
+            soundEngine.PlayReverseBeep();
+        }
+
         private void UpdateEngineAudio()
         {
             // Sürülen araç her zaman önceliklidir: oyuncu onu kontrol ediyor, sesi de o vermeli.
@@ -132,6 +148,7 @@ namespace AutoMotion
                 // N'de gaza basınca motor boşta bağırır, debriyaj anında kısa bir düşüş duyulur.
                 double load = drivenVehicle.EngineLoad;
                 soundEngine.UpdateEngine(drivenVehicle.Type, drivenVehicle.EngineRpm, load, 0.6 + load * 0.4);
+                UpdateReverseBeeper();
                 return;
             }
 

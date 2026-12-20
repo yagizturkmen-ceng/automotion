@@ -73,6 +73,7 @@ namespace AutoMotion.Services
             _ when key.StartsWith("gearclick", StringComparison.Ordinal) => 0,
             _ when key.StartsWith("starter_", StringComparison.Ordinal) => 400,
             "crash" => 3000,
+            "reversebeep" => 0,
             _ when key.StartsWith("horn_", StringComparison.Ordinal) => 1500,
             _ => 5000
         };
@@ -125,6 +126,10 @@ namespace AutoMotion.Services
         /// şanzıman türüne göre metal-metal "tak" ve gövde titreşimi (bkz. MechanicalSounds.GearClunk).</summary>
         public void PlayGearShift(GearboxStyle style = GearboxStyle.Manual) =>
             Play("gearclick_" + style, () => MechanicalSounds.GearClunk(style));
+
+        /// <summary>Geri vites uyarısı: tek "biip" (zamanlamayı oyun döngüsü yapar).</summary>
+        public void PlayReverseBeep() =>
+            Play("reversebeep", MechanicalSounds.ReverseBeep);
 
         /// <summary>Kamyon menzil değişimi: havalı valfin "pışş" sesi.</summary>
         public void PlayRangeShift() =>

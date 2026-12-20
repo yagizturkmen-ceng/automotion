@@ -378,6 +378,15 @@ namespace AutoMotion.Utilities
         }
 
         /// <summary>Kamyon menzil değişimi: havalı valfin kısa "pışş" sesi ve mekanik tık.</summary>
+        /// <summary>Geri vites uyarı sesi: yarım saniyelik keskin bir bip (yaklaşık 1,15 kHz).</summary>
+        public static short[] ReverseBeep() =>
+            Render(0.5, (t, noise) =>
+            {
+                if (t >= 0.45) return 0;
+                double env = Math.Min(1, t / 0.01) * Math.Min(1, (0.45 - t) / 0.02);
+                return (Math.Sin(2 * Math.PI * 1150 * t) * 0.6 + Math.Sin(2 * Math.PI * 2300 * t) * 0.15) * env;
+            }, seed: 1150);
+
         public static short[] AirValve()
         {
             double lp = 0, hp = 0;
