@@ -105,6 +105,15 @@ namespace AutoMotion.Services
     /// <summary>Sol üstteki oyun HUD şeridi (para, araç sayısı, seçili aracın yakıt/sağlık/hız) açık mı.</summary>
     public bool GameHud { get; set; } = true;
 
+        /// <summary>HUD şeridi sol okla katlanmış mı.</summary>
+        public bool GameHudCollapsed { get; set; }
+
+        /// <summary>Üst çubuk sol okla katlanmış mı.</summary>
+        public bool TopBarCollapsed { get; set; }
+
+        /// <summary>Üst çubuk sürüklenince pencere taşınsın mı (varsayılan kapalı: çubuk sabit durur).</summary>
+        public bool TopBarDraggable { get; set; }
+
         /// <summary>İlk açılış rehberi gösterildi mi?</summary>
         public bool OnboardingDone { get; set; }
 

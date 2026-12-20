@@ -96,6 +96,10 @@ public static class UiLayoutRules
     };
 
     /// <summary>1-8 rakam tuşunun seçili araçta yaptığı hızlı işlem (halka menüdeki sırayla).</summary>
+    /// <summary>Oyun HUD şeridinin üst kenarı: üst çubuk görünürse onun altına iner, böylece ikisi üst üste binmez.</summary>
+    public static double HudTopBelowDock(double dockTop, double dockHeight, bool dockVisible) =>
+        dockVisible && dockHeight > 0 ? dockTop + dockHeight + 6 : dockTop;
+
     public static QuickAction QuickActionForDigit(int digit) =>
         digit is >= 1 and <= 8 ? (QuickAction)digit : QuickAction.None;
 }
