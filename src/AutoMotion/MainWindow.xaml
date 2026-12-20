@@ -115,6 +115,9 @@
                     </EventTrigger>
                 </Border.Triggers>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- Üst çubuğu sola katla/aç: katlanınca yalnız bu ok kalır (bkz. MainWindow.GameHud.cs). -->
+                    <Button Name="TopBarHideBtn" Content="⏴" Click="TopBarHideBtn_Click" Style="{StaticResource IconButton}" Width="22" Margin="2,0,2,0" ToolTip="{loc:Translate ui.ust_cubugu_katla_ac}" AutomationProperties.Name="{loc:Translate ui.ust_cubugu_katla_ac}"/>
+                    <StackPanel Name="TopBarContent" Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="🚗" FontSize="15" VerticalAlignment="Center" Margin="8,0,6,0" IsHitTestVisible="False"/>
 
                     <!-- Akıllı Dock: en sık kullanılan bölümler yazılı düğmelerle burada. Bir bölüme basınca
@@ -197,6 +200,7 @@
 
                     <!-- Dock'u kendi içine katla/aç -->
                     <Button Name="DockCollapseBtn" Content="⏷" Click="DockCollapseBtn_Click" Style="{StaticResource IconButton}" Width="26" Margin="4,0,2,0" ToolTip="{loc:Translate ui.dock_u_katla_ac}" AutomationProperties.Name="{loc:Translate ui.dock_u_katla_ac}"/>
+                </StackPanel>
                 </StackPanel>
             </Border>
         </StackPanel>
@@ -597,6 +601,11 @@
                         Content="{loc:Translate ui.aralik_yuksek}" FontSize="8" Padding="6,4" Margin="0,0,0,8" Visibility="Collapsed"
                         ToolTip="{loc:Translate ui.dusuk_aralik_yari_hiz_ama_cok}" AutomationProperties.Name="{loc:Translate ui.range_anahtari}"/>
 
+                <!-- Otomatik/elle vites anahtarı: otomatikte ileri vitesleri şanzıman kendisi seçer. -->
+                <Button Name="AutoShiftBtn" Click="AutoShiftBtn_Click" Style="{StaticResource ModernButton}"
+                        Content="{loc:Translate ui.vites_elle}" FontSize="8" Padding="6,4" Margin="0,0,0,8" Visibility="Collapsed"
+                        ToolTip="{loc:Translate ui.otomatik_vites_ipucu}" AutomationProperties.Name="{loc:Translate ui.otomatik_vites_ipucu}"/>
+
                 <!-- Direksiyon Göstergesi: A/D (zeminde artık gerçek bir manevra/yatış üreten) girdisine
                      göre gerçek zamanlı döner - oyuncuya "direksiyon kırıyorum" geri bildirimi verir. -->
                 <Canvas Width="46" Height="46" Margin="0,0,0,8" HorizontalAlignment="Center">
@@ -875,6 +884,7 @@
                     <CheckBox Name="TaskbarRoadCheckBox" Content="{loc:Translate ui.gorev_cubugu_yolu}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="TaskbarRoadCheckBox_Click"/>
                     <CheckBox Name="HeadlightsCheckBox" Content="{loc:Translate ui.farlar_hep_acik}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="HeadlightsCheckBox_Click" ToolTip="{loc:Translate ui.farlar_hep_acik_tooltip}"/>
                     <CheckBox Name="GameHudCheckBox" Content="{loc:Translate ui.oyun_hud_seridi}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="GameHudCheckBox_Click" IsChecked="True" ToolTip="{loc:Translate ui.oyun_hud_seridi_tooltip}"/>
+                    <CheckBox Name="TopBarDraggableCheckBox" Content="{loc:Translate ui.ust_cubugu_suruklenebilir_yap}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="TopBarDraggableCheckBox_Click"/>
                     <CheckBox Name="DesktopModeCheckBox" Content="{loc:Translate ui.masaustu_modu}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="DesktopModeCheckBox_Click" ToolTip="{loc:Translate ui.masaustu_modu_tooltip}"/>
                     <CheckBox Name="GamepadCheckBox" Content="{loc:Translate ui.oyun_kumandasi}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="GamepadCheckBox_Click" IsChecked="True" ToolTip="{loc:Translate ui.oyun_kumandasi_tooltip}"/>
                     <CheckBox Name="PixelArtCheckBox" Content="{loc:Translate ui.pixel_art}" Foreground="#CCD" FontSize="10" Margin="0,3,0,3" Click="PixelArtCheckBox_Click" ToolTip="{loc:Translate ui.pixel_art_tooltip}"/>
@@ -1095,8 +1105,10 @@
         <!-- Oyun HUD şeridi: sol üstte para, araç sayısı ve seçili (ya da sürülen) aracın yakıt, sağlık ve
              hız bilgisi. Tıklamaları geçirir, masaüstü kullanımını engellemez. Ayarlar > Görünüm'den
              açılıp kapanır (bkz. MainWindow.GameHud.cs). -->
-        <Border Name="GameHudStrip" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,10,0,0" Padding="10,6"
-                Background="#E6152028" BorderBrush="{DynamicResource TextBlackBrush}" BorderThickness="{DynamicResource UiBorderThick}" IsHitTestVisible="False" Visibility="Collapsed">
+        <StackPanel Name="GameHudBar" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,64,0,0" Visibility="Collapsed">
+        <Button Name="GameHudToggleBtn" Content="⏴" Click="GameHudToggleBtn_Click" Style="{StaticResource IconButton}" Width="22" Margin="0,0,4,0" VerticalAlignment="Top" ToolTip="{loc:Translate ui.hud_seridini_katla_ac}" AutomationProperties.Name="{loc:Translate ui.hud_seridini_katla_ac}"/>
+        <Border Name="GameHudStrip" Padding="10,6"
+                Background="#E6152028" BorderBrush="{DynamicResource TextBlackBrush}" BorderThickness="{DynamicResource UiBorderThick}" IsHitTestVisible="False">
             <StackPanel>
             <StackPanel Orientation="Horizontal">
                 <TextBlock Name="GameHudMoneyTxt" Text="$0" Foreground="{DynamicResource AccentBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,10,0"/>
@@ -1120,6 +1132,7 @@
             <TextBlock Name="GameHudKeysTxt" Text="{loc:Translate hud.quick_keys}" Foreground="{DynamicResource UiTextBrush}" FontSize="9" Margin="0,4,0,0" Visibility="Collapsed"/>
             </StackPanel>
         </Border>
+        </StackPanel>
 
         <!-- Kenar çekmecesi tutamacı: sağ kenarda dikey duran düğme, paneli sağ kenara yaslı açar/kapatır.
              Panellerin dışında durur ki paneller gizliyken de erişilebilsin (bkz. MainWindow.LayoutModes.cs). -->
