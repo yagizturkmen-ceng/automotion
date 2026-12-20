@@ -158,6 +158,16 @@ namespace AutoMotion.Models
         /// TopGear'da/Range Yüksek'te HUD gerçekten o aracın gerçek km/s tavanını gösterir.</summary>
         public double CurrentGearMaxSpeed => GearMaxSpeedFor(Gear);
 
+        /// <summary>Sürülen araç sol ya da sağ duvarda mı (gövde dik duruyor).</summary>
+        public bool IsOnSideWall => EdgeSide == -1 || EdgeSide == 1;
+
+        /// <summary>Duvara tırmanırken aracın inebileceği en yüksek vites. Düşük devirde torku güçlü
+        /// olan dizel motorlar 2. viteste tırmanabilir, diğerleri 1. vitese düşer.</summary>
+        public int WallClimbGear => Math.Min(Math.Max(1, TopGear), Drive.IsDiesel ? 2 : 1);
+
+        /// <summary>Duvarda gazın tırmanmaya dönen payı. Kütle arttıkça güç ayrıca azalır.</summary>
+        private const double WallClimbPower = 0.45;
+
         /// <summary>Verilen vites için tepe hız (piksel/kare). Motor sesi gibi N'de referans gerektiren
         /// hesaplar bu yolu kullanır.</summary>
         public double GearMaxSpeedFor(int gear) =>
@@ -226,6 +236,13 @@ namespace AutoMotion.Models
             {
                 VelocityY += -throttle * appliedAccel * dirSign * dt;
                 VelocityX += strafe * appliedAccel * dirSign * dt;
+            }
+            else if (IsOnSideWall)
+            {
+                // Duvarda gaz aracı duvarın içine değil, duvar boyunca yukarı iter. Eskiden gaz
+                // yatay hıza işlediği için araç duvara yapışıp hiç kurtulamıyordu.
+                double climb = appliedAccel * WallClimbPower / Math.Sqrt(Math.Max(1.0, Mass));
+                VelocityY -= throttle * climb * dirSign * dt;
             }
             else
             {

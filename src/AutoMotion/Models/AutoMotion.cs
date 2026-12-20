@@ -86,6 +86,9 @@ namespace AutoMotion.Models
 
         // Ekran kenarına tırmanma (kenar "yermiş" gibi davranır): 0=zemin, -1=sol duvar, 1=sağ duvar
         public int EdgeSide { get; set; } = 0;
+
+        /// <summary>Sürülen araç duvardayken yerçekiminin duvar boyunca aşağı çeken payı.</summary>
+        private const double DrivenWallSlide = 0.15;
         private double wanderTimer;
         private int wanderDir = 1;
 
@@ -1006,6 +1009,10 @@ namespace AutoMotion.Models
                         // Duvar tırmanma: yerçekimi ve sekme X ekseninde, hareket/sürtünme Y ekseninde işler
                         double wallX = EdgeSide == -1 ? halfXSmoothed : canvasWidth - halfXSmoothed;
                         bool towardWall = (EdgeSide == -1 && X > wallX) || (EdgeSide == 1 && X < wallX);
+
+                        // Sürülen araçta duvar boyunca hafif bir yerçekimi: gaz bırakılınca araç
+                        // aşağı kayıp zemine iner, tırmanırken de gücü azalır.
+                        if (IsDriven) VelocityY += gravity * DrivenWallSlide * dt;
 
                         if (towardWall)
                         {

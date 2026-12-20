@@ -301,6 +301,10 @@ namespace AutoMotion
                 smoothedThrottle += (vertical - smoothedThrottle) * (1 - Math.Pow(1 - 0.2, inputDt));
                 smoothedSteerInput += (horizontal - smoothedSteerInput) * (1 - Math.Pow(1 - 0.26, inputDt));
 
+                // Duvara tırmanırken araç torkuna göre 1. ya da 2. vitese düşer.
+                if (drivenVehicle.IsOnSideWall && drivenVehicle.Gear > drivenVehicle.WallClimbGear)
+                    SetGear(drivenVehicle.WallClimbGear);
+
                 drivenVehicle.ApplyDriveInput(smoothedThrottle, smoothedSteerInput, inputDt);
                 if (drivenVehicle.PendingSkid)
                 {
