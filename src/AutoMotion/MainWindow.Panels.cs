@@ -806,7 +806,7 @@ namespace AutoMotion
         private void DockCollapseBtn_Click(object sender, RoutedEventArgs e)
         {
             dockExpanded = !dockExpanded;
-            DockCollapseBtn.Content = dockExpanded ? "⏶" : "⏷";
+            DockCollapseBtn.Content = dockExpanded ? "⏴" : "⏵";
             AnimateVisibility(DockIcons, dockExpanded);
             PlayUiClick();
         }
