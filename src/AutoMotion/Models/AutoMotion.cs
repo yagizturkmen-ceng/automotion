@@ -83,6 +83,20 @@ namespace AutoMotion.Models
         /// ayarlanır - bu süre boyunca motor gücü neredeyse kesilir (gerçek bir manuel şanzımanda
         /// debriyaj/vites değişimi sırasında hissedilen kısa güç kesintisi).</summary>
         public double GearShiftCooldown { get; set; }
+        /// <summary>Süren vites geçişinin toplam süresi (kare) ve yönü (büyütme mi).</summary>
+        public double GearShiftDuration { get; private set; }
+        public bool GearShiftUp { get; private set; }
+        /// <summary>Açıkken ileri vitesleri şanzıman kendisi seçer (otomatik mod).</summary>
+        public bool AutoShift { get; set; }
+
+        /// <summary>Vites geçişini başlatır: güç kesilir, devir yeni vitese kayar, debriyaj kademeli bağlanır.</summary>
+        public void BeginGearShift(bool up, double frames)
+        {
+            if (frames <= 0) return;
+            GearShiftCooldown = frames;
+            GearShiftDuration = frames;
+            GearShiftUp = up;
+        }
 
         // Ekran kenarına tırmanma (kenar "yermiş" gibi davranır): 0=zemin, -1=sol duvar, 1=sağ duvar
         public int EdgeSide { get; set; } = 0;

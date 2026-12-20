@@ -298,7 +298,10 @@ namespace AutoMotion
                 // Girdi yumuşatması da kare hızından bağımsız: 60 FPS'te "kare başına %20 yaklaş"
                 // davranışı, 144 FPS'te aynı gerçek-zaman tepkisini verecek şekilde ölçeklenir.
                 double inputDt = gameCore.DeltaFrames;
-                smoothedThrottle += (vertical - smoothedThrottle) * (1 - Math.Pow(1 - 0.2, inputDt));
+                // Gaz pedalına basmak kademeli (motor yavaş toparlanır), bırakmak ve frene geçmek hızlıdır.
+                bool pressingHarder = Math.Abs(vertical) > Math.Abs(smoothedThrottle) && vertical * smoothedThrottle >= 0;
+                double throttleK = pressingHarder ? 0.08 : 0.2;
+                smoothedThrottle += (vertical - smoothedThrottle) * (1 - Math.Pow(1 - throttleK, inputDt));
                 smoothedSteerInput += (horizontal - smoothedSteerInput) * (1 - Math.Pow(1 - 0.26, inputDt));
 
                 // Duvara tırmanırken araç torkuna göre 1. ya da 2. vitese düşer.
@@ -306,6 +309,7 @@ namespace AutoMotion
                     SetGear(drivenVehicle.WallClimbGear);
 
                 drivenVehicle.ApplyDriveInput(smoothedThrottle, smoothedSteerInput, inputDt);
+                if (drivenVehicle.AutoShiftRequest() is int autoGear) SetGear(autoGear);
                 if (drivenVehicle.PendingSkid)
                 {
                     drivenVehicle.PendingSkid = false;

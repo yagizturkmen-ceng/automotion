@@ -330,6 +330,7 @@ namespace AutoMotion
         {
             yield return MasterPanel;
             yield return DockWrapper;
+            yield return GameHudToggleBtn; // HUD şeridinin sol oku (şeridin kendisi tıklamaları geçirir)
             yield return DrawerHandleBtn; // kenar çekmecesi tutamacı (yalnızca o düzende görünür)
             yield return SaveListModal;
             yield return SpawnModal;

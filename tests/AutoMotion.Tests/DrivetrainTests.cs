@@ -26,6 +26,19 @@ public class DrivetrainTests
         }
     }
 
+    /// <summary>Tam gazda otomobil 1. viteste bir saniyede kırmızı çizgiye fırlamaz, kademeli
+    /// hızlanır; ters yöne basınca fren motordan güçlü çalışır.</summary>
+    [Fact]
+    public void Car_AcceleratesGradually_AndBrakesHarder()
+    {
+        var car = new Vehicle(0, 0, "car") { Gear = 1, VelocityX = 0, VelocityY = 0 };
+        for (int i = 0; i < 60; i++) car.ApplyDriveInput(1, 0, 1);
+        double kmh = Math.Abs(car.VelocityX) * Vehicle.SpeedDisplayScale;
+        Assert.InRange(kmh, 10, 40);
+        for (int i = 0; i < 20; i++) car.ApplyDriveInput(-1, 0, 1);
+        Assert.True(Math.Abs(car.VelocityX) * Vehicle.SpeedDisplayScale < kmh - 15);
+    }
+
     /// <summary>Kamyonun düşük menzili aynı viteste daha yavaş ama daha güçlü olmalı.</summary>
     [Fact]
     public void TruckLowRange_IsSlowerAndStronger()
@@ -115,5 +128,18 @@ public class DrivetrainTests
         for (int i = 0; i < 10; i++) v.ApplyDriveInput(1, 0);
         Assert.True(v.VelocityY < 0);
         Assert.Equal(0, v.VelocityX);
+    }
+
+    /// <summary>Otomatik mod yüksek devirde büyütür, düşük devirde küçültür; geçişte güç önce kesilip
+    /// sonra kademeli döner; aşırı devir yapacak küçültme reddedilir.</summary>
+    [Fact]
+    public void Shifting_IsRealistic_AndAutoModeChoosesGears()
+    {
+        var d = Drivetrain.For("car");
+        double fastIn1 = Drivetrain.SpeedAtRpm(d, d.RedlineRpm * 0.97, 1, true);
+        Assert.Equal(2, Drivetrain.AutoShiftTarget(d, fastIn1, 1.0, 1, true));
+        Assert.Equal(2, Drivetrain.AutoShiftTarget(d, 3, 0.0, 3, true));
+        Assert.False(Drivetrain.DownshiftAllowed(d, Drivetrain.SpeedAtRpm(d, d.RedlineRpm, 3, true), 1, true));
+        Assert.True(Drivetrain.ShiftPowerFactor(0.1) < 0.1 && Drivetrain.ShiftPowerFactor(1) > 0.99);
     }
 }
