@@ -762,7 +762,7 @@ namespace AutoMotion
                         isPseudoMaximized = false;
                     }
                 }
-                else
+                else if (settings.Current.TopBarDraggable)
                 {
                     DragMove();
                 }

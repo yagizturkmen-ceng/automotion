@@ -57,4 +57,12 @@ public class UiLayoutRulesTests
         Assert.Equal(QuickAction.Delete, UiLayoutRules.QuickActionForDigit(8));
         Assert.Equal(QuickAction.None, UiLayoutRules.QuickActionForDigit(9));
     }
+
+    [Fact]
+    public void HudTopBelowDock_SitsUnderVisibleTopBar()
+    {
+        Assert.Equal(64, UiLayoutRules.HudTopBelowDock(10, 48, true));
+        Assert.Equal(10, UiLayoutRules.HudTopBelowDock(10, 48, false));
+        Assert.Equal(10, UiLayoutRules.HudTopBelowDock(10, 0, true));
+    }
 }
