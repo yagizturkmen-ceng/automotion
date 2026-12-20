@@ -31,7 +31,7 @@ public class DrivetrainTests
     [Fact]
     public void Car_AcceleratesGradually_AndBrakesHarder()
     {
-        var car = new Vehicle(0, 0, "car") { Gear = 1 };
+        var car = new Vehicle(0, 0, "car") { Gear = 1, VelocityX = 0, VelocityY = 0 };
         for (int i = 0; i < 60; i++) car.ApplyDriveInput(1, 0, 1);
         double kmh = Math.Abs(car.VelocityX) * Vehicle.SpeedDisplayScale;
         Assert.InRange(kmh, 10, 40);
