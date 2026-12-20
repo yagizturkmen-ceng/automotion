@@ -161,7 +161,7 @@
 
                     <!-- Katlanabilir ikon grubu -->
                     <StackPanel Name="DockIcons" Orientation="Horizontal" Visibility="Collapsed">
-                        <Button Name="ThemeBtn" Content="🎨" Click="ThemeBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.tema_degistir_t}" AutomationProperties.Name="{loc:Translate ui.tema_degistir_t}"/>
+                        <Button Name="ThemeBtn" Content="🎨" Click="ThemeBtn_Click" PreviewMouseLeftButtonDown="ThemeBtn_PreviewMouseLeftButtonDown" PreviewMouseLeftButtonUp="ThemeBtn_HoldCancel" MouseLeave="ThemeBtn_HoldCancel" MouseRightButtonUp="ThemeBtn_MouseRightButtonUp" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.tema_degistir_t}" AutomationProperties.Name="{loc:Translate ui.tema_degistir_t}"/>
                         <Button Name="SoundBtn" Content="&#xE767;" FontFamily="Segoe MDL2 Assets" Click="SoundBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.ses_ac_kapa_m}" AutomationProperties.Name="{loc:Translate ui.ses_ac_kapa_m}"/>
                         <Button Name="NightModeBtn" Content="🌙" Click="NightModeBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.gece_modu_otomatik}" AutomationProperties.Name="{loc:Translate ui.gece_modu_otomatik}"/>
                         <Button Name="MusicSyncBtn" Content="🎵" Click="MusicSyncBtn_Click" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.muzik_suspansiyon_senkronu_acik}" AutomationProperties.Name="{loc:Translate ui.muzik_suspansiyon_senkronu_acik}"/>

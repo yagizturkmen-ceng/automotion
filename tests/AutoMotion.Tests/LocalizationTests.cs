@@ -49,6 +49,19 @@ public class LocalizationTests
         }
     }
 
+    /// <summary>Tema seçim penceresi her temayı adıyla gösterir; adı eksik tema ham anahtarla görünürdü.</summary>
+    [Fact]
+    public void EveryTheme_HasANameInEveryLanguage()
+    {
+        int count = new ThemeEngine().ThemeCount;
+        foreach (var (code, _) in Loc.SupportedLanguages)
+        {
+            var lang = LoadLang(code);
+            for (int i = 0; i < count; i++)
+                Assert.True(lang.ContainsKey(ThemeEngine.NameKey(i)), code + ".json'da tema adı yok: " + i);
+        }
+    }
+
     [Fact]
     public void NoTranslationValue_IsEmpty()
     {
