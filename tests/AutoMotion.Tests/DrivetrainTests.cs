@@ -115,6 +115,21 @@ public class DrivetrainTests
         Assert.Empty(MechanicalSounds.Rev(EngineVoice.For("bike")));
     }
 
+    /// <summary>Duvarda gaz aracı duvar boyunca yukarı iter; vites torka göre 1 ya da 2 olur.</summary>
+    [Theory]
+    [InlineData("car", 1)]
+    [InlineData("tractor", 2)]
+    [InlineData("truck", 2)]
+    public void OnSideWall_ThrottleClimbsInLowGear(string type, int expectedGear)
+    {
+        var v = new Vehicle(0, 0, type) { EdgeSide = 1, VelocityX = 0, VelocityY = 0 };
+        Assert.Equal(expectedGear, v.WallClimbGear);
+        v.Gear = v.WallClimbGear;
+        for (int i = 0; i < 10; i++) v.ApplyDriveInput(1, 0);
+        Assert.True(v.VelocityY < 0);
+        Assert.Equal(0, v.VelocityX);
+    }
+
     /// <summary>Otomatik mod yüksek devirde büyütür, düşük devirde küçültür; geçişte güç önce kesilip
     /// sonra kademeli döner; aşırı devir yapacak küçültme reddedilir.</summary>
     [Fact]
