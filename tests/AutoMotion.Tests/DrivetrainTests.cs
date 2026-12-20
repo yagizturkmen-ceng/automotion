@@ -101,4 +101,17 @@ public class DrivetrainTests
         Assert.Contains(MechanicalSounds.Rev(EngineVoice.For("car")), x => Math.Abs((int)x) > 3000);
         Assert.Empty(MechanicalSounds.Rev(EngineVoice.For("bike")));
     }
+
+    /// <summary>Otomatik mod yüksek devirde büyütür, düşük devirde küçültür; geçişte güç önce kesilip
+    /// sonra kademeli döner; aşırı devir yapacak küçültme reddedilir.</summary>
+    [Fact]
+    public void Shifting_IsRealistic_AndAutoModeChoosesGears()
+    {
+        var d = Drivetrain.For("car");
+        double fastIn1 = Drivetrain.SpeedAtRpm(d, d.RedlineRpm * 0.97, 1, true);
+        Assert.Equal(2, Drivetrain.AutoShiftTarget(d, fastIn1, 1.0, 1, true));
+        Assert.Equal(2, Drivetrain.AutoShiftTarget(d, 3, 0.0, 3, true));
+        Assert.False(Drivetrain.DownshiftAllowed(d, Drivetrain.SpeedAtRpm(d, d.RedlineRpm, 3, true), 1, true));
+        Assert.True(Drivetrain.ShiftPowerFactor(0.1) < 0.1 && Drivetrain.ShiftPowerFactor(1) > 0.99);
+    }
 }

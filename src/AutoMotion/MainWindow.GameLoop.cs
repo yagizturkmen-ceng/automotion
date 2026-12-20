@@ -302,6 +302,7 @@ namespace AutoMotion
                 smoothedSteerInput += (horizontal - smoothedSteerInput) * (1 - Math.Pow(1 - 0.26, inputDt));
 
                 drivenVehicle.ApplyDriveInput(smoothedThrottle, smoothedSteerInput, inputDt);
+                if (drivenVehicle.AutoShiftRequest() is int autoGear) SetGear(autoGear);
                 if (drivenVehicle.PendingSkid)
                 {
                     drivenVehicle.PendingSkid = false;
