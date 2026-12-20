@@ -597,6 +597,11 @@
                         Content="{loc:Translate ui.aralik_yuksek}" FontSize="8" Padding="6,4" Margin="0,0,0,8" Visibility="Collapsed"
                         ToolTip="{loc:Translate ui.dusuk_aralik_yari_hiz_ama_cok}" AutomationProperties.Name="{loc:Translate ui.range_anahtari}"/>
 
+                <!-- Otomatik/elle vites anahtarı: otomatikte ileri vitesleri şanzıman kendisi seçer. -->
+                <Button Name="AutoShiftBtn" Click="AutoShiftBtn_Click" Style="{StaticResource ModernButton}"
+                        Content="{loc:Translate ui.vites_elle}" FontSize="8" Padding="6,4" Margin="0,0,0,8" Visibility="Collapsed"
+                        ToolTip="{loc:Translate ui.otomatik_vites_ipucu}" AutomationProperties.Name="{loc:Translate ui.otomatik_vites_ipucu}"/>
+
                 <!-- Direksiyon Göstergesi: A/D (zeminde artık gerçek bir manevra/yatış üreten) girdisine
                      göre gerçek zamanlı döner - oyuncuya "direksiyon kırıyorum" geri bildirimi verir. -->
                 <Canvas Width="46" Height="46" Margin="0,0,0,8" HorizontalAlignment="Center">

@@ -615,6 +615,10 @@ namespace AutoMotion
                 {
                     RangeSwitchBtn_Click(null, null);
                 }
+                else if (e.Key == Key.Z && !e.IsRepeat)
+                {
+                    AutoShiftBtn_Click(null, null);
+                }
                 else if (e.Key == Key.H && !e.IsRepeat)
                 {
                     soundEngine.PlayHorn(drivenVehicle.Type);
