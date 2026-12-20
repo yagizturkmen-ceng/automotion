@@ -159,6 +159,9 @@
                     <!-- Kontrol Merkezi düzeninin tek düğmesi: tüm bölümleri ortadaki geniş pencerede açar. -->
                     <Button Name="DockCenterBtn" Tag="&#xE80F;" Content="{loc:Translate dock.control_center}" Click="LayoutPanelToggle_Click" Visibility="Collapsed" Style="{StaticResource DockSectionButton}" ToolTip="{loc:Translate dock.control_center_tooltip}" AutomationProperties.Name="{loc:Translate dock.control_center}"/>
 
+                    <!-- İkon grubunu aç/kapat: grubun SOLUNDA durur, çubuk ekrandan taşsa da hep görünür ve sade hale döndürür. -->
+                    <Button Name="DockCollapseBtn" Content="⏵" Click="DockCollapseBtn_Click" Style="{StaticResource IconButton}" Width="26" Margin="4,0,2,0" ToolTip="{loc:Translate ui.dock_u_katla_ac}" AutomationProperties.Name="{loc:Translate ui.dock_u_katla_ac}"/>
+
                     <!-- Katlanabilir ikon grubu -->
                     <StackPanel Name="DockIcons" Orientation="Horizontal" Visibility="Collapsed">
                         <Button Name="ThemeBtn" Content="🎨" Click="ThemeBtn_Click" PreviewMouseLeftButtonDown="ThemeBtn_PreviewMouseLeftButtonDown" PreviewMouseLeftButtonUp="ThemeBtn_HoldCancel" MouseLeave="ThemeBtn_HoldCancel" MouseRightButtonUp="ThemeBtn_MouseRightButtonUp" Style="{StaticResource IconButton}" ToolTip="{loc:Translate ui.tema_degistir_t}" AutomationProperties.Name="{loc:Translate ui.tema_degistir_t}"/>
@@ -198,8 +201,6 @@
                         <Button Name="CloseBtn" Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" Click="CloseBtn_Click" Style="{StaticResource IconButtonClose}" ToolTip="{loc:Translate ui.uygulamayi_kapat}" AutomationProperties.Name="{loc:Translate ui.uygulamayi_kapat}"/>
                     </StackPanel>
 
-                    <!-- Dock'u kendi içine katla/aç -->
-                    <Button Name="DockCollapseBtn" Content="⏷" Click="DockCollapseBtn_Click" Style="{StaticResource IconButton}" Width="26" Margin="4,0,2,0" ToolTip="{loc:Translate ui.dock_u_katla_ac}" AutomationProperties.Name="{loc:Translate ui.dock_u_katla_ac}"/>
                 </StackPanel>
                 </StackPanel>
             </Border>
