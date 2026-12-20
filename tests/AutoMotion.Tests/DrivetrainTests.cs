@@ -26,6 +26,19 @@ public class DrivetrainTests
         }
     }
 
+    /// <summary>Tam gazda otomobil 1. viteste bir saniyede kırmızı çizgiye fırlamaz, kademeli
+    /// hızlanır; ters yöne basınca fren motordan güçlü çalışır.</summary>
+    [Fact]
+    public void Car_AcceleratesGradually_AndBrakesHarder()
+    {
+        var car = new Vehicle(0, 0, "car") { Gear = 1, VelocityX = 0, VelocityY = 0 };
+        for (int i = 0; i < 60; i++) car.ApplyDriveInput(1, 0, 1);
+        double kmh = Math.Abs(car.VelocityX) * Vehicle.SpeedDisplayScale;
+        Assert.InRange(kmh, 10, 40);
+        for (int i = 0; i < 20; i++) car.ApplyDriveInput(-1, 0, 1);
+        Assert.True(Math.Abs(car.VelocityX) * Vehicle.SpeedDisplayScale < kmh - 15);
+    }
+
     /// <summary>Kamyonun düşük menzili aynı viteste daha yavaş ama daha güçlü olmalı.</summary>
     [Fact]
     public void TruckLowRange_IsSlowerAndStronger()

@@ -132,7 +132,12 @@ namespace AutoMotion.Models
 
             double range = Math.Max(1, d.RedlineRpm);
             double rate = GearShiftCooldown > 0 ? 0.3 : target > EngineRpm ? 0.22 : 0.12;
-            EngineRpm += (target - EngineRpm) * LerpK(rate, dt);
+            double step = (target - EngineRpm) * LerpK(rate, dt);
+            // Motor ataleti: devir saniyede en fazla (kırmızı çizgi - rölanti) / RevRiseSec kadar yükselir.
+            // Vites geçişindeki devir eşleştirmesi bu sınırın dışında kalır.
+            double maxRise = (d.RedlineRpm - d.IdleRpm) / Math.Max(0.1, d.RevRiseSec) / 60.0 * dt;
+            if (GearShiftCooldown <= 0 && step > maxRise && EngineRpm > 0) step = maxRise;
+            EngineRpm += step;
             if (Math.Abs(target - EngineRpm) < range * 0.001) EngineRpm = target;
             EngineLoad += (load - EngineLoad) * LerpK(0.15, dt);
         }
@@ -196,7 +201,7 @@ namespace AutoMotion.Models
 
             ThrottleInput = Math.Clamp(throttle, -1, 1);
             var drive = Drive;
-            double gearAccel = Acceleration * Drivetrain.AccelMultiplier(drive, Gear, EffectiveRangeHigh) * 2.5;
+            double gearAccel = Acceleration * Drivetrain.AccelMultiplier(drive, Gear, EffectiveRangeHigh) * drive.AccelScale;
             double gearMaxSpeed = CurrentGearMaxSpeed;
             double dirSign = Gear == -1 ? -1.0 : 1.0; // R vitesi girdiyi ters çevirir
 
@@ -248,7 +253,19 @@ namespace AutoMotion.Models
             }
             else
             {
-                VelocityX += throttle * appliedAccel * dirSign * dt;
+                // Gidilen yönün tersine basılırsa motor değil fren çalışır: fren gücü motordan
+                // bağımsızdır, böylece yavaş hızlanan araç yine de kısa mesafede durur.
+                double push = throttle * dirSign;
+                if (push * VelocityX < 0)
+                {
+                    double brake = drive.BrakeKmhPerSec / SpeedDisplayScale / 60.0;
+                    double dv = Math.Min(Math.Abs(VelocityX), Math.Abs(throttle) * brake * dt);
+                    VelocityX -= Math.Sign(VelocityX) * dv;
+                }
+                else
+                {
+                    VelocityX += push * appliedAccel * dt;
+                }
 
                 // Gaz bırakılınca (throttle ~0) motor freni/yuvarlanma direnci ile akışkan bir
                 // yavaşlama uygulanır - önceden hız sabit kalıp aniden duruyordu, artık gerçek bir

@@ -49,6 +49,15 @@ namespace AutoMotion.Models
         public double RangeLowFactor { get; init; } = 1.0;
         /// <summary>Devir hıza değil kola bağlı (dizel-elektrik lokomotif, türbinli helikopter).</summary>
         public bool NotchControl { get; init; }
+        /// <summary>Vites ivme çarpanını gerçek hızlanma süresine bağlayan ölçek. Değerler yarı oyun
+        /// temposuna göre ayarlıdır: her tür, gerçek 0-100 (ağır araçlarda 0-80, bisiklette 0-25,
+        /// traktörde 0-30, trende 0-60) süresinin yaklaşık yarısında hızlanır.</summary>
+        public double AccelScale { get; init; } = 0.08;
+        /// <summary>Tam frende yavaşlama (km/s her saniye), yarı oyun temposunda.</summary>
+        public double BrakeKmhPerSec { get; init; } = 60;
+        /// <summary>Boşta gaz verilince devrin rölantiden kırmızı çizgiye çıkma süresi (saniye):
+        /// motorun dönen kütlesi devrin bir anda tavana fırlamasını engeller.</summary>
+        public double RevRiseSec { get; init; } = 1.0;
 
         public int ForwardGears => Ratios.Length;
         public bool HasReverse => Style is not (GearboxStyle.FootShift or GearboxStyle.GripShift);
@@ -67,7 +76,8 @@ namespace AutoMotion.Models
             {
                 Type = "car", Reference = "4 silindir benzinli, 6 ileri manuel, 205/55 R16",
                 Style = GearboxStyle.Manual, Cylinders = 4, IdleRpm = 800, PeakTorqueRpm = 4200, RedlineRpm = 6500,
-                Ratios = new[] { 3.62, 2.09, 1.47, 1.10, 0.87, 0.73 }, ReverseRatio = 3.39, FinalDrive = 3.65, TyreRadiusM = 0.316
+                Ratios = new[] { 3.62, 2.09, 1.47, 1.10, 0.87, 0.73 }, ReverseRatio = 3.39, FinalDrive = 3.65, TyreRadiusM = 0.316,
+                AccelScale = 0.082, BrakeKmhPerSec = 70, RevRiseSec = 0.9
             },
             // 13 litre 6 silindir dizel, 12 ileri (6 ana x aralık, ZF AS-Tronic sınıfı), 315/80 R22.5.
             ["truck"] = new DrivetrainSpec
@@ -75,7 +85,8 @@ namespace AutoMotion.Models
                 Type = "truck", Reference = "13 L 6 silindir dizel, 12 ileri aralıklı şanzıman, 315/80 R22.5",
                 Style = GearboxStyle.HeavyRange, Cylinders = 6, IsDiesel = true, IdleRpm = 600, PeakTorqueRpm = 1100, RedlineRpm = 2300,
                 Ratios = new[] { 3.47, 2.70, 2.10, 1.63, 1.29, 1.00 }, ReverseRatio = 3.75, FinalDrive = 2.85, TyreRadiusM = 0.52,
-                RangeLowFactor = 4.57
+                RangeLowFactor = 4.57,
+                AccelScale = 0.055, BrakeKmhPerSec = 40, RevRiseSec = 1.8
             },
             // Turizm otobüsü: 12 L 6 silindir dizel, 12 ileri aralıklı şanzıman, 295/80 R22.5.
             ["bus"] = new DrivetrainSpec
@@ -83,14 +94,16 @@ namespace AutoMotion.Models
                 Type = "bus", Reference = "12 L 6 silindir dizel, 12 ileri aralıklı şanzıman, 295/80 R22.5",
                 Style = GearboxStyle.HeavyRange, Cylinders = 6, IsDiesel = true, IdleRpm = 600, PeakTorqueRpm = 1100, RedlineRpm = 2200,
                 Ratios = new[] { 3.47, 2.70, 2.10, 1.63, 1.29, 1.00 }, ReverseRatio = 3.75, FinalDrive = 3.08, TyreRadiusM = 0.51,
-                RangeLowFactor = 4.57
+                RangeLowFactor = 4.57,
+                AccelScale = 0.068, BrakeKmhPerSec = 40, RevRiseSec = 1.8
             },
             // 1000 cc sıra 4 süper spor, 6 ileri sıralı; birincil 1.681, zincir 39/17, 190/55 R17.
             ["motorcycle"] = new DrivetrainSpec
             {
                 Type = "motorcycle", Reference = "1000 cc sıra 4, 6 ileri sıralı, birincil 1.681, zincir 39/17",
                 Style = GearboxStyle.FootShift, Cylinders = 4, IdleRpm = 1100, PeakTorqueRpm = 11500, RedlineRpm = 14000,
-                Ratios = new[] { 2.600, 2.053, 1.737, 1.524, 1.381, 1.304 }, FinalDrive = 1.681 * 39.0 / 17.0, TyreRadiusM = 0.316
+                Ratios = new[] { 2.600, 2.053, 1.737, 1.524, 1.381, 1.304 }, FinalDrive = 1.681 * 39.0 / 17.0, TyreRadiusM = 0.316,
+                AccelScale = 0.23, BrakeKmhPerSec = 70, RevRiseSec = 0.6
             },
             // Şehir bisikleti: 3 vitesli göbek (0.733 / 1.0 / 1.364), 38/18 dişli, 700c lastik.
             // "Devir" burada pedal kadansıdır (dakikada tur).
@@ -98,14 +111,16 @@ namespace AutoMotion.Models
             {
                 Type = "bike", Reference = "3 vitesli göbek, 38/18 zincir dişlisi, 700c lastik; devir = pedal kadansı",
                 Style = GearboxStyle.GripShift, Cylinders = 0, IdleRpm = 20, PeakTorqueRpm = 60, RedlineRpm = 120,
-                Ratios = new[] { 18.0 / 38.0 / 0.733, 18.0 / 38.0, 18.0 / 38.0 / 1.364 }, FinalDrive = 1.0, TyreRadiusM = 0.34
+                Ratios = new[] { 18.0 / 38.0 / 0.733, 18.0 / 38.0, 18.0 / 38.0 / 1.364 }, FinalDrive = 1.0, TyreRadiusM = 0.34,
+                AccelScale = 0.031, BrakeKmhPerSec = 35, RevRiseSec = 0.8
             },
             // Tarım traktörü: 4 silindir dizel, 8 ileri; 2200 dev/dk'da 2.6 - 40 km/s, arka lastik ~0.9 m.
             ["tractor"] = new DrivetrainSpec
             {
                 Type = "tractor", Reference = "4 silindir dizel, 8 ileri; nominal devirde 2.6-40 km/s",
                 Style = GearboxStyle.Tractor, Cylinders = 4, IsDiesel = true, IdleRpm = 850, PeakTorqueRpm = 1500, RedlineRpm = 2200,
-                Ratios = new[] { 15.35, 10.24, 6.88, 4.75, 3.27, 2.24, 1.48, 1.00 }, ReverseRatio = 12.0, FinalDrive = 18.7, TyreRadiusM = 0.9
+                Ratios = new[] { 15.35, 10.24, 6.88, 4.75, 3.27, 2.24, 1.48, 1.00 }, ReverseRatio = 12.0, FinalDrive = 18.7, TyreRadiusM = 0.9,
+                AccelScale = 0.062, BrakeKmhPerSec = 35, RevRiseSec = 1.6
             },
             // Dizel-elektrik lokomotif: 16 silindir iki zamanlı dizel, 8 kademe. Motor devri hıza değil
             // kademeye bağlıdır (jeneratör çevirir).
@@ -113,7 +128,8 @@ namespace AutoMotion.Models
             {
                 Type = "train", Reference = "16 silindir iki zamanlı dizel-elektrik, 8 gaz kademesi",
                 Style = GearboxStyle.ThrottleNotch, Cylinders = 16, TwoStroke = true, IsDiesel = true, IdleRpm = 318, PeakTorqueRpm = 904, RedlineRpm = 904,
-                Ratios = new[] { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0 }, NotchControl = true
+                Ratios = new[] { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0 }, NotchControl = true,
+                AccelScale = 0.017, BrakeKmhPerSec = 15, RevRiseSec = 2.5
             },
             // Hafif helikopter: türbin motor; rotor sabit devirde döner, kolektif güç ister.
             // "Devir" türbin gaz üreticisi yüzdesidir (%60 rölanti, %100 tam güç).
@@ -121,7 +137,8 @@ namespace AutoMotion.Models
             {
                 Type = "helicopter", Reference = "turboşaft motor, 2 palli ana rotor; devir = türbin yüzdesi",
                 Style = GearboxStyle.Collective, Cylinders = 0, IdleRpm = 60, PeakTorqueRpm = 100, RedlineRpm = 100,
-                Ratios = new[] { 1.0, 1.0, 1.0, 1.0 }, NotchControl = true
+                Ratios = new[] { 1.0, 1.0, 1.0, 1.0 }, NotchControl = true,
+                AccelScale = 0.064, BrakeKmhPerSec = 45, RevRiseSec = 1.5
             },
         };
 
