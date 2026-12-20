@@ -75,6 +75,8 @@ namespace AutoMotion
             var repair = new RepairKit("standard");
             actions.Add(new(Loc.T("radial.repair"), "$" + repair.Cost, () => BuyAndUseOn(new RepairKit("standard"), vehicle)));
 
+            actions.Add(new(Loc.T("radial.windows"), "", () => OpenWindowMenu(vehicle)));
+
             // DeleteVehicle sürüş modunu kapatır ve çoklu seçimden de çıkarır.
             actions.Add(new(Loc.T("radial.delete"), "", () => DeleteVehicle(vehicle), Danger: true));
 
