@@ -27,10 +27,17 @@ namespace AutoMotion
     {
         private void ToggleAllUI_Click(object sender, RoutedEventArgs e)
         {
-            allUIHidden = !allUIHidden;
+            SetAllUiHidden(!allUIHidden);
+            PlayUiClick();
+        }
+
+        /// <summary>"Sadece araçlar" modunu açar ya da kapatır (G kısayolu, 👻 düğmesi, tepsi menüsü).</summary>
+        private void SetAllUiHidden(bool hidden)
+        {
+            if (allUIHidden == hidden) return;
+            allUIHidden = hidden;
             AnimateVisibility(DockWrapper, !allUIHidden);
             AnimateVisibility(PanelsContainer, !allUIHidden && panelsVisible);
-            PlayUiClick();
         }
 
         private void PanelBody_Toggle(object sender, RoutedEventArgs e)
