@@ -192,14 +192,17 @@ namespace AutoMotion.Models
             if (idleIntensity > 0.001)
             {
                 // Ağır dizel: yavaş/güçlü titreşim. Hafif benzinli: hızlı/ince titreşim.
-                double freq = IsHeavyVehicle ? 0.85 : 1.35;
-                double amplitude = Height * (IsHeavyVehicle ? 0.030 : 0.018);
+                // Eski değerler (0.85/1.35 rad/kare, 2.7 kat harmonik, boyun %3'ü) 60 FPS'te 8-36 Hz
+                // titreşim üretiyordu; harmonik kare hızını aşıp kırık bir sarsıntıya dönüşüyor,
+                // bırakılıp duran araç belirgin şekilde titriyordu. Artık yavaş ve en fazla ~1 piksel.
+                double freq = IsHeavyVehicle ? 0.30 : 0.45;
+                double amplitude = Math.Min(Height * (IsHeavyVehicle ? 0.010 : 0.006), 1.2);
 
                 idlePhase += freq * dt;
                 if (idlePhase > 1e6) idlePhase = 0;
 
                 // İki farklı frekansın toplamı tek bir sinüsten daha "mekanik"/düzensiz hissettirir.
-                double wave = Math.Sin(idlePhase) * 0.75 + Math.Sin(idlePhase * 2.7) * 0.25;
+                double wave = Math.Sin(idlePhase) * 0.75 + Math.Sin(idlePhase * 1.6) * 0.25;
                 IdleShakeOffset = wave * amplitude * idleIntensity;
             }
             else
