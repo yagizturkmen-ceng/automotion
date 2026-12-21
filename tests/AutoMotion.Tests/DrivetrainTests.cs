@@ -115,19 +115,17 @@ public class DrivetrainTests
         Assert.Empty(MechanicalSounds.Rev(EngineVoice.For("bike")));
     }
 
-    /// <summary>Duvarda gaz aracı duvar boyunca yukarı iter; vites torka göre 1 ya da 2 olur.</summary>
-    [Theory]
-    [InlineData("car", 1)]
-    [InlineData("tractor", 2)]
-    [InlineData("truck", 2)]
-    public void OnSideWall_ThrottleClimbsInLowGear(string type, int expectedGear)
+    /// <summary>Yan kenarda gaz aracı yukarı iter ama çekiş zemindekinden belirgin biçimde azdır.</summary>
+    [Fact]
+    public void OnSideWall_ThrottleClimbs_WithReducedTraction()
     {
-        var v = new Vehicle(0, 0, type) { EdgeSide = 1, VelocityX = 0, VelocityY = 0 };
-        Assert.Equal(expectedGear, v.WallClimbGear);
-        v.Gear = v.WallClimbGear;
-        for (int i = 0; i < 10; i++) v.ApplyDriveInput(1, 0);
-        Assert.True(v.VelocityY < 0);
-        Assert.Equal(0, v.VelocityX);
+        var floor = new Vehicle(0, 0, "car") { VelocityX = 0, VelocityY = 0 };
+        var wall = new Vehicle(0, 0, "car") { EdgeSide = 1, VelocityX = 0, VelocityY = 0 };
+        floor.ApplyDriveInput(1, 0);
+        wall.ApplyDriveInput(1, 0);
+        Assert.True(wall.VelocityY < 0);
+        Assert.Equal(0, wall.VelocityX);
+        Assert.True(-wall.VelocityY < Math.Abs(floor.VelocityX) * 0.5);
     }
 
     /// <summary>Otomatik mod yüksek devirde büyütür, düşük devirde küçültür; geçişte güç önce kesilip
@@ -155,7 +153,6 @@ public class DrivetrainTests
     public void OnSideWall_EveryVehicleOutclimbsSlide(string type)
     {
         var v = new Vehicle(0, 0, type) { EdgeSide = 1, VelocityX = 0, VelocityY = 0 };
-        v.Gear = v.WallClimbGear;
         v.ApplyDriveInput(1, 0);
         Assert.True(-v.VelocityY > 0.4 * Vehicle.DrivenWallSlide);
     }
@@ -181,22 +178,19 @@ public class DrivetrainTests
         Assert.True(car.FacingLeft);
     }
 
-    /// <summary>Sürülen araç duvarın tepesinde tavana geçmez; tavandayken sürülürse tavandan bırakılır.</summary>
+    /// <summary>Sürülen araç tavanda da dolaşır: ileri gaz onu köşeye geri itmez, köşeden uzaklaştırır.</summary>
     [Fact]
-    public void DrivenVehicle_NeverRidesCeiling()
+    public void DrivenVehicle_DrivesAlongCeiling()
     {
         var none = new List<Vehicle>();
         var noObstacles = new List<Obstacle>();
-        var v = new Vehicle(1190, 120, "car") { IsDriven = true, EdgeSide = 1, VelocityX = 0, VelocityY = -6 };
-        for (int i = 0; i < 120; i++)
+        var v = new Vehicle(1100, 20, "car") { IsDriven = true, EdgeSide = 2, EdgeForward = -1, VelocityX = 0, VelocityY = 0 };
+        for (int i = 0; i < 30; i++)
         {
             v.ApplyDriveInput(1, 0);
             v.Update(i, none, noObstacles, 1200, 800);
-            Assert.NotEqual(2, v.EdgeSide);
         }
-
-        var onCeiling = new Vehicle(600, 20, "car") { IsDriven = true, EdgeSide = 2, VelocityX = 0, VelocityY = 0 };
-        for (int i = 0; i < 60 && onCeiling.EdgeSide == 2; i++) onCeiling.Update(i, none, noObstacles, 1200, 800);
-        Assert.Equal(0, onCeiling.EdgeSide);
+        Assert.Equal(2, v.EdgeSide);
+        Assert.True(v.X < 1100);
     }
 }
