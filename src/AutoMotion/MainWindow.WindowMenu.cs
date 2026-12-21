@@ -161,6 +161,7 @@ public partial class MainWindow
         windowMenuTabs.Items.Add(MenuTab("winmenu.tab_windows", body));
         windowMenuTabs.Items.Add(MenuTab("winmenu.tab_apps", BuildAppsTab()));
         windowMenuTabs.Items.Add(MenuTab("winmenu.tab_media", BuildMediaTab()));
+        windowMenuTabs.Items.Add(MenuTab("winmenu.tab_files", BuildFilesTab()));
         windowMenuTabs.Items.Add(MenuTab("winmenu.tab_auto", autoBody));
         windowMenuTabs.SelectedIndex = Math.Clamp(windowMenuStartTab, 0, windowMenuTabs.Items.Count - 1);
         root.Children.Add(windowMenuTabs);
@@ -189,7 +190,7 @@ public partial class MainWindow
             Topmost = true,
         };
         windowMenu.KeyDown += (s, e) => { if (e.Key == System.Windows.Input.Key.Escape) windowMenu?.Close(); };
-        windowMenu.Closed += (s, e) => { windowMenu = null; windowMenuList = null; windowMenuVehicle = null; windowMenuTabs = null; appsList = null; quickActionsPanel = null; };
+        windowMenu.Closed += (s, e) => { windowMenu = null; windowMenuList = null; windowMenuVehicle = null; windowMenuTabs = null; appsList = null; quickActionsPanel = null; filesList = null; };
         RefreshWindowMenu();
         windowMenu.Show();
     }
