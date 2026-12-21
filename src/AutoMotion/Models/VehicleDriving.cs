@@ -73,7 +73,11 @@ namespace AutoMotion.Models
         /// <summary>Otomatik mod açıkken şanzımanın istediği vites; değişim gerekmiyorsa null.</summary>
         public int? AutoShiftRequest()
         {
-            if (!AutoShift || !IsDriven || GearShiftCooldown > 0 || Gear < 1) return null;
+            if (!AutoShift || !IsDriven || GearShiftCooldown > 0 || Gear == 0) return null;
+            // Otomatikte durmuş araçta geri tuşuna basılırsa R, R'deyken ileri tuşuna basılırsa D1 takılır.
+            bool stopped = SpeedKmhNow < 3;
+            if (Gear == -1) return stopped && ThrottleInput > 0.3 ? 1 : null;
+            if (stopped && ThrottleInput < -0.3 && Drive.HasReverse) return -1;
             int g = Drivetrain.AutoShiftTarget(Drive, SpeedKmhNow, Math.Max(0, ThrottleInput), Gear, EffectiveRangeHigh);
             return g != Gear ? g : null;
         }
@@ -227,7 +231,8 @@ namespace AutoMotion.Models
             var drive = Drive;
             double gearAccel = Acceleration * Drivetrain.AccelMultiplier(drive, Gear, EffectiveRangeHigh) * drive.AccelScale;
             double gearMaxSpeed = CurrentGearMaxSpeed;
-            double dirSign = Gear == -1 ? -1.0 : 1.0; // R vitesi girdiyi ters çevirir
+            // Elle R vitesi girdiyi ters çevirir; otomatikte geri tuşu R'de de geri götürür.
+            double dirSign = Gear == -1 && !AutoShift ? -1.0 : 1.0;
             LastDrivePush = throttle * dirSign;
 
             // Dorse/ekipman takılıyken (kamyon/traktör) ek yük ivmeyi belirgin düşürür - gerçek bir

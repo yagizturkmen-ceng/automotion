@@ -171,12 +171,15 @@ namespace AutoMotion.Models
             if (rolling)
             {
                 double k = Math.Min(speed / 4.0, 1.0);
-                rumblePhase += (0.9 + speed * 0.35) * dt;
+                // Eski hız (0.9 + hız*0.35 rad/kare, 2.3 kat harmonik) kare hızının yarısını aşıyor,
+                // titreşim kırık bir sarsıntıya dönüşüp giden araç çok titriyordu. Artık yavaş ve
+                // en fazla ~1 piksel.
+                rumblePhase += Math.Min(0.25 + speed * 0.04, 0.55) * dt;
                 if (rumblePhase > 1e6) rumblePhase = 0;
-                double wave = Math.Sin(rumblePhase) * 0.6 + Math.Sin(rumblePhase * 2.3 + 1.1) * 0.4;
-                RoadRumbleOffset = wave * Height * 0.014 * k;
-                if (Random.Shared.NextDouble() < 0.006 * k * dt)
-                    suspensionVelocity += 0.8 + Random.Shared.NextDouble() * 1.2;
+                double wave = Math.Sin(rumblePhase) * 0.6 + Math.Sin(rumblePhase * 1.7 + 1.1) * 0.4;
+                RoadRumbleOffset = wave * Math.Min(Height * 0.006 * k, 1.0);
+                if (Random.Shared.NextDouble() < 0.002 * k * dt)
+                    suspensionVelocity += 0.4 + Random.Shared.NextDouble() * 0.6;
             }
             else
             {
