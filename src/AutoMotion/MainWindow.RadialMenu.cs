@@ -75,7 +75,7 @@ namespace AutoMotion
             var repair = new RepairKit("standard");
             actions.Add(new(Loc.T("radial.repair"), "$" + repair.Cost, () => BuyAndUseOn(new RepairKit("standard"), vehicle)));
 
-            actions.Add(new(Loc.T("radial.windows"), "", () => OpenWindowMenu(vehicle)));
+            actions.Add(new(Loc.T("radial.pc"), "", () => FillPcRing(canvas, vehicle), KeepOpen: true));
 
             // DeleteVehicle sürüş modunu kapatır ve çoklu seçimden de çıkarır.
             actions.Add(new(Loc.T("radial.delete"), "", () => DeleteVehicle(vehicle), Danger: true));
@@ -84,8 +84,6 @@ namespace AutoMotion
             {
                 actions.Add(new(Loc.T("radial.item"), "", () => UseLastItemOn(vehicle)));
             }
-
-            actions.Add(new(Loc.T("radial.open_desktop"), "", () => ShowDesktopOpenMenu(vehicle)));
 
             bool driving = drivenVehicle == vehicle;
             actions.Add(new(Loc.T(driving ? "radial.drive_stop" : "radial.drive"), "", () =>
@@ -98,6 +96,48 @@ namespace AutoMotion
             int fuelPct = vehicle.MaxFuel > 0 ? (int)Math.Round(100 * vehicle.Fuel / vehicle.MaxFuel) : 0;
             int hpPct = vehicle.MaxHP > 0 ? (int)Math.Round(100.0 * vehicle.HP / vehicle.MaxHP) : 0;
             DrawRing(canvas, actions, title, Loc.T("radial.fuel_pct", fuelPct) + "\n" + Loc.T("radial.hp_pct", hpPct));
+        }
+
+        /// <summary>Bilgisayar halkası: aracın yanındaki pencere, masaüstü simgeleri ve ayrıntılı merkez.</summary>
+        private void FillPcRing(Canvas canvas, Vehicle vehicle)
+        {
+            PlayUiClick();
+            var actions = new List<RadialAction>
+            {
+                new(Loc.T("radial.pc_windows"), "", () => FillNearWindowRing(canvas, vehicle), KeepOpen: true),
+                new(Loc.T("radial.pc_desktop"), "", () => ShowDesktopOpenMenu(vehicle)),
+                new(Loc.T("radial.pc_auto"), "", () => OpenWindowMenu(vehicle, 1)),
+                new(Loc.T("radial.pc_details"), "", () => OpenWindowMenu(vehicle)),
+                new(Loc.T("radial.back"), "", () => { PlayUiClick(); FillMainRing(canvas, vehicle); }, KeepOpen: true),
+            };
+            DrawRing(canvas, actions, Loc.T("radial.pc"), "");
+        }
+
+        /// <summary>Aracın en yakınındaki pencere için hızlı eylemler; araç oraya gidip düğmeye basar.</summary>
+        private void FillNearWindowRing(Canvas canvas, Vehicle vehicle)
+        {
+            PlayUiClick();
+            if (!TryFindNearestWindow(vehicle, out IntPtr hwnd, out string windowTitle))
+            {
+                CloseRadialMenu();
+                ShowToast(Loc.T("msg.win_none_near"));
+                return;
+            }
+
+            RadialAction Act(string key, WindowAction a, bool danger = false) =>
+                new(Loc.T(key), "", () => StartWindowJob(vehicle, hwnd, a, manual: true), Danger: danger);
+
+            var actions = new List<RadialAction>
+            {
+                Act("winaction.minimize", WindowAction.Minimize),
+                Act("winaction.maximize", WindowAction.Maximize),
+                Act("winaction.snapleft", WindowAction.SnapLeft),
+                Act("winaction.snapright", WindowAction.SnapRight),
+                Act("winaction.nudge", WindowAction.Nudge),
+                Act("winaction.close", WindowAction.Close, danger: true),
+                new(Loc.T("radial.back"), "", () => FillPcRing(canvas, vehicle), KeepOpen: true),
+            };
+            DrawRing(canvas, actions, Loc.T("radial.pc_windows"), windowTitle.Length > 18 ? windowTitle[..17] + "." : windowTitle);
         }
 
         private void ToggleVehicleLock(Vehicle vehicle)

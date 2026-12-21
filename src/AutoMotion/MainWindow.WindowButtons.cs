@@ -369,6 +369,33 @@ public partial class MainWindow
         finally { CloseHandle(process); }
     }
 
+    /// <summary>
+    /// Araca en yakın, dokunulabilir pencere: aracın üstünde durduğu ya da içinde kaldığı pencere
+    /// önce gelir (öndeki önce), yoksa kenarına en yakın olan.
+    /// </summary>
+    private bool TryFindNearestWindow(Vehicle vehicle, out IntPtr hwnd, out string title)
+    {
+        hwnd = IntPtr.Zero;
+        title = "";
+        double best = double.MaxValue;
+        foreach (var w in lastDesktopWindowRects)
+        {
+            var h = new IntPtr(w.Id);
+            if (IsIconic(h) || !CanTouchWindow(h, out _)) continue;
+            double dx = Math.Max(0, Math.Max(w.Left - vehicle.X, vehicle.X - w.Right));
+            double dy = Math.Max(0, Math.Max(w.Top - 40 - vehicle.Y, vehicle.Y - w.Bottom));
+            double d = dx * dx + dy * dy;
+            if (d < best)
+            {
+                best = d;
+                hwnd = h;
+            }
+        }
+        if (hwnd == IntPtr.Zero) return false;
+        title = WindowTitle(hwnd);
+        return true;
+    }
+
     private static string WindowTitle(IntPtr hwnd)
     {
         var title = new StringBuilder(256);
