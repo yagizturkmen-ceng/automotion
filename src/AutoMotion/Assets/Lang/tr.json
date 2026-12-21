@@ -491,6 +491,8 @@
   "ui.coklu_monitor_gezinme_ac_kapat": "Çoklu Monitör Gezinme Aç/Kapat",
   "ui.ctrls_kaydet": "Ctrl+S: Kaydet",
   "ui.ctrls_kaydet_l_yukle_e_eklentiler": "Ctrl+S: Kaydet    L: Yükle    E: Eklentiler",
+  "ui.dash_close": "Gösterge panelini kapat",
+  "ui.dash_open": "Gösterge panelini aç",
   "ui.davranis_profili": "Davranış profili",
   "ui.dayaniklilik_upgradi_30": "Dayanıklılık Yükseltmesi (+%30)",
   "ui.dekorasyonlar": "Dekorasyonlar",

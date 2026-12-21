@@ -80,6 +80,7 @@ namespace AutoMotion
 
             AnimateVisibility(GearPanel, true);
             ShowMasterPanelTab(TabGear);
+            UpdateDashClusterMode();
             PlayUiClick();
         }
 
@@ -107,6 +108,7 @@ namespace AutoMotion
             smoothedSteerInput = 0;
             SteeringWheelRotate.Angle = 0;
             AnimateVisibility(GearPanel, false);
+            UpdateDashClusterMode();
             PlayUiClick();
         }
 

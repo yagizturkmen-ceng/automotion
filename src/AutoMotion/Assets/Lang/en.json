@@ -491,6 +491,8 @@
   "ui.coklu_monitor_gezinme_ac_kapat": "Toggle Multi-Monitor Roaming",
   "ui.ctrls_kaydet": "Ctrl+S: Save",
   "ui.ctrls_kaydet_l_yukle_e_eklentiler": "Ctrl+S: Save    L: Load    E: Add-ons",
+  "ui.dash_close": "Close the dashboard",
+  "ui.dash_open": "Open the dashboard",
   "ui.davranis_profili": "Behavior profile",
   "ui.dayaniklilik_upgradi_30": "Durability Upgrade +30%",
   "ui.dekorasyonlar": "Decorations",

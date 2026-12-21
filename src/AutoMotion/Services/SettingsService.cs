@@ -126,6 +126,13 @@ namespace AutoMotion.Services
         /// <summary>HUD şeridi sol okla katlanmış mı.</summary>
         public bool GameHudCollapsed { get; set; }
 
+        /// <summary>Sadece araçlar modundaki yüzen gösterge paneli kullanıcı tarafından kapatıldı mı.</summary>
+        public bool DashClusterClosed { get; set; }
+
+        /// <summary>Yüzen gösterge panelinin konumu; negatifse ilk açılışta alt ortaya yerleşir.</summary>
+        public double DashClusterLeft { get; set; } = -1;
+        public double DashClusterTop { get; set; } = -1;
+
         /// <summary>Üst çubuk sol okla katlanmış mı.</summary>
         public bool TopBarCollapsed { get; set; }
 

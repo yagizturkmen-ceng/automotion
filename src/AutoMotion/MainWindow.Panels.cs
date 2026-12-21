@@ -38,6 +38,7 @@ namespace AutoMotion
             allUIHidden = hidden;
             AnimateVisibility(DockWrapper, !allUIHidden);
             AnimateVisibility(PanelsContainer, !allUIHidden && panelsVisible);
+            UpdateDashClusterMode();
         }
 
         private void PanelBody_Toggle(object sender, RoutedEventArgs e)

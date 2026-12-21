@@ -206,7 +206,7 @@ namespace AutoMotion
 
         // ---------------- Devir saati ----------------
 
-        private const double TachoCenterX = 74, TachoCenterY = 62, TachoRadius = 54, TachoSweep = 110;
+        private const double TachoCenterX = 75, TachoCenterY = 75, TachoRadius = 62, TachoSweep = 135;
         private double tachoMax = 7000;
         private double tachoShiftRpm = 6000;
         private double tachoRedline = 6500;
@@ -314,17 +314,18 @@ namespace AutoMotion
                 var label = new TextBlock
                 {
                     Text = (value / labelDiv).ToString("0", CultureInfo.InvariantCulture),
-                    FontSize = 7,
+                    FontSize = 9,
                     Foreground = Hex("#C9D6E8"),
                     Width = 20,
                     TextAlignment = TextAlignment.Center
                 };
                 Canvas.SetLeft(label, pos.X - 10);
-                Canvas.SetTop(label, pos.Y - 5);
+                Canvas.SetTop(label, pos.Y - 6);
                 TachoDialCanvas.Children.Add(label);
             }
 
             TachoUnitTxt.Text = Loc.T(unitKey);
+            BuildSpeedometer(vehicle);
             tachoNeedleAngle = TachoAngle(vehicle.EngineRpm);
             TachoNeedleRotate.Angle = tachoNeedleAngle;
             tachoShownValue = -1;
@@ -354,6 +355,7 @@ namespace AutoMotion
         private void UpdateTachometer(Vehicle vehicle, double dt)
         {
             UpdateHeatGauge(vehicle);
+            UpdateSpeedoAndFuel(vehicle, dt);
             double rpm = vehicle.EngineRpm;
             double target = TachoAngle(rpm);
             tachoNeedleAngle += (target - tachoNeedleAngle) * (1.0 - Math.Pow(1.0 - 0.35, dt));
