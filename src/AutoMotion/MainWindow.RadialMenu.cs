@@ -108,6 +108,7 @@ namespace AutoMotion
                 new(Loc.T("radial.pc_files"), "", () => FillFilesRing(canvas, vehicle), KeepOpen: true),
                 new(Loc.T("radial.pc_apps"), "", () => FillAppsRing(canvas, vehicle), KeepOpen: true),
                 new(Loc.T("radial.pc_media"), "", () => FillMediaRing(canvas, vehicle), KeepOpen: true),
+                new(Loc.T("radial.pc_system"), "", () => FillSystemRing(canvas, vehicle), KeepOpen: true),
                 new(Loc.T("radial.pc_auto"), "", () => OpenWindowMenu(vehicle, PcTabAuto)),
                 new(Loc.T("radial.pc_details"), "", () => OpenWindowMenu(vehicle)),
                 new(Loc.T("radial.back"), "", () => { PlayUiClick(); FillMainRing(canvas, vehicle); }, KeepOpen: true),
@@ -129,6 +130,21 @@ namespace AutoMotion
                 new(Loc.T("radial.back"), "", () => FillPcRing(canvas, vehicle), KeepOpen: true),
             };
             DrawRing(canvas, actions, Loc.T("radial.pc_files"), "");
+        }
+
+        /// <summary>Sistem halkası: ekran görüntüsü, kilitle, uyku, yeniden başlat, kapat (hepsi sorar).</summary>
+        private void FillSystemRing(Canvas canvas, Vehicle vehicle)
+        {
+            PlayUiClick();
+            var actions = new List<RadialAction>();
+            foreach (PcSystemCommand c in Enum.GetValues<PcSystemCommand>())
+            {
+                var command = c;
+                actions.Add(new(Loc.T("system." + c.ToString().ToLowerInvariant()), "", () => RequestSystemCommand(vehicle, command),
+                    Danger: c is PcSystemCommand.Restart or PcSystemCommand.Shutdown));
+            }
+            actions.Add(new(Loc.T("radial.back"), "", () => FillPcRing(canvas, vehicle), KeepOpen: true));
+            DrawRing(canvas, actions, Loc.T("radial.pc_system"), "");
         }
 
         /// <summary>Medya halkası: çal/duraklat, şarkı değiştir, ses.</summary>

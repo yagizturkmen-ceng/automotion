@@ -19,7 +19,7 @@ namespace AutoMotion;
 /// </summary>
 public partial class MainWindow
 {
-    private const int PcTabWindows = 0, PcTabApps = 1, PcTabMedia = 2, PcTabFiles = 3, PcTabAuto = 4;
+    private const int PcTabWindows = 0, PcTabApps = 1, PcTabMedia = 2, PcTabFiles = 3, PcTabSystem = 4, PcTabAuto = 5;
 
     /// <summary>Araç bir noktaya sürer, varınca kısa bir gösteri yapar ve işi yapar (uygulama, medya, ...).</summary>
     private sealed class DriveJob

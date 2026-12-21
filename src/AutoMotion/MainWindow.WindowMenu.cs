@@ -162,6 +162,7 @@ public partial class MainWindow
         windowMenuTabs.Items.Add(MenuTab("winmenu.tab_apps", BuildAppsTab()));
         windowMenuTabs.Items.Add(MenuTab("winmenu.tab_media", BuildMediaTab()));
         windowMenuTabs.Items.Add(MenuTab("winmenu.tab_files", BuildFilesTab()));
+        windowMenuTabs.Items.Add(MenuTab("winmenu.tab_system", BuildSystemTab()));
         windowMenuTabs.Items.Add(MenuTab("winmenu.tab_auto", autoBody));
         windowMenuTabs.SelectedIndex = Math.Clamp(windowMenuStartTab, 0, windowMenuTabs.Items.Count - 1);
         root.Children.Add(windowMenuTabs);
