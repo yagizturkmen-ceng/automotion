@@ -255,37 +255,7 @@ public partial class MainWindow
         return b;
     }
 
-    /// <summary>Temalı liste: koyu yüzey, siyah kalın kenar; seçili satır sarı zemin üstünde siyah yazı.</summary>
-    private ListBox MenuList(double height)
-    {
-        var list = new ListBox { Height = height, BorderThickness = new Thickness(3), Padding = new Thickness(2), FontSize = 9 };
-        list.SetResourceReference(Control.BackgroundProperty, "UiSurfaceBrush");
-        list.SetResourceReference(Control.ForegroundProperty, "UiTextBrush");
-        list.SetResourceReference(Control.BorderBrushProperty, "TextBlackBrush");
-        ScrollViewer.SetHorizontalScrollBarVisibility(list, ScrollBarVisibility.Disabled);
-
-        var border = new FrameworkElementFactory(typeof(Border));
-        border.Name = "Bd";
-        border.SetValue(Border.PaddingProperty, new Thickness(4, 3, 4, 3));
-        border.SetValue(Border.BackgroundProperty, Brushes.Transparent);
-        var content = new FrameworkElementFactory(typeof(ContentPresenter));
-        border.AppendChild(content);
-        var template = new ControlTemplate(typeof(ListBoxItem)) { VisualTree = border };
-
-        var selected = new Trigger { Property = ListBoxItem.IsSelectedProperty, Value = true };
-        selected.Setters.Add(new Setter(Border.BackgroundProperty, ThemeBrush("BeykentYellowBrush", Brushes.Gold), "Bd"));
-        selected.Setters.Add(new Setter(Control.ForegroundProperty, ThemeBrush("TextBlackBrush", Brushes.Black)));
-        template.Triggers.Add(selected);
-        var hover = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
-        hover.Setters.Add(new Setter(Border.BackgroundProperty, ThemeBrush("NavyDeepBrush", Brushes.MidnightBlue), "Bd"));
-        template.Triggers.Insert(0, hover);
-
-        var item = new Style(typeof(ListBoxItem));
-        item.Setters.Add(new Setter(Control.TemplateProperty, template));
-        item.Setters.Add(new Setter(FrameworkElement.CursorProperty, System.Windows.Input.Cursors.Hand));
-        list.ItemContainerStyle = item;
-        return list;
-    }
+    private static ListBox MenuList(double height) => AutoMotion.Views.ThemedDialog.List(height);
 
     private Brush ThemeBrush(string key, Brush fallback) => TryFindResource(key) as Brush ?? fallback;
 

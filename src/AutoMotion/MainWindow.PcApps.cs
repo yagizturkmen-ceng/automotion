@@ -21,16 +21,19 @@ public partial class MainWindow
 {
     private const int PcTabWindows = 0, PcTabApps = 1, PcTabAuto = 2;
 
-    private sealed class LaunchJob
+    /// <summary>Araç bir noktaya sürer, varınca kısa bir gösteri yapar ve işi yapar (uygulama, medya, ...).</summary>
+    private sealed class DriveJob
     {
         public Vehicle Vehicle;
         public Point Target;
-        public string LaunchTarget;
+        public Action Run;
+        public Action<Vehicle> Arrive;
+        public TimeSpan Timeout;
         public DateTime StartUtc;
         public bool Performing;
     }
 
-    private LaunchJob launchJob;
+    private DriveJob driveJob;
     private List<QuickAction> quickActions = new();
     private List<QuickAction> startMenuApps;
     private ListBox appsList;
@@ -41,7 +44,100 @@ public partial class MainWindow
         public override string ToString() => App.Name;
     }
 
-    // ───────────────────────────────────────────── başlatma akışı
+    // ───────────────────────────────────────────── sürüş işi
+
+    private Vehicle PickNearestVehicle(Point point) => gameCore.AutoMotions
+        .Where(v => !v.IsDragged && !v.IsDriven && !v.IsLocked && !v.IsDestroyed)
+        .OrderBy(v => Math.Abs(v.X - point.X) + Math.Abs(v.Y - point.Y))
+        .FirstOrDefault();
+
+    /// <summary>İşi bir araca verir. Uygun araç yoksa iş hemen yapılır: kullanıcı istedi.</summary>
+    private void StartDriveJob(Vehicle vehicle, Point target, Action run, Action<Vehicle> arrive, TimeSpan timeout, string toast)
+    {
+        vehicle ??= PickNearestVehicle(target);
+        if (vehicle == null || vehicle.IsDestroyed || vehicle.IsDriven)
+        {
+            run();
+            return;
+        }
+
+        ClearDriveJob();
+        if (windowJob?.Vehicle == vehicle) ClearWindowJob();
+        vehicle.IsLocked = false;
+        vehicle.CustomPath.Clear();
+        vehicle.CustomPath.Add(target);
+        vehicle.FreeRoamPath = true;
+        driveJob = new DriveJob { Vehicle = vehicle, Target = target, Run = run, Arrive = arrive, Timeout = timeout, StartUtc = DateTime.UtcNow };
+        if (!string.IsNullOrEmpty(toast)) ShowToast(toast);
+        PlayUiClick();
+    }
+
+    /// <summary>~1.5 sn'de bir (bkz. UpdatePetContext). Araç takılırsa süre dolunca iş yine yapılır.</summary>
+    private void UpdateDriveFlow()
+    {
+        var job = driveJob;
+        if (job == null || job.Performing) return;
+        var v = job.Vehicle;
+
+        bool gone = !gameCore.AutoMotions.Contains(v) || v.IsDestroyed || v.IsDragged || v.IsDriven;
+        bool late = DateTime.UtcNow - job.StartUtc > job.Timeout;
+        if (gone || late)
+        {
+            ClearDriveJob();
+            job.Run();
+            return;
+        }
+
+        if (WindowButtonRules.Arrived(v.X, v.Y, job.Target))
+        {
+            job.Performing = true;
+            v.CustomPath.Clear();
+            job.Arrive?.Invoke(v);
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+            timer.Tick += (s, e) =>
+            {
+                timer.Stop();
+                if (driveJob == job) ClearDriveJob();
+                job.Run();
+            };
+            timer.Start();
+            return;
+        }
+
+        v.CustomPath.Clear();
+        v.CustomPath.Add(job.Target);
+        v.FreeRoamPath = true;
+    }
+
+    private void ClearDriveJob()
+    {
+        if (driveJob?.Vehicle is Vehicle v)
+        {
+            v.FreeRoamPath = false;
+            if (v.CustomPath.Count > 0) v.CustomPath.Clear();
+        }
+        driveJob = null;
+    }
+
+    /// <summary>Korna ve aracın üstünde halka şeklinde saçılan ışık.</summary>
+    private void HonkBurst(Vehicle v, Color color)
+    {
+        soundEngine?.PlayHorn(v.Type);
+        if (lowEffectsMode) return;
+        for (int i = 0; i < 8; i++)
+        {
+            double a = Math.PI * 2 * i / 8;
+            particles.Add(new VehicleParticle
+            {
+                X = v.X, Y = v.Y - v.Height / 2,
+                VelocityX = Math.Cos(a) * 2, VelocityY = Math.Sin(a) * 2 - 1,
+                Size = Random.Shared.Next(4, 8), Opacity = 1,
+                Color = color
+            });
+        }
+    }
+
+    // ───────────────────────────────────────────── uygulama başlatma
 
     private bool StartLaunchJob(Vehicle vehicle, QuickAction app)
     {
@@ -53,81 +149,11 @@ public partial class MainWindow
             return false;
         }
 
+        // Araç ekranın altındaki Başlat düğmesine gider.
         var point = new Point(RenderCanvas.ActualWidth / 2, RenderCanvas.ActualHeight - 20);
-        vehicle ??= gameCore.AutoMotions
-            .Where(v => !v.IsDragged && !v.IsDriven && !v.IsLocked && !v.IsDestroyed)
-            .OrderBy(v => Math.Abs(v.X - point.X) + Math.Abs(v.Y - point.Y))
-            .FirstOrDefault();
-        if (vehicle == null || vehicle.IsDestroyed || vehicle.IsDriven)
-        {
-            // Araç yoksa iş yine yapılır: kullanıcı açmak istedi.
-            OpenLaunchTarget(target);
-            return true;
-        }
-
-        ClearLaunchJob();
-        if (windowJob?.Vehicle == vehicle) ClearWindowJob();
-        vehicle.IsLocked = false;
-        vehicle.CustomPath.Clear();
-        vehicle.CustomPath.Add(point);
-        vehicle.FreeRoamPath = true;
-        launchJob = new LaunchJob { Vehicle = vehicle, Target = point, LaunchTarget = target, StartUtc = DateTime.UtcNow };
-        ShowToast(Loc.T("msg.app_on_way", app.Name));
-        PlayUiClick();
+        StartDriveJob(vehicle, point, () => OpenLaunchTarget(target), v => HonkBurst(v, Color.FromRgb(0xFB, 0xCA, 0x1F)),
+            WindowButtonRules.Timeout, Loc.T("msg.app_on_way", app.Name));
         return true;
-    }
-
-    /// <summary>~1.5 sn'de bir (bkz. UpdatePetContext). Araç takılırsa süre dolunca hedef yine açılır.</summary>
-    private void UpdateLaunchFlow()
-    {
-        var job = launchJob;
-        if (job == null || job.Performing) return;
-        var v = job.Vehicle;
-
-        bool gone = !gameCore.AutoMotions.Contains(v) || v.IsDestroyed || v.IsDragged || v.IsDriven;
-        bool late = DateTime.UtcNow - job.StartUtc > WindowButtonRules.Timeout;
-        if (gone || late)
-        {
-            string target = job.LaunchTarget;
-            ClearLaunchJob();
-            OpenLaunchTarget(target);
-            return;
-        }
-
-        if (WindowButtonRules.Arrived(v.X, v.Y, job.Target))
-        {
-            job.Performing = true;
-            v.CustomPath.Clear();
-            soundEngine?.PlayHorn(v.Type);
-            if (!lowEffectsMode)
-            {
-                for (int i = 0; i < 8; i++)
-                {
-                    double a = Math.PI * 2 * i / 8;
-                    particles.Add(new VehicleParticle
-                    {
-                        X = v.X, Y = v.Y - v.Height / 2,
-                        VelocityX = Math.Cos(a) * 2, VelocityY = Math.Sin(a) * 2 - 1,
-                        Size = Random.Shared.Next(4, 8), Opacity = 1,
-                        Color = Color.FromRgb(0xFB, 0xCA, 0x1F)
-                    });
-                }
-            }
-            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
-            timer.Tick += (s, e) =>
-            {
-                timer.Stop();
-                string target = job.LaunchTarget;
-                if (launchJob == job) ClearLaunchJob();
-                OpenLaunchTarget(target);
-            };
-            timer.Start();
-            return;
-        }
-
-        v.CustomPath.Clear();
-        v.CustomPath.Add(job.Target);
-        v.FreeRoamPath = true;
     }
 
     private void OpenLaunchTarget(string target)
@@ -141,16 +167,6 @@ public partial class MainWindow
         {
             ShowToast(Loc.T("msg.app_failed", ex.Message));
         }
-    }
-
-    private void ClearLaunchJob()
-    {
-        if (launchJob?.Vehicle is Vehicle v)
-        {
-            v.FreeRoamPath = false;
-            if (v.CustomPath.Count > 0) v.CustomPath.Clear();
-        }
-        launchJob = null;
     }
 
     // ───────────────────────────────────────────── kayıt
