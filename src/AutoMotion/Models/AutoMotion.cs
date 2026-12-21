@@ -790,14 +790,21 @@ namespace AutoMotion.Models
                     if (!IsDriven) IsBraking = false;
                     if (autoMoveEnabled && !isFalling && aiSpeed <= CruiseSpeed * 1.4 + 0.6)
                     {
-                        UpdateAI(otherVehicles, dt);
+                        UpdateAI(otherVehicles, obstacles, dt);
                     }
                 }
 
                 // Kırmızı/Sarı Işık yavaşlaması ve durması
                 bool intentionallyBraking = false;
+                // Gezinen aracın ışık kuralını yapay zekâ durma çizgisiyle uyguladıysa burada ayrıca
+                // fren yapılmaz; diğerleri (sürülen, rotadaki) yalnız önlerindeki ışıkta yavaşlar.
+                bool lightsHandledByAI = lightHandledByAI;
+                lightHandledByAI = false;
                 foreach (var obs in obstacles)
                 {
+                    if (obs.Type == "traffic_light" && (obs.State == "red" || obs.State == "yellow")
+                        && (lightsHandledByAI || (obs.X - X) * Math.Sign(VelocityX) <= 0))
+                        continue;
                     if ((obs.Type == "traffic_light" && (obs.State == "red" || obs.State == "yellow")) || obs.Type == "police")
                     {
                         double dx = obs.X - X;
