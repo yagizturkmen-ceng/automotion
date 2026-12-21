@@ -723,7 +723,14 @@ namespace AutoMotion.Models
                 // bloğu ve wallAngleFrom/wallAngleDeltaTotal alanları.
                 double cornerBlendTarget = (EdgeSide == -1 || EdgeSide == 1) ? 1.0 : 0.0;
                 if (CornerBlendSmoothed < 0) CornerBlendSmoothed = cornerBlendTarget;
-                CornerBlendSmoothed += (cornerBlendTarget - CornerBlendSmoothed) * LerpK(0.25, dt);
+                // Köşede sanal bir oval rampa varmış gibi: geçiş süreye değil yola bağlı ilerler.
+                // Araç rampanın yayı boyunca ne kadar yol aldıysa gövdesi o kadar döner; yavaşken
+                // dönüş yavaş, hızlıyken çabuk olur ve keskin bir dönüş görünmez.
+                double rampArc = Math.PI / 2 * Math.Max(20.0, HalfLength);
+                double travel = Math.Sqrt(VelocityX * VelocityX + VelocityY * VelocityY) * dt;
+                double rampStep = Math.Clamp(travel / rampArc, 0.02 * dt, 1.0);
+                double blendGap = cornerBlendTarget - CornerBlendSmoothed;
+                CornerBlendSmoothed += Math.Clamp(blendGap, -rampStep, rampStep);
 
                 if (IsDriven)
                 {
