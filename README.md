@@ -43,20 +43,22 @@ uygulamasıdır. *VPet-Simulator*, *Desktop Goose* ve *Shimeji* gibi masaüstü 
 esinlenmiştir; evcil hayvan yerine araç simüle eder.
 
 Araçlar kendi başına gezinir, yakıt tüketir, kirlenir, hasar alır, kargo teslim edip para kazanır;
-ekran kenarlarına ve odaktaki pencerenin üstüne tırmanabilir. İstenirse klavyeyle vitesli olarak
+ekranın bütün kenarlarında (tavan dahil) ve odaktaki pencerenin üstünde dolaşabilir. Pencereleri
+çekip sallayabilir, masaüstü simgelerini açabilir, müziği ve sistemi araçla yönetebilirsiniz. İstenirse klavyeyle vitesli olarak
 sürülür. Uygulama şeffaf bir katman olarak çalışır; siz masaüstünüzü kullanmaya devam ederken arka
 planda yaşar, tam ekran bir oyun ya da sunum açıldığında kendini gizler.
 
-Güncel sürüm **1.1.0**.
+Güncel sürüm **1.8.0**.
 
 **Öne çıkanlar**
 
-- Gerçek fizik: yerçekimi, sönümlü sekme, sürükle-fırlat, pencere üstünde sürüş, gerçek ölçülere yakın araç boyları
-- Klavyeyle sürüş: manuel ya da sıralı vites kutusu, devir saati ve araca göre motor sesi
-- Dört arayüz düzeni, araç üstünde halka menü ve devir, vites, yakıt gösteren oyun HUD'u
+- Gerçek fizik: yerçekimi, sürükle-fırlat, duvara yavaşça tırmanma, kavisli köşe rampaları, tavanda gezinme
+- Klavyeyle ya da kumandayla sürüş: elle, sıralı veya otomatik vites, gerçekçi ivmelenme, hararet ve araca göre motor sesi
+- Bilgisayar etkileşimi: araçla pencereleri yönetme, uygulama açma, müzik, dosya ve sistem işleri
+- Dört arayüz düzeni, halka menü, çift kadranlı gösterge ve sürerken yüzen gösterge paneli
 - Ekonomi ve görev döngüsü: kargo teslimatı, para, yükseltmeler, dorse ve ekipman
 - Paylaşılabilir araç paketleri ve uygulama içi paket düzenleyicisi
-- 11 tema, gece-gündüz döngüsü, gerçek hava durumu; Türkçe, İngilizce ve Almanca arayüz
+- 11 tema, 12 renk paleti, 4K araç görselleri, gece-gündüz döngüsü; Türkçe, İngilizce ve Almanca arayüz
 
 ## Ekran görüntüleri
 
@@ -81,23 +83,25 @@ Güncel sürüm **1.1.0**.
 
 | Alan | Neler var |
 |---|---|
-| **Fizik** | Yerçekimi ve sönümlü sekme, sürükle-fırlat, kenar tırmanma (momentum korumalı), aktif pencere üzerinde sürüş, uçuş modu, dorse ve römork bağlama |
-| **Sürüş** | WASD veya ok tuşlarıyla sürüş; H düzenli manuel ya da sıralı vites kutusu, geri vites, devir saati, araç türüne göre motor sesi |
+| **Fizik** | Yerçekimi ve sönümlü sekme, sürükle-fırlat, aktif pencere üzerinde sürüş, uçuş modu, dorse ve römork bağlama. Kara araçları kenara çarpıp sekmez; duvara yavaşça tırmanır, köşelerde kavisli rampadan geçer ve tavan dahil bütün kenarlarda dolaşır |
+| **Sürüş** | WASD, ok tuşları ya da kumandayla sürüş; H düzenli elle, sıralı veya otomatik vites (Z), yumuşak vites geçişi ve gerçekçi ivmelenme, geri viteste yönü koruma, ticari araçlarda ve ambulansta geri vites uyarı sesi, araç türüne göre motor sesi |
 | **Yapay zekâ** | Gezinme, kovalama ve kaçma durumları; Q-Learning ajanı; Shift ile rota çizme ve hedef pini; çoklu seçim ve grup komutu |
-| **Masaüstü** | Masaüstü modu (araçlar ikonların arasında dolaşır, üstlerinden geçmez), tam ekranda otomatik gizlenme, isteğe bağlı masaüstü şakaları |
+| **Masaüstü** | Masaüstü modu (araçlar ikonların arasında dolaşır, üstlerinden geçmez), araçla masaüstü simgesi açma (betikler hiç açılmaz, uygulamalar ilk seferde sorulur), tam ekranda otomatik gizlenme, isteğe bağlı masaüstü şakaları |
+| **Bilgisayar etkileşimi** | Halka menüdeki Bilgisayar dilimi ve sekmeli Bilgisayar merkezi. Pencereler: küçült, kapla, yasla, it, halatla çek, salla, öne getir, masaüstünü göster ve geri getir. Uygulamalar ve hızlı eylemler; Medya (çal, şarkı değiştir, ses); Dosyalar (taşı, kopyala, Geri Dönüşüm Kutusu); Sistem (ekran görüntüsü, kilit, uyku, kapat). Kapatma gibi geri alınamaz işler her zaman sorar, kalıcı silme yoktur; korunan uygulamalara ve yönetici pencerelerine dokunulmaz |
 | **Oyuncaklar** | Masaüstüne top ve trafik konisi fırlatma; yakındaki araçlar peşinden gidip çarptıkça oyuncak sekerek kaçar |
-| **Oyun döngüsü** | Yakıt, kirlenme, hasar ve onarım; kargo teslimat görevleri; trafik ışıkları; yağmur ve gece-gündüz döngüsü |
+| **Oyun döngüsü** | Yakıt, kirlenme, hasar ve onarım; motor hararet yapar ve aşırı ısınınca güç düşer; kargo teslimat görevleri; yağmur ve gece-gündüz döngüsü |
+| **Trafik** | Gezinen araçlar öndeki araca takip mesafesi bırakır, kırmızı ve sarıda durma çizgisinde kuyruk olur, yavaş aracı sollar |
 | **Ekonomi** | Para sistemi, kalıcı yükseltmeler (hız, hızlanma, verimlilik, dayanıklılık), dekorasyonlar, dorse ve ekipman |
 | **Günlük görevler** | Her gün 3 görev (yol, kazanç, yıkama, tamir, buluşma); biten görevler para verir, hepsi bitince art arda gün serisine göre ek ödül |
-| **Arayüz** | Dört düzen: klasik (simge çubuğu ve sekmeli panel), Akıllı Dock, Kontrol Merkezi, Kenar çekmecesi. Araca sağ tıkla açılan halka menü; hız, devir, vites, yakıt ve sağlığı gösteren oyun HUD'u |
+| **Arayüz** | Dört düzen: klasik (simge çubuğu ve sekmeli panel), Akıllı Dock, Kontrol Merkezi, Kenar çekmecesi. Araca sağ tıkla açılan halka menü; hız, devir, vites, yakıt ve sağlığı gösteren oyun HUD'u; hız ve devir kadranlı vites paneli, hararet ve yakıt çubukları. "Sadece araçlar" modunda sürerken sürüklenebilen yüzen gösterge paneli. Taşan üst çubukta yatay kaydırma |
 | **Davranış profilleri** | Sakin, Günlük ve Oyuncu: ses, efektler, kirlenme ve yakıt tüketimini tek tıkla birlikte ayarlar |
 | **Erişilebilirlik** | "Hareketi azalt" ayarı: sekme, sarsıntı, titreme ve far parlamalarını kısar; fizik ve sürüş aynı kalır |
-| **Kişiselleştirme** | 11 tema ve aralarında yumuşak geçiş, araç boyama, kendi araç görselini içe aktarma (otomatik arka plan temizleme), ölçeklenebilir ve piksel keskin panel arayüzü |
+| **Kişiselleştirme** | 11 tema ve aralarında yumuşak geçiş; "Arayüzü kişiselleştir" penceresinde 12 hazır palet, renk rolleri, köşe, kenarlık, yazı tipi, panel boyutu ve paylaşım kodu; 4K netlikte araç görselleri, araç boyama, kendi araç görselini içe aktarma (otomatik arka plan temizleme), ölçeklenebilir ve piksel keskin panel arayüzü |
 | **Araç paketleri** | Paylaşılabilir `pack.json` ya da `.zip` araç paketleri ve uygulama içinden paket hazırlayan düzenleyici ([ayrıntılar](#araç-paketleri)) |
 | **Eklentiler** | `Expansion` tabanlı mod mimarisi; Trafik, Ekonomi ve Görev eklentileri hazır gelir; isteğe bağlı dış DLL eklentileri ([ayrıntılar](#dış-eklentiler)) |
 | **Kalıcılık** | JSON kayıt sistemi (diske zorlanmış atomik yazım), ayarlanabilir otomatik kayıt, kayıt yönetim ekranı |
 | **Müzik** | Çalan müziğin vuruşlarında araçlar zıplar ve farlarını yakar; şarkı değişince pankartlı araç şarkının adını gösterir (Spotify, tarayıcı, Medya Oynatıcı) |
-| **Entegrasyon** | Sistem tepsisi, mini HUD widget'ı, MQTT ile IoT filo telemetrisi (Home Assistant / Mosquitto), Steamworks, komut satırı |
+| **Entegrasyon** | Uygulama temasına uyan tepsi menüsü (Tam arayüz / Sadece araçlar, masaüstü modu, arayüz düzeni), mini HUD widget'ı, MQTT ile IoT filo telemetrisi (Home Assistant / Mosquitto), Steamworks, komut satırı |
 | **Güncelleme** | Açılışta GitHub Releases üzerinden yeni sürüm denetimi (kapatılabilir) ve elle denetleme düğmesi |
 | **Hatırlatmalar** | Ayarlar'dan saat ve mesaj yazılır; saati gelince pankartlı araç mesajı ekrandan geçirir. Tek seferlik ya da her gün |
 | **Yerelleştirme** | Türkçe, İngilizce ve Almanca arayüz, anlık dil değişimi |
@@ -140,10 +144,10 @@ dotnet run --project src/AutoMotion
 | Eylem | Sonuç |
 |---|---|
 | **Sürükle-bırak** | Aracı tutup fırlatır |
-| **Araca sağ tık** | Halka menüyü açar (kilit, uçuş, dorse, yakıt, tamir, eşya, sür, sil) |
+| **Araca sağ tık** | Halka menüyü açar (kilit, uçuş, dorse, yakıt, tamir, eşya, sür, sil, Bilgisayar) |
 | **Shift + sürükle** | Rota çizer, hedef pini otomatik görünür |
 | **Shift + tık / alan seçimi** | Birden fazla aracı seçip birlikte yönlendirir |
-| **Tepsi simgesi** | Paneli açar/kapatır, hızlıca araç ekler |
+| **Tepsi simgesi** | Paneli açar/kapatır; sağ tıkla mod, masaüstü modu ve arayüz düzeni seçilir, hızlıca araç eklenir |
 
 Arayüz düzeni, davranış profili, "Hareketi azalt", masaüstü şakaları ve dış eklentiler Ayarlar
 bölümünden seçilir.
@@ -189,7 +193,8 @@ Sürüş açıkken klavye yalnızca aracı kontrol eder.
 | `W A S D` / ok tuşları | Gaz, fren ve yön |
 | `0` - `9` | Vitese doğrudan geçer (`0` boş) |
 | `Q` / `E` | Bir vites aşağı / yukarı (sıralı) |
-| `R` | Geri vites |
+| `R` | Geri vites (otomatikte araç dururken `S` de geri vitese geçirir) |
+| `Z` | Elle / otomatik vites arasında geçer |
 | `X` | Düşük/yüksek vites aralığı (destekleyen araçlarda) |
 | `H` | Korna |
 | `T` | Zamana karşı turu başlatır / bitirir: başlangıç çizgisinden uzaklaşıp geri dönünce tur biter, en iyi turu yarı saydam hayalet araç tekrar sürer |
