@@ -105,6 +105,11 @@ namespace AutoMotion
             var actions = new List<RadialAction>
             {
                 new(Loc.T("radial.pc_windows"), "", () => FillNearWindowRing(canvas, vehicle), KeepOpen: true),
+                new(Loc.T(desktopShownWindows.Count > 0 ? "radial.pc_restore_all" : "radial.pc_show_desktop"), "", () =>
+                {
+                    if (desktopShownWindows.Count > 0) RestoreDesktopWindows(vehicle);
+                    else ShowDesktopWithVehicle(vehicle);
+                }),
                 new(Loc.T("radial.pc_files"), "", () => FillFilesRing(canvas, vehicle), KeepOpen: true),
                 new(Loc.T("radial.pc_apps"), "", () => FillAppsRing(canvas, vehicle), KeepOpen: true),
                 new(Loc.T("radial.pc_media"), "", () => FillMediaRing(canvas, vehicle), KeepOpen: true),
@@ -198,6 +203,9 @@ namespace AutoMotion
                 Act("winaction.snapleft", WindowAction.SnapLeft),
                 Act("winaction.snapright", WindowAction.SnapRight),
                 Act("winaction.nudge", WindowAction.Nudge),
+                Act("winaction.drag", WindowAction.Drag),
+                Act("winaction.shake", WindowAction.Shake),
+                Act("winaction.bringfront", WindowAction.BringFront),
                 Act("winaction.close", WindowAction.Close, danger: true),
                 new(Loc.T("radial.back"), "", () => FillPcRing(canvas, vehicle), KeepOpen: true),
             };

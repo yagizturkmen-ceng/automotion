@@ -39,6 +39,10 @@ public class WindowButtonRulesTests
         Assert.DoesNotContain(WindowAction.Close, WindowButtonRules.DefaultAutoActions);
         Assert.DoesNotContain(WindowAction.BringBack, WindowButtonRules.AutoActions(new[] { "BringBack", "Nudge", "bogus" }));
 
+        Assert.Equal(900, WindowButtonRules.TargetPoint(window, WindowAction.Drag, Rect.Empty, 900).Y);
+        Assert.Equal(700, WindowButtonRules.DragDestinationX(400, 1920));
+        Assert.Equal(1300, WindowButtonRules.DragDestinationX(1600, 1920));
+
         Assert.True(WindowButtonRules.IsProtected("Explorer", null));
         Assert.True(WindowButtonRules.IsProtected("notepad", new[] { "Notepad.exe" }));
         Assert.False(WindowButtonRules.IsProtected("notepad", new[] { "code" }));
