@@ -761,6 +761,7 @@
   "winmenu.actions": "Ne yapsın?",
   "winmenu.auto": "Kendi kendine",
   "winmenu.auto_actions": "Kendi kendine yapabilecekleri (öndeki pencereye hiç dokunmaz):",
+  "winmenu.close": "Kapat",
   "winmenu.minimized": "küçültülmüş",
   "winmenu.mode.off": "Kapalı",
   "winmenu.mode.often": "Sık",

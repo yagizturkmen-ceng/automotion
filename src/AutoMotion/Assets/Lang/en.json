@@ -761,6 +761,7 @@
   "winmenu.actions": "What should it do?",
   "winmenu.auto": "On its own",
   "winmenu.auto_actions": "What it may do on its own (never touches the window in front):",
+  "winmenu.close": "Close",
   "winmenu.minimized": "minimized",
   "winmenu.mode.off": "Off",
   "winmenu.mode.often": "Often",
