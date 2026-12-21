@@ -105,7 +105,7 @@ namespace AutoMotion
             var actions = new List<RadialAction>
             {
                 new(Loc.T("radial.pc_windows"), "", () => FillNearWindowRing(canvas, vehicle), KeepOpen: true),
-                new(Loc.T("radial.pc_desktop"), "", () => ShowDesktopOpenMenu(vehicle)),
+                new(Loc.T("radial.pc_files"), "", () => FillFilesRing(canvas, vehicle), KeepOpen: true),
                 new(Loc.T("radial.pc_apps"), "", () => FillAppsRing(canvas, vehicle), KeepOpen: true),
                 new(Loc.T("radial.pc_media"), "", () => FillMediaRing(canvas, vehicle), KeepOpen: true),
                 new(Loc.T("radial.pc_auto"), "", () => OpenWindowMenu(vehicle, PcTabAuto)),
@@ -113,6 +113,22 @@ namespace AutoMotion
                 new(Loc.T("radial.back"), "", () => { PlayUiClick(); FillMainRing(canvas, vehicle); }, KeepOpen: true),
             };
             DrawRing(canvas, actions, Loc.T("radial.pc"), "");
+        }
+
+        /// <summary>Dosya halkası: masaüstünden aç, taşı, kopyala, Geri Dönüşüm Kutusu'na at.</summary>
+        private void FillFilesRing(Canvas canvas, Vehicle vehicle)
+        {
+            PlayUiClick();
+            var actions = new List<RadialAction>
+            {
+                new(Loc.T("apps.open"), "", () => ShowDesktopOpenMenu(vehicle)),
+                new(Loc.T("files.op_move"), "", () => ChooseDesktopItemFor(vehicle, PcFileOp.Move)),
+                new(Loc.T("files.op_copy"), "", () => ChooseDesktopItemFor(vehicle, PcFileOp.Copy)),
+                new(Loc.T("files.op_recycle"), "", () => ChooseDesktopItemFor(vehicle, PcFileOp.Recycle), Danger: true),
+                new(Loc.T("radial.pc_details"), "", () => OpenWindowMenu(vehicle, PcTabFiles)),
+                new(Loc.T("radial.back"), "", () => FillPcRing(canvas, vehicle), KeepOpen: true),
+            };
+            DrawRing(canvas, actions, Loc.T("radial.pc_files"), "");
         }
 
         /// <summary>Medya halkası: çal/duraklat, şarkı değiştir, ses.</summary>
