@@ -115,19 +115,17 @@ public class DrivetrainTests
         Assert.Empty(MechanicalSounds.Rev(EngineVoice.For("bike")));
     }
 
-    /// <summary>Duvarda gaz aracı duvar boyunca yukarı iter; vites torka göre 1 ya da 2 olur.</summary>
-    [Theory]
-    [InlineData("car", 1)]
-    [InlineData("tractor", 2)]
-    [InlineData("truck", 2)]
-    public void OnSideWall_ThrottleClimbsInLowGear(string type, int expectedGear)
+    /// <summary>Yan kenarda gaz aracı yukarı iter ama çekiş zemindekinden belirgin biçimde azdır.</summary>
+    [Fact]
+    public void OnSideWall_ThrottleClimbs_WithReducedTraction()
     {
-        var v = new Vehicle(0, 0, type) { EdgeSide = 1, VelocityX = 0, VelocityY = 0 };
-        Assert.Equal(expectedGear, v.WallClimbGear);
-        v.Gear = v.WallClimbGear;
-        for (int i = 0; i < 10; i++) v.ApplyDriveInput(1, 0);
-        Assert.True(v.VelocityY < 0);
-        Assert.Equal(0, v.VelocityX);
+        var floor = new Vehicle(0, 0, "car") { VelocityX = 0, VelocityY = 0 };
+        var wall = new Vehicle(0, 0, "car") { EdgeSide = 1, VelocityX = 0, VelocityY = 0 };
+        floor.ApplyDriveInput(1, 0);
+        wall.ApplyDriveInput(1, 0);
+        Assert.True(wall.VelocityY < 0);
+        Assert.Equal(0, wall.VelocityX);
+        Assert.True(-wall.VelocityY < Math.Abs(floor.VelocityX) * 0.5);
     }
 
     /// <summary>Otomatik mod yüksek devirde büyütür, düşük devirde küçültür; geçişte güç önce kesilip
@@ -155,7 +153,6 @@ public class DrivetrainTests
     public void OnSideWall_EveryVehicleOutclimbsSlide(string type)
     {
         var v = new Vehicle(0, 0, type) { EdgeSide = 1, VelocityX = 0, VelocityY = 0 };
-        v.Gear = v.WallClimbGear;
         v.ApplyDriveInput(1, 0);
         Assert.True(-v.VelocityY > 0.4 * Vehicle.DrivenWallSlide);
     }

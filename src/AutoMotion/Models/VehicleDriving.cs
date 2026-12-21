@@ -75,7 +75,6 @@ namespace AutoMotion.Models
         {
             if (!AutoShift || !IsDriven || GearShiftCooldown > 0 || Gear < 1) return null;
             int g = Drivetrain.AutoShiftTarget(Drive, SpeedKmhNow, Math.Max(0, ThrottleInput), Gear, EffectiveRangeHigh);
-            if (IsOnSideWall) g = Math.Min(g, WallClimbGear); // duvarda tırmanma vitesinin üstüne çıkmaz
             return g != Gear ? g : null;
         }
 
@@ -196,12 +195,9 @@ namespace AutoMotion.Models
         /// <summary>Son sürüş girdisinin ileri/geri yönü (gaz x vites yönü).</summary>
         public double LastDrivePush { get; private set; }
 
-        /// <summary>Duvara tırmanırken aracın inebileceği en yüksek vites. Düşük devirde torku güçlü
-        /// olan dizel motorlar 2. viteste tırmanabilir, diğerleri 1. vitese düşer.</summary>
-        public int WallClimbGear => Math.Min(Math.Max(1, TopGear), Drive.IsDiesel ? 2 : 1);
-
-        /// <summary>Duvarda gazın tırmanmaya dönen payı. Kütle arttıkça güç ayrıca azalır.</summary>
-        private const double WallClimbPower = 0.45;
+        /// <summary>Yan kenarlarda gazın tırmanmaya dönen payı: çekiş belirgin biçimde azalır, vites
+        /// değişmez. Kütle arttıkça güç ayrıca azalır.</summary>
+        public const double WallClimbPower = 0.25;
 
         /// <summary>Duvarda en düşük tırmanma ivmesi: aşağı çeken payın (yerçekimi 0.4 x DrivenWallSlide) 1,5 katı.</summary>
         public const double WallMinClimb = 0.4 * DrivenWallSlide * 1.5;

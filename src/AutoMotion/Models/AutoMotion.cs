@@ -102,7 +102,7 @@ namespace AutoMotion.Models
         public int EdgeSide { get; set; } = 0;
 
         /// <summary>Sürülen araç duvardayken yerçekiminin duvar boyunca aşağı çeken payı.</summary>
-        public const double DrivenWallSlide = 0.15;
+        public const double DrivenWallSlide = 0.005;
 
         /// <summary>Sürülen araç duvara bu hızın üstünde doğru gidiyorsa tırmanmaya geçer.</summary>
         private const double DrivenWallEntrySpeed = 0.02;
@@ -1075,7 +1075,7 @@ namespace AutoMotion.Models
                             {
                                 VelocityX = 0;
                             }
-                            VelocityY *= Damp(friction, dt); // Duvar boyunca sürtünme
+                            if (!IsDriven || Gear == 0) VelocityY *= Damp(friction, dt); // Duvar boyunca sürtünme (zemindeki gibi)
                         }
                     }
 
