@@ -34,12 +34,12 @@ public partial class MainWindow
     }
 
     private DriveJob driveJob;
-    private List<QuickAction> quickActions = new();
-    private List<QuickAction> startMenuApps;
+    private List<PcQuickAction> quickActions = new();
+    private List<PcQuickAction> startMenuApps;
     private ListBox appsList;
     private WrapPanel quickActionsPanel;
 
-    private sealed record AppEntry(QuickAction App)
+    private sealed record AppEntry(PcQuickAction App)
     {
         public override string ToString() => App.Name;
     }
@@ -139,7 +139,7 @@ public partial class MainWindow
 
     // ───────────────────────────────────────────── uygulama başlatma
 
-    private bool StartLaunchJob(Vehicle vehicle, QuickAction app)
+    private bool StartLaunchJob(Vehicle vehicle, PcQuickAction app)
     {
         string target = (app?.Target ?? "").Trim();
         bool web = PcLaunchRules.IsWebUrl(target);
@@ -177,7 +177,7 @@ public partial class MainWindow
     private void SaveQuickActions()
     {
         quickActions = PcLaunchRules.Clean(quickActions, Directory.Exists);
-        settings.Current.QuickActions = quickActions.Select(a => new QuickAction { Name = a.Name, Target = a.Target }).ToList();
+        settings.Current.QuickActions = quickActions.Select(a => new PcQuickAction { Name = a.Name, Target = a.Target }).ToList();
         settings.Save();
         RefreshQuickActionsPanel();
     }
@@ -190,16 +190,16 @@ public partial class MainWindow
             ShowToast(Loc.T("msg.quick_full", PcLaunchRules.MaxQuickActions));
             return;
         }
-        quickActions.Add(new QuickAction { Name = name, Target = target });
+        quickActions.Add(new PcQuickAction { Name = name, Target = target });
         SaveQuickActions();
         ShowToast(Loc.T("msg.quick_added", name));
     }
 
     // ───────────────────────────────────────────── Başlat menüsü
 
-    private List<QuickAction> LoadStartMenuApps()
+    private List<PcQuickAction> LoadStartMenuApps()
     {
-        var found = new Dictionary<string, QuickAction>(StringComparer.OrdinalIgnoreCase);
+        var found = new Dictionary<string, PcQuickAction>(StringComparer.OrdinalIgnoreCase);
         string[] roots =
         {
             Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu),
@@ -215,7 +215,7 @@ public partial class MainWindow
                     if (ext != ".lnk" && ext != ".url" && ext != ".appref-ms") continue;
                     if (!PcLaunchRules.IsListedShortcut(file)) continue;
                     string name = Path.GetFileNameWithoutExtension(file);
-                    found.TryAdd(name, new QuickAction { Name = name, Target = file });
+                    found.TryAdd(name, new PcQuickAction { Name = name, Target = file });
                     if (found.Count >= 600) break;
                 }
             }
@@ -276,7 +276,7 @@ public partial class MainWindow
         void OpenWeb()
         {
             string url = PcLaunchRules.SearchUrl(web.Text);
-            if (url.Length > 0) StartLaunchJob(SelectedMenuVehicle(), new QuickAction { Name = web.Text.Trim(), Target = url });
+            if (url.Length > 0) StartLaunchJob(SelectedMenuVehicle(), new PcQuickAction { Name = web.Text.Trim(), Target = url });
         }
         web.KeyDown += (s, e) => { if (e.Key == System.Windows.Input.Key.Enter) OpenWeb(); };
         webButtons.Children.Add(MenuButton("apps.web_go", (s, e) => OpenWeb()));

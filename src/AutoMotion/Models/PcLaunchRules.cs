@@ -6,7 +6,7 @@ using System.Linq;
 namespace AutoMotion.Models;
 
 /// <summary>Kullanıcının kaydettiği hızlı eylem: bir uygulama kısayolu, klasör ya da web adresi.</summary>
-public sealed class QuickAction
+public sealed class PcQuickAction
 {
     public string Name { get; set; } = "";
     public string Target { get; set; } = "";
@@ -56,14 +56,14 @@ public static class PcLaunchRules
     }
 
     /// <summary>Boş, yinelenen ve uygun olmayan hızlı eylemleri atar, sayıyı sınırlar.</summary>
-    public static List<QuickAction> Clean(IEnumerable<QuickAction> actions, Func<string, bool> isDirectory = null)
+    public static List<PcQuickAction> Clean(IEnumerable<PcQuickAction> actions, Func<string, bool> isDirectory = null)
     {
-        var result = new List<QuickAction>();
-        foreach (var a in actions ?? Enumerable.Empty<QuickAction>())
+        var result = new List<PcQuickAction>();
+        foreach (var a in actions ?? Enumerable.Empty<PcQuickAction>())
         {
             if (a == null || string.IsNullOrWhiteSpace(a.Name) || !IsAllowedTarget(a.Target, isDirectory)) continue;
             if (result.Any(r => string.Equals(r.Target, a.Target.Trim(), StringComparison.OrdinalIgnoreCase))) continue;
-            result.Add(new QuickAction { Name = a.Name.Trim(), Target = a.Target.Trim() });
+            result.Add(new PcQuickAction { Name = a.Name.Trim(), Target = a.Target.Trim() });
             if (result.Count >= MaxQuickActions) break;
         }
         return result;

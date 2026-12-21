@@ -115,7 +115,7 @@ namespace AutoMotion.Services
         public List<string> WindowPlayProtectedApps { get; set; } = new();
 
         /// <summary>Kullanıcının kaydettiği hızlı eylemler (uygulama kısayolu, klasör ya da web adresi).</summary>
-        public List<AutoMotion.Models.QuickAction> QuickActions { get; set; } = new();
+        public List<AutoMotion.Models.PcQuickAction> QuickActions { get; set; } = new();
 
         /// <summary>Arayüz düzeni: "dock" (Akıllı Dock, varsayılan) ya da "classic" (bkz. UiLayoutRules).</summary>
         public string UiLayout { get; set; } = "dock";

@@ -24,10 +24,10 @@ public class PcLaunchRulesTests
 
         var cleaned = PcLaunchRules.Clean(new[]
         {
-            new QuickAction { Name = "Site", Target = "https://example.com" },
-            new QuickAction { Name = "Again", Target = "https://EXAMPLE.com" },
-            new QuickAction { Name = "Bad", Target = "cmd.exe /c x" },
-            new QuickAction { Name = "", Target = "https://a.com" },
+            new PcQuickAction { Name = "Site", Target = "https://example.com" },
+            new PcQuickAction { Name = "Again", Target = "https://EXAMPLE.com" },
+            new PcQuickAction { Name = "Bad", Target = "cmd.exe /c x" },
+            new PcQuickAction { Name = "", Target = "https://a.com" },
         });
         Assert.Single(cleaned);
     }
