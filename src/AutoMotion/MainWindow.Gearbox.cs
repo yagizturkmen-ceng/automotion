@@ -249,6 +249,8 @@ namespace AutoMotion
             var d = vehicle.Drive;
             HeatPanel.Visibility = vehicle.HasEngine && d.Cylinders > 0 ? Visibility.Visible : Visibility.Collapsed;
             heatShown = -1;
+            HeatBar.Minimum = 50;
+            HeatBar.Maximum = vehicle.Heat.Max;
             string unitKey;
             double major, labelEvery, labelDiv;
 
@@ -343,9 +345,10 @@ namespace AutoMotion
             heatShown = t;
             HeatBar.Value = Math.Clamp(t, HeatBar.Minimum, HeatBar.Maximum);
             HeatTxt.Text = t.ToString(CultureInfo.InvariantCulture) + "°C";
-            var brush = t >= EngineHeat.Warning ? HeatHotBrush : t >= 100 ? HeatWarmBrush : HeatOkBrush;
-            HeatBar.Foreground = brush;
-            HeatTxt.Foreground = t >= EngineHeat.Warning ? HeatHotBrush : (Brush)FindResource("UiTextBrush");
+            var p = vehicle.Heat;
+            bool hot = t >= p.Warning;
+            HeatBar.Foreground = hot ? HeatHotBrush : t >= p.Normal + (p.Warning - p.Normal) / 2 ? HeatWarmBrush : HeatOkBrush;
+            HeatTxt.Foreground = hot ? HeatHotBrush : (Brush)FindResource("UiTextBrush");
         }
 
         private void UpdateTachometer(Vehicle vehicle, double dt)

@@ -66,6 +66,7 @@ namespace AutoMotion.Models
 
         /// <summary>Motor harareti (°C), bkz. EngineHeat. Yalnız sürülen motorlu araçta değişir.</summary>
         public double EngineTempC { get; private set; } = EngineHeat.Cold;
+        public HeatProfile Heat => EngineHeat.For(Type);
 
         private double SpeedKmhNow => Math.Sqrt(VelocityX * VelocityX + VelocityY * VelocityY) * SpeedDisplayScale;
 
@@ -151,7 +152,7 @@ namespace AutoMotion.Models
             if (Math.Abs(target - EngineRpm) < range * 0.001) EngineRpm = target;
             EngineLoad += (load - EngineLoad) * LerpK(0.15, dt);
             if (HasEngine && Drive.Cylinders > 0)
-                EngineTempC = EngineHeat.Step(EngineTempC, target > 0 ? RpmFraction : 0, IsDriven ? EngineLoad : 0,
+                EngineTempC = EngineHeat.Step(Heat, EngineTempC, target > 0 ? RpmFraction : 0, IsDriven ? EngineLoad : 0,
                     IsDriven && IsOnSideWall, speedKmh, dt);
         }
 
@@ -279,7 +280,7 @@ namespace AutoMotion.Models
                          * Drivetrain.LugFactor(drive, speedKmh, Gear, EffectiveRangeHigh)
                          * Math.Max(0.05, 1.0 - aero * aero);
             }
-            double appliedAccel = gearAccel * torque * EngineHeat.PowerFactor(EngineTempC);
+            double appliedAccel = gearAccel * torque * EngineHeat.PowerFactor(Heat, EngineTempC);
 
             steerLean = 0;
             if (Type == "helicopter" || IsFlying)

@@ -603,8 +603,8 @@
                     </Canvas>
                 </Border>
 
-                <!-- Hararet göstergesi: motor zorlanınca (yüksek devir, duvar tırmanma) ısınır; 110 °C'de
-                     kırmızıya döner, 115 °C üstünde motor gücü düşer (bkz. EngineHeat). -->
+                <!-- Hararet göstergesi: motor zorlanınca (yüksek devir, duvar tırmanma) ısınır; uyarı derecesinde
+                     kırmızıya döner, üst sınıra yaklaşınca motor gücü düşer; değerler araç türüne göre (bkz. EngineHeat). -->
                 <Grid Name="HeatPanel" Width="152" Margin="0,0,0,8" HorizontalAlignment="Center" Visibility="Collapsed">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
