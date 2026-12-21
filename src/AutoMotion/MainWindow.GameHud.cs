@@ -69,6 +69,18 @@ namespace AutoMotion
             PlayUiClick();
         }
 
+        private void FacingFlipBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var v = drivenVehicle ?? selectedVehicle;
+            if (v == null)
+            {
+                ShowToast(Loc.T("msg.facing_needs_vehicle"));
+                return;
+            }
+            v.FacingLeft = !v.FacingLeft;
+            PlayUiClick();
+        }
+
         /// <summary>Üst çubukta fare tekerleği yatay kaydırır (çubuk taşmıyorsa olay olduğu gibi geçer).</summary>
         private void TopBarScroll_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
         {

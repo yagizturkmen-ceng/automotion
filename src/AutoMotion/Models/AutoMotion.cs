@@ -1132,7 +1132,12 @@ namespace AutoMotion.Models
 
                 // Görselin yönü - küçük titremeyi önlemek için belirgin bir eşik kullanılır.
                 // Zeminde/tavanda yatay hıza, duvarda ise dikey hıza (tırmanma yönüne) göre belirlenir.
-                if (EdgeSide == 0 || EdgeSide == 2)
+                // Sürülen araç zeminde yönünü korur: geri viteste tersine dönmeden geri gider,
+                // yönü yalnızca üst çubuktaki yön düğmesi değiştirir.
+                if (DriveFacingLocked)
+                {
+                }
+                else if (EdgeSide == 0 || EdgeSide == 2)
                 {
                     if (VelocityX > 0.3) FacingLeft = false;
                     else if (VelocityX < -0.3) FacingLeft = true;

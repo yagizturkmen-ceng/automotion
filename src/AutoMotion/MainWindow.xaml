@@ -123,6 +123,8 @@
                                   Style="{StaticResource BeytriumScrollViewer}" PreviewMouseWheel="TopBarScroll_PreviewMouseWheel">
                     <StackPanel Name="TopBarContent" Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="🚗" FontSize="15" VerticalAlignment="Center" Margin="8,0,6,0" IsHitTestVisible="False"/>
+                    <!-- Sürülen (yoksa seçili) aracın baktığı yönü çevirir (bkz. MainWindow.GameHud.cs). -->
+                    <Button Name="FacingFlipBtn" Content="⇄" Click="FacingFlipBtn_Click" Style="{StaticResource IconButton}" Width="26" Margin="0,0,6,0" ToolTip="{loc:Translate ui.arac_yonunu_cevir}" AutomationProperties.Name="{loc:Translate ui.arac_yonunu_cevir}"/>
 
                     <!-- Akıllı Dock: en sık kullanılan bölümler yazılı düğmelerle burada. Bir bölüme basınca
                          tek panel o sekmede açılır, aynı düğmeye yeniden basınca kapanır. Klasik düzende
