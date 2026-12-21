@@ -63,11 +63,62 @@ namespace AutoMotion
         /// </summary>
         private void InitializeTrayIcon()
         {
-            var menu = new System.Windows.Forms.ContextMenuStrip();
+            var menu = new System.Windows.Forms.ContextMenuStrip
+            {
+                Renderer = new TrayMenuRenderer(),
+                ShowCheckMargin = true,
+                ShowImageMargin = false,
+                Padding = new System.Windows.Forms.Padding(0, 4, 0, 4),
+            };
+            menu.Font = new System.Drawing.Font("Segoe UI", 9.5f);
+
+            // Başlık satırı: tıklanmaz, menünün kime ait olduğunu sarıyla gösterir.
+            var headerItem = new System.Windows.Forms.ToolStripMenuItem("AutoMotion")
+            {
+                Enabled = false,
+                Tag = "header",
+                Font = new System.Drawing.Font("Segoe UI", 10f, System.Drawing.FontStyle.Bold),
+            };
+            menu.Items.Add(headerItem);
+            menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
+
             var showHideItem = menu.Items.Add("", null, (s, e) => ToggleWindowVisibility());
             var addVehicleItem = menu.Items.Add("", null, (s, e) => { ShowWindowFromTray(); AddVehicleBtn_Click(null, null); });
             var showFileItem = menu.Items.Add(Loc.T("tray.show_file"), null, (s, e) => ShowFileForPet());
             menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
+
+            // Görünüm: tam arayüz ile "sadece araçlar" arasında tek tıkla geçiş. Pencere tepsiye
+            // gizlenmişse önce görünür yapılır, yoksa seçim ekranda hiçbir şey değiştirmezdi.
+            var fullUiItem = new System.Windows.Forms.ToolStripMenuItem();
+            fullUiItem.Click += (s, e) => { ShowWindowFromTray(); SetAllUiHidden(false); PlayUiClick(); };
+            var vehiclesOnlyItem = new System.Windows.Forms.ToolStripMenuItem();
+            vehiclesOnlyItem.Click += (s, e) => { ShowWindowFromTray(); SetAllUiHidden(true); PlayUiClick(); };
+            menu.Items.Add(fullUiItem);
+            menu.Items.Add(vehiclesOnlyItem);
+
+            // Masaüstü modu: paneldeki onay kutusuyla aynı yolu izler (ayar kaydı ve bildirim dahil).
+            var desktopModeItem = new System.Windows.Forms.ToolStripMenuItem();
+            desktopModeItem.Click += (s, e) =>
+            {
+                DesktopModeCheckBox.IsChecked = !desktopModeEnabled;
+                DesktopModeCheckBox_Click(null, null);
+            };
+            menu.Items.Add(desktopModeItem);
+
+            // Arayüz düzeni: paneldeki açılır listenin öğesini seçer; kayıt ve uygulama
+            // UiLayoutCombo_SelectionChanged içinde olduğu gibi yapılır.
+            var layoutItem = new System.Windows.Forms.ToolStripMenuItem();
+            foreach (var key in new[] { UiLayoutRules.SmartDockKey, UiLayoutRules.ControlCenterKey, UiLayoutRules.EdgeDrawerKey, UiLayoutRules.ClassicKey })
+            {
+                var entry = new System.Windows.Forms.ToolStripMenuItem { Tag = key };
+                entry.Click += (s, e) =>
+                {
+                    foreach (var item in UiLayoutCombo.Items)
+                        if (item is ComboBoxItem combo && combo.Tag as string == key) UiLayoutCombo.SelectedItem = combo;
+                };
+                layoutItem.DropDownItems.Add(entry);
+            }
+            menu.Items.Add(layoutItem);
 
             // Dil seçimi: WinForms tepsi menüsü XAML bağlaması kullanamadığından metinler
             // LanguageChanged olayında elle tazelenir (bkz. RefreshTrayMenuTexts).
@@ -94,11 +145,22 @@ namespace AutoMotion
             menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
             var exitItem = menu.Items.Add("", null, (s, e) => ExitApplication("tepsi menüsü"));
 
+            // Alt menüler de aynı koyu görünümü alsın.
+            foreach (var sub in new[] { layoutItem, languageItem })
+                sub.DropDown.Renderer = menu.Renderer;
+
             // Tepsi menüsü metinleri dil değişiminde tazelenir.
             void RefreshTrayMenuTexts()
             {
                 showHideItem.Text = Loc.T("tray.show_hide");
                 addVehicleItem.Text = Loc.T("tray.add_vehicle");
+                showFileItem.Text = Loc.T("tray.show_file");
+                fullUiItem.Text = Loc.T("tray.full_ui");
+                vehiclesOnlyItem.Text = Loc.T("tray.vehicles_only");
+                desktopModeItem.Text = Loc.T("ui.masaustu_modu");
+                layoutItem.Text = Loc.T("ui.arayuz_duzeni");
+                foreach (System.Windows.Forms.ToolStripMenuItem entry in layoutItem.DropDownItems)
+                    entry.Text = Loc.T(TrayLayoutLabelKey((string)entry.Tag));
                 languageItem.Text = Loc.T("tray.language");
                 startWithWindowsItem.Text = Loc.T("tray.start_with_windows");
                 exitItem.Text = Loc.T("tray.exit");
@@ -106,6 +168,19 @@ namespace AutoMotion
                 foreach (System.Windows.Forms.ToolStripMenuItem entry in languageItem.DropDownItems)
                     entry.Checked = (string)entry.Tag == Loc.Instance.Language;
             }
+
+            // İşaretler menü her açıldığında güncel duruma göre konur: mod G tuşuyla, düzen panelden
+            // değişmiş olabilir.
+            menu.Opening += (s, e) =>
+            {
+                fullUiItem.Checked = !allUIHidden;
+                vehiclesOnlyItem.Checked = allUIHidden;
+                desktopModeItem.Checked = desktopModeEnabled;
+                string currentLayout = UiLayoutRules.ToKey(uiLayout);
+                foreach (System.Windows.Forms.ToolStripMenuItem entry in layoutItem.DropDownItems)
+                    entry.Checked = (string)entry.Tag == currentLayout;
+                startWithWindowsItem.Checked = IsStartWithWindowsEnabled();
+            };
 
             RefreshTrayMenuTexts();
             Loc.Instance.LanguageChanged += (s, e) => RefreshTrayMenuTexts();
@@ -139,6 +214,14 @@ namespace AutoMotion
             };
             trayIcon.DoubleClick += (s, e) => ToggleWindowVisibility();
         }
+
+        private static string TrayLayoutLabelKey(string key) => key switch
+        {
+            UiLayoutRules.SmartDockKey => "ui.duzen_akilli_dock",
+            UiLayoutRules.ControlCenterKey => "ui.duzen_kontrol_merkezi",
+            UiLayoutRules.EdgeDrawerKey => "ui.duzen_kenar_cekmecesi",
+            _ => "ui.duzen_klasik",
+        };
 
         private void ToggleWindowVisibility()
         {
