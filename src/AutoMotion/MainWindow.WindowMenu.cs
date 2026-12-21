@@ -13,7 +13,7 @@ using AutoMotion.Services;
 namespace AutoMotion;
 
 /// <summary>
-/// Pencere menüsü: açık pencereler, hangi aracın gideceği, eylem düğmeleri, kendi kendine modu
+/// Bilgisayar merkezi (eski Pencere menüsü): açık pencereler, hangi aracın gideceği, eylem düğmeleri, kendi kendine modu
 /// ve dokunulmayacak uygulamalar. Ayrı bir pencere olduğu için tıklama geçirgenliğinden etkilenmez.
 /// </summary>
 public partial class MainWindow
@@ -35,6 +35,8 @@ public partial class MainWindow
     private readonly List<Button> windowMenuActionButtons = new();
     private readonly List<Button> windowMenuModeButtons = new();
     private Vehicle windowMenuPreferred;
+    private TabControl windowMenuTabs;
+    private int windowMenuStartTab;
 
     private void WindowMenuBtn_Click(object sender, RoutedEventArgs e) => OpenWindowMenu(null);
 
@@ -42,13 +44,15 @@ public partial class MainWindow
     /// Diğer paneller gibi: çerçevesiz, kalın siyah kenarlı ve gölgeli kutu, piksel yazı tipi ve
     /// temanın renkleri (DynamicResource olduğu için palet değişince menü de değişir).
     /// </summary>
-    private void OpenWindowMenu(Vehicle preferred)
+    private void OpenWindowMenu(Vehicle preferred, int tab = 0)
     {
         PlayUiClick();
         windowMenuPreferred = preferred;
+        windowMenuStartTab = tab;
         if (windowMenu != null)
         {
             RefreshWindowMenu();
+            if (windowMenuTabs != null) windowMenuTabs.SelectedIndex = Math.Clamp(tab, 0, windowMenuTabs.Items.Count - 1);
             windowMenu.Activate();
             return;
         }
@@ -67,7 +71,7 @@ public partial class MainWindow
         var grip = new TextBlock { Text = "⠿", FontSize = 10, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
         grip.SetResourceReference(TextBlock.ForegroundProperty, "UiHighlightBrush");
         header.Children.Add(grip);
-        var title = new TextBlock { Text = Loc.T("winmenu.title").ToUpperInvariant(), FontSize = 8, FontWeight = FontWeights.Bold, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
+        var title = new TextBlock { Text = Loc.T("winmenu.title"), FontSize = 8, FontWeight = FontWeights.Bold, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
         title.SetResourceReference(TextBlock.FontFamilyProperty, "PixelFont");
         header.Children.Add(title);
         header.MouseLeftButtonDown += (s, e) => { try { windowMenu?.DragMove(); } catch (InvalidOperationException) { } };
@@ -102,7 +106,8 @@ public partial class MainWindow
         }
         body.Children.Add(actions);
 
-        body.Children.Add(MenuHeader("winmenu.auto"));
+        var autoBody = new StackPanel();
+        autoBody.Children.Add(MenuHeader("winmenu.auto"));
         var modes = new WrapPanel();
         windowMenuModeButtons.Clear();
         foreach (WindowPlayMode m in Enum.GetValues<WindowPlayMode>())
@@ -118,19 +123,19 @@ public partial class MainWindow
             windowMenuModeButtons.Add(b);
             modes.Children.Add(b);
         }
-        body.Children.Add(modes);
+        autoBody.Children.Add(modes);
         UpdateWindowModeButtons();
 
-        body.Children.Add(MenuNote("winmenu.auto_actions"));
+        autoBody.Children.Add(MenuNote("winmenu.auto_actions"));
         var autoBoxes = new WrapPanel { Margin = new Thickness(0, 0, 0, 4) };
         AddAutoBox(autoBoxes, "winaction.close", WindowAction.Close);
         AddAutoBox(autoBoxes, "winaction.minimize", WindowAction.Minimize);
         AddAutoBox(autoBoxes, "winaction.maximize", WindowAction.Maximize);
         AddAutoBox(autoBoxes, "winmenu.snap_group", WindowAction.SnapLeft, WindowAction.SnapRight);
         AddAutoBox(autoBoxes, "winaction.nudge", WindowAction.Nudge);
-        body.Children.Add(autoBoxes);
+        autoBody.Children.Add(autoBoxes);
 
-        body.Children.Add(MenuHeader("winmenu.protected"));
+        autoBody.Children.Add(MenuHeader("winmenu.protected"));
         var protectedBox = new TextBox { Text = string.Join(", ", windowPlayProtected), FontSize = 9, Margin = new Thickness(0, 0, 0, 6) };
         if (TryFindResource("ModernTextBox") is Style tbStyle) protectedBox.Style = tbStyle;
         protectedBox.LostFocus += (s, e) =>
@@ -139,8 +144,8 @@ public partial class MainWindow
                 .Select(WindowButtonRules.Normalize).Where(n => n.Length > 0).Distinct().ToList();
             SaveWindowPlayPreferences();
         };
-        body.Children.Add(protectedBox);
-        body.Children.Add(MenuButton("winmenu.protect_selected", (s, e) =>
+        autoBody.Children.Add(protectedBox);
+        autoBody.Children.Add(MenuButton("winmenu.protect_selected", (s, e) =>
         {
             if (windowMenuList.SelectedItem is not WindowEntry entry || string.IsNullOrEmpty(entry.App)) return;
             string name = WindowButtonRules.Normalize(entry.App);
@@ -149,11 +154,14 @@ public partial class MainWindow
             SaveWindowPlayPreferences();
             RefreshWindowMenu();
         }));
-        body.Children.Add(MenuNote("winmenu.safety_note"));
+        autoBody.Children.Add(MenuNote("winmenu.safety_note"));
 
-        var scroll = new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxHeight = SystemParameters.WorkArea.Height - 120 };
-        if (TryFindResource("BeytriumScrollViewer") is Style svStyle) scroll.Style = svStyle;
-        root.Children.Add(scroll);
+        windowMenuTabs = new TabControl();
+        if (TryFindResource("BeytriumTabControl") is Style tabsStyle) windowMenuTabs.Style = tabsStyle;
+        windowMenuTabs.Items.Add(MenuTab("winmenu.tab_windows", body));
+        windowMenuTabs.Items.Add(MenuTab("winmenu.tab_auto", autoBody));
+        windowMenuTabs.SelectedIndex = Math.Clamp(windowMenuStartTab, 0, windowMenuTabs.Items.Count - 1);
+        root.Children.Add(windowMenuTabs);
 
         var panel = new Border { Child = root, Padding = new Thickness(15), Margin = new Thickness(0, 0, 10, 10) };
         if (TryFindResource("TabbedPanel") is Style panelStyle) panel.Style = panelStyle;
@@ -179,9 +187,19 @@ public partial class MainWindow
             Topmost = true,
         };
         windowMenu.KeyDown += (s, e) => { if (e.Key == System.Windows.Input.Key.Escape) windowMenu?.Close(); };
-        windowMenu.Closed += (s, e) => { windowMenu = null; windowMenuList = null; windowMenuVehicle = null; };
+        windowMenu.Closed += (s, e) => { windowMenu = null; windowMenuList = null; windowMenuVehicle = null; windowMenuTabs = null; };
         RefreshWindowMenu();
         windowMenu.Show();
+    }
+
+    /// <summary>Panellerdeki sekmelerle aynı biçimde bir sekme; içerik kaydırılabilir.</summary>
+    private TabItem MenuTab(string key, UIElement content)
+    {
+        var scroll = new ScrollViewer { Content = content, Padding = new Thickness(10), VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxHeight = SystemParameters.WorkArea.Height - 160 };
+        if (TryFindResource("BeytriumScrollViewer") is Style svStyle) scroll.Style = svStyle;
+        var tab = new TabItem { Header = Loc.T(key), Content = scroll };
+        if (TryFindResource("BeytriumTabItem") is Style tabStyle) tab.Style = tabStyle;
+        return tab;
     }
 
     private static void AutomationPropertiesName(DependencyObject element, string name) =>
