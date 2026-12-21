@@ -73,9 +73,12 @@ namespace AutoMotion.Models
         /// <summary>Otomatik mod açıkken şanzımanın istediği vites; değişim gerekmiyorsa null.</summary>
         public int? AutoShiftRequest()
         {
-            if (!AutoShift || !IsDriven || GearShiftCooldown > 0 || Gear < 1) return null;
+            if (!AutoShift || !IsDriven || GearShiftCooldown > 0 || Gear == 0) return null;
+            // Otomatikte durmuş araçta geri tuşuna basılırsa R, R'deyken ileri tuşuna basılırsa D1 takılır.
+            bool stopped = SpeedKmhNow < 3;
+            if (Gear == -1) return stopped && ThrottleInput > 0.3 ? 1 : null;
+            if (stopped && ThrottleInput < -0.3 && Drive.HasReverse) return -1;
             int g = Drivetrain.AutoShiftTarget(Drive, SpeedKmhNow, Math.Max(0, ThrottleInput), Gear, EffectiveRangeHigh);
-            if (IsOnSideWall) g = Math.Min(g, WallClimbGear); // duvarda tırmanma vitesinin üstüne çıkmaz
             return g != Gear ? g : null;
         }
 
@@ -188,12 +191,17 @@ namespace AutoMotion.Models
         /// <summary>Sürülen araç sol ya da sağ duvarda mı (gövde dik duruyor).</summary>
         public bool IsOnSideWall => EdgeSide == -1 || EdgeSide == 1;
 
-        /// <summary>Duvara tırmanırken aracın inebileceği en yüksek vites. Düşük devirde torku güçlü
-        /// olan dizel motorlar 2. viteste tırmanabilir, diğerleri 1. vitese düşer.</summary>
-        public int WallClimbGear => Math.Min(Math.Max(1, TopGear), Drive.IsDiesel ? 2 : 1);
+        /// <summary>Duvarda ya da tavanda ileri gazın yönü (duvarda -1 yukarı, tavanda -1 sola).
+        /// Kenar değişince aracın gittiği yöne göre ayarlanır; böylece köşelerde gaz aracı geri
+        /// itmez ve araç ekranın bütün kenarlarında dolaşabilir.</summary>
+        public int EdgeForward { get; set; } = -1;
 
-        /// <summary>Duvarda gazın tırmanmaya dönen payı. Kütle arttıkça güç ayrıca azalır.</summary>
-        private const double WallClimbPower = 0.45;
+        /// <summary>Son sürüş girdisinin ileri/geri yönü (gaz x vites yönü).</summary>
+        public double LastDrivePush { get; private set; }
+
+        /// <summary>Yan kenarlarda gazın tırmanmaya dönen payı: çekiş belirgin biçimde azalır, vites
+        /// değişmez. Kütle arttıkça güç ayrıca azalır.</summary>
+        public const double WallClimbPower = 0.25;
 
         /// <summary>Duvarda en düşük tırmanma ivmesi: aşağı çeken payın (yerçekimi 0.4 x DrivenWallSlide) 1,5 katı.</summary>
         public const double WallMinClimb = 0.4 * DrivenWallSlide * 1.5;
@@ -212,6 +220,9 @@ namespace AutoMotion.Models
         /// sol/sağ - helikopter/uçuş modunda dikey kontrol) girdisini geçerli vitese göre
         /// ölçeklenmiş ivme/tepe hız ile doğrudan hıza uygular (1:1 kontrol hissi).
         /// </summary>
+        /// <summary>Sürülen araç zemindeyken yönü hıza göre değişmez; gaz, aracın baktığı yöne itilir.</summary>
+        public bool DriveFacingLocked => IsDriven && EdgeSide == 0 && !IsFlying && Type != "helicopter";
+
         public void ApplyDriveInput(double throttle, double strafe, double dt = 1.0)
         {
             if (dt <= 0) dt = 1.0;
@@ -220,7 +231,9 @@ namespace AutoMotion.Models
             var drive = Drive;
             double gearAccel = Acceleration * Drivetrain.AccelMultiplier(drive, Gear, EffectiveRangeHigh) * drive.AccelScale;
             double gearMaxSpeed = CurrentGearMaxSpeed;
-            double dirSign = Gear == -1 ? -1.0 : 1.0; // R vitesi girdiyi ters çevirir
+            // Elle R vitesi girdiyi ters çevirir; otomatikte geri tuşu R'de de geri götürür.
+            double dirSign = Gear == -1 && !AutoShift ? -1.0 : 1.0;
+            LastDrivePush = throttle * dirSign;
 
             // Dorse/ekipman takılıyken (kamyon/traktör) ek yük ivmeyi belirgin düşürür - gerçek bir
             // çekicinin yüklü dorseyle çok daha ağır kalkması gibi. Kargo cezasıyla (EffectiveAcceleration)
@@ -275,13 +288,14 @@ namespace AutoMotion.Models
                 // Her araç yavaş da olsa tırmanabilsin: güç, duvar boyunca aşağı çeken yerçekiminden
                 // biraz fazla kalacak kadar alttan sınırlanır.
                 double climb = Math.Max(appliedAccel * WallClimbPower / Math.Sqrt(Math.Max(1.0, Mass)), WallMinClimb);
-                VelocityY -= throttle * climb * dirSign * dt;
+                // İleri gaz aracı duvarda girdiği yönde ilerletmeyi sürdürür (EdgeForward).
+                VelocityY += throttle * dirSign * EdgeForward * climb * dt;
             }
             else
             {
                 // Gidilen yönün tersine basılırsa motor değil fren çalışır: fren gücü motordan
                 // bağımsızdır, böylece yavaş hızlanan araç yine de kısa mesafede durur.
-                double push = throttle * dirSign;
+                double push = throttle * dirSign * (EdgeSide == 2 ? EdgeForward : DriveFacingLocked && FacingLeft ? -1.0 : 1.0);
                 if (push * VelocityX < 0)
                 {
                     double brake = drive.BrakeKmhPerSec / SpeedDisplayScale / 60.0;

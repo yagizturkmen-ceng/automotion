@@ -28,6 +28,20 @@ namespace AutoMotion
         private DateTime lastUserActivity = DateTime.Now;
         private DateTime lastIdleFrameAt = DateTime.MinValue;
 
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        private struct LASTINPUTINFO { public uint cbSize; public uint dwTime; }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool GetLastInputInfo(ref LASTINPUTINFO info);
+
+        /// <summary>Sistemdeki son klavye/fare girdisinden bu yana geçen süre (ms); okunamazsa 0.</summary>
+        private static long SystemIdleMilliseconds()
+        {
+            var info = new LASTINPUTINFO { cbSize = (uint)System.Runtime.InteropServices.Marshal.SizeOf<LASTINPUTINFO>() };
+            if (!GetLastInputInfo(ref info)) return 0;
+            return unchecked((uint)Environment.TickCount - info.dwTime);
+        }
+
         /// <summary>Boşta Modu: kullanıcı uzun süre (5dk+) fare/klavye ile etkileşime girmediyse ve
         /// sürüş modunda değilse kare hızı ~15 FPS'e düşürülerek CPU/pil tüketimi azaltılır - masaüstü
         /// pet uygulamalarında sektör standardı bir davranıştır (VPet'in gece/boşta performans modu gibi).
@@ -36,7 +50,11 @@ namespace AutoMotion
         /// aradaki kareler basitçe atlanıyor.</summary>
         private bool ShouldSkipIdleFrame()
         {
-            bool idle = drivenVehicle == null && (DateTime.Now - lastUserActivity).TotalMinutes > 5;
+            // Boşta sayılmak için yalnız bu pencere değil, TÜM sistemde 5 dakika girdi olmamalı.
+            // Eskiden yalnız bu penceredeki girdiye bakılıyordu: kullanıcı başka bir uygulamada
+            // çalışırken 5 dakika sonra döngü 15 FPS'e düşüyor, hareket eden araçlar titriyordu.
+            bool idle = drivenVehicle == null && (DateTime.Now - lastUserActivity).TotalMinutes > 5
+                        && SystemIdleMilliseconds() > 5 * 60 * 1000;
             if (!idle) return false;
 
             if ((DateTime.UtcNow - lastIdleFrameAt).TotalMilliseconds < 66) return true;
@@ -123,6 +141,22 @@ namespace AutoMotion
         /// hızlı hareket eden araç. Ses şiddeti o aracın hızına bağlı olduğundan, filo yavaşlayınca
         /// ses kendiliğinden kısılır; hiçbir şey hareket etmiyorsa tamamen susar.
         /// </summary>
+        private long lastReverseBeepMs;
+
+        /// <summary>Ticari araç ve ambulans geri vitesteyken saniyede bir bip çalar.</summary>
+        private void UpdateReverseBeeper()
+        {
+            if (drivenVehicle.Gear != -1 || !drivenVehicle.HasReverseBeeper)
+            {
+                lastReverseBeepMs = 0;
+                return;
+            }
+            long now = Environment.TickCount64;
+            if (now - lastReverseBeepMs < 1000) return;
+            lastReverseBeepMs = now;
+            soundEngine.PlayReverseBeep();
+        }
+
         private void UpdateEngineAudio()
         {
             // Sürülen araç her zaman önceliklidir: oyuncu onu kontrol ediyor, sesi de o vermeli.
@@ -132,6 +166,7 @@ namespace AutoMotion
                 // N'de gaza basınca motor boşta bağırır, debriyaj anında kısa bir düşüş duyulur.
                 double load = drivenVehicle.EngineLoad;
                 soundEngine.UpdateEngine(drivenVehicle.Type, drivenVehicle.EngineRpm, load, 0.6 + load * 0.4);
+                UpdateReverseBeeper();
                 return;
             }
 
@@ -303,10 +338,6 @@ namespace AutoMotion
                 double throttleK = pressingHarder ? 0.08 : 0.2;
                 smoothedThrottle += (vertical - smoothedThrottle) * (1 - Math.Pow(1 - throttleK, inputDt));
                 smoothedSteerInput += (horizontal - smoothedSteerInput) * (1 - Math.Pow(1 - 0.26, inputDt));
-
-                // Duvara tırmanırken araç torkuna göre 1. ya da 2. vitese düşer.
-                if (drivenVehicle.IsOnSideWall && drivenVehicle.Gear > drivenVehicle.WallClimbGear)
-                    SetGear(drivenVehicle.WallClimbGear);
 
                 drivenVehicle.ApplyDriveInput(smoothedThrottle, smoothedSteerInput, inputDt);
                 if (drivenVehicle.AutoShiftRequest() is int autoGear) SetGear(autoGear);

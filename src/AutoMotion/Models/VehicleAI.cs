@@ -12,6 +12,9 @@ namespace AutoMotion.Models
         // ------------------------------------------------------------------ yol olayları
         /// <summary>Siren takılı araçlar (ambulans, itfaiye, polis).</summary>
         public bool HasSiren => Brand is "ambulance" or "firetruck" or "police";
+        /// <summary>Geri vites uyarı sesi olan araçlar: ticari araçlar (kamyon, itfaiye, vinç, otobüs,
+        /// traktör, kepçe, pikap) ve ambulans.</summary>
+        public bool HasReverseBeeper => Type is "truck" or "bus" or "tractor" || Brand is "ambulance" or "pickup";
         /// <summary>Siren açık: araç hızlanır, önündeki araçlar yavaşlayıp yol verir.</summary>
         public bool SirenOn { get; set; }
         private double sirenTimer = 600 + Random.Shared.Next(1200);
@@ -124,7 +127,7 @@ namespace AutoMotion.Models
         public bool FreeRoamPath { get; set; }
         private double roamCanvasWidth = 1200;
         private double roamCanvasHeight = 800;
-        private void UpdateAI(List<Vehicle> otherVehicles, double dt)
+        private void UpdateAI(List<Vehicle> otherVehicles, List<Obstacle> obstacles, double dt)
         {
             IsBraking = false;
             UpdateRoadEvents(dt);
@@ -272,11 +275,92 @@ namespace AutoMotion.Models
                     edgeDecisionMade = false;
                 }
 
-                // Takip mesafesi kaldırıldı: araçlar birbirini beklemeden içinden geçer.
+                targetSpeed = ApplyTraffic(targetSpeed, otherVehicles, obstacles, dt);
             }
 
             targetSpeed = ApplyRoadRules(targetSpeed, otherVehicles);
             DriveAlongSurface(targetSpeed, dt);
+        }
+
+        // ------------------------------------------------------------------ trafik
+        /// <summary>Gezinme yönünü verir (trafik kenardan içeri doğru girer).</summary>
+        public void HeadInto(int direction)
+        {
+            if (direction == 0) return;
+            wanderDir = Math.Sign(direction);
+            wanderTimer = 300;
+        }
+
+        private Vehicle overtaking;        // sollanan (duran) öndeki araç: geçilene kadar beklenmez
+        private double followWaitFrames;   // duran öndeki aracın arkasında bekleme süresi
+        private bool lightHandledByAI;     // bu karede ışık kuralı yapay zekâda uygulandı
+
+        /// <summary>
+        /// Trafik: aynı yüzeyde aynı yöne giden öndeki araca güvenli takip mesafesi bırakır, kırmızı
+        /// ışıkta durma çizgisinde durur (sırada bekleyenler arkada kuyruk olur). Öndeki araç uzun
+        /// süre kıpırdamazsa (rölanti, arıza) sinyal verip sollar; karşı yönden gelenler ayrı şeritte
+        /// sayılır ve içinden geçilir. Siren açık araç takip etmez.
+        /// </summary>
+        private double ApplyTraffic(double targetSpeed, List<Vehicle> otherVehicles, List<Obstacle> obstacles, double dt)
+        {
+            int dir = Math.Sign(targetSpeed);
+            if (dir == 0 || IsBrokenDown) return targetSpeed;
+            double own = Math.Abs(targetSpeed);
+            double allowed = own;
+            bool redAhead = false;
+
+            if (obstacles != null)
+            {
+                foreach (var obs in obstacles)
+                {
+                    if (obs.Type != "traffic_light" || Math.Abs(obs.Y - Y) > 100) continue;
+                    double ahead = (obs.X - X) * dir;
+                    allowed = Math.Min(allowed, TrafficRules.LightSpeed(own, ahead, obs.State, VelocityX));
+                    if ((obs.State == "red" || obs.State == "yellow") && ahead > 0 && ahead < 520) redAhead = true;
+                }
+                lightHandledByAI = true;
+            }
+
+            if (overtaking != null && (overtaking.IsDestroyed
+                || (overtaking.X - X) * dir < -(HalfX + overtaking.HalfX)))
+                overtaking = null;
+            if (SirenOn) return dir * allowed;
+
+            Vehicle leader = null;
+            double leaderGap = double.MaxValue;
+            foreach (var other in otherVehicles)
+            {
+                if (other == this || other == overtaking || other.IsDestroyed || other.IsDragged || other.IsFlying
+                    || other.EdgeSide != 0 || other.StandingOnId != StandingOnId) continue;
+                if (Math.Abs(other.Y - Y) > Math.Max(HalfY, other.HalfY) * 1.5) continue;
+                if ((other.X - X) * dir <= 0 || other.VelocityX * dir < -0.2) continue; // arkada ya da karşıdan geliyor
+                double gap = (other.X - X) * dir - HalfX - other.HalfX;
+                if (gap > TrafficRules.LookAheadPx || gap >= leaderGap) continue;
+                leaderGap = gap;
+                leader = other;
+            }
+
+            if (leader == null)
+            {
+                followWaitFrames = 0;
+                return dir * allowed;
+            }
+
+            double byLeader = TrafficRules.FollowSpeed(own, leaderGap, leader.VelocityX * dir);
+            if (byLeader < 0.05 && Math.Abs(leader.VelocityX) < 0.15 && !redAhead)
+            {
+                followWaitFrames += dt;
+                if (followWaitFrames > TrafficRules.OvertakeAfterFrames)
+                {
+                    overtaking = leader;
+                    followWaitFrames = 0;
+                    TriggerSignal(dir);
+                    return dir * allowed;
+                }
+            }
+            else followWaitFrames = 0;
+
+            return dir * Math.Min(allowed, byLeader);
         }
 
         /// <summary>8 pusula yönü - Q-learning ajanının eylem uzayı (bkz. UpdateLearningNavigation).</summary>
