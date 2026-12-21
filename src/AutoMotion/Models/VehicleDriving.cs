@@ -268,7 +268,8 @@ namespace AutoMotion.Models
                          * Drivetrain.LugFactor(drive, speedKmh, Gear, EffectiveRangeHigh)
                          * Math.Max(0.05, 1.0 - aero * aero);
             }
-            double appliedAccel = gearAccel * torque;
+            // Aşınmış lastik tutuşu azaltır: %100 aşınmada çekiş %15 düşer.
+            double appliedAccel = gearAccel * torque * (1.0 - Math.Clamp(TireWear, 0, 100) / 100.0 * 0.15);
 
             steerLean = 0;
             if (Type == "helicopter" || IsFlying)
