@@ -677,7 +677,9 @@ namespace AutoMotion.Models
                     // Aşınmış lastikler tutuşu azaltır - hafif ekstra sürtünme olarak hissettirilir.
                     // %100 aşınmada hızın ~%15'i her karede ekstra kaybedilir; MaxSpeed/Acceleration'a
                     // dokunulmadığı için upgrade sistemiyle çakışmaz.
-                    if (TireWear > 0)
+                    // Sürülen araçta bu hızla orantılı fren gibi çalışıp her vites büyütmede aracı
+                    // yavaşlatıyordu; sürülen araçta düz yolda çekiş kaybı yok.
+                    if (TireWear > 0 && !IsDriven)
                     {
                         double wearDamp = Damp(1.0 - (TireWear / 100.0) * 0.15, dt);
                         VelocityX *= wearDamp;
