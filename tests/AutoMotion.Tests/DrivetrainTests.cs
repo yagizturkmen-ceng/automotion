@@ -180,4 +180,23 @@ public class DrivetrainTests
         Assert.True(car.VelocityX > 0);
         Assert.True(car.FacingLeft);
     }
+
+    /// <summary>Sürülen araç duvarın tepesinde tavana geçmez; tavandayken sürülürse tavandan bırakılır.</summary>
+    [Fact]
+    public void DrivenVehicle_NeverRidesCeiling()
+    {
+        var none = new List<Vehicle>();
+        var noObstacles = new List<Obstacle>();
+        var v = new Vehicle(1190, 120, "car") { IsDriven = true, EdgeSide = 1, VelocityX = 0, VelocityY = -6 };
+        for (int i = 0; i < 120; i++)
+        {
+            v.ApplyDriveInput(1, 0);
+            v.Update(i, none, noObstacles, 1200, 800);
+            Assert.NotEqual(2, v.EdgeSide);
+        }
+
+        var onCeiling = new Vehicle(600, 20, "car") { IsDriven = true, EdgeSide = 2, VelocityX = 0, VelocityY = 0 };
+        for (int i = 0; i < 60 && onCeiling.EdgeSide == 2; i++) onCeiling.Update(i, none, noObstacles, 1200, 800);
+        Assert.Equal(0, onCeiling.EdgeSide);
+    }
 }

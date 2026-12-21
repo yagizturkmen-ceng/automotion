@@ -188,4 +188,15 @@ public class AudioTests
 
         Assert.Null(ex);
     }
+
+    /// <summary>Geri vites uyarısı kısa, duyulur bir bip; yalnız ticari araçlarda ve ambulansta var.</summary>
+    [Fact]
+    public void ReverseBeep_IsShortTone_ForCommercialVehicles()
+    {
+        var beep = MechanicalSounds.ReverseBeep();
+        Assert.InRange(beep.Length, 10000, 30000);
+        Assert.Contains(beep, s => Math.Abs((int)s) > 8000);
+        Assert.True(new AutoMotion.Models.Vehicle(0, 0, "truck").HasReverseBeeper);
+        Assert.False(new AutoMotion.Models.Vehicle(0, 0, "motorcycle").HasReverseBeeper);
+    }
 }
