@@ -28,6 +28,20 @@ namespace AutoMotion
         private DateTime lastUserActivity = DateTime.Now;
         private DateTime lastIdleFrameAt = DateTime.MinValue;
 
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        private struct LASTINPUTINFO { public uint cbSize; public uint dwTime; }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool GetLastInputInfo(ref LASTINPUTINFO info);
+
+        /// <summary>Sistemdeki son klavye/fare girdisinden bu yana geçen süre (ms); okunamazsa 0.</summary>
+        private static long SystemIdleMilliseconds()
+        {
+            var info = new LASTINPUTINFO { cbSize = (uint)System.Runtime.InteropServices.Marshal.SizeOf<LASTINPUTINFO>() };
+            if (!GetLastInputInfo(ref info)) return 0;
+            return unchecked((uint)Environment.TickCount - info.dwTime);
+        }
+
         /// <summary>Boşta Modu: kullanıcı uzun süre (5dk+) fare/klavye ile etkileşime girmediyse ve
         /// sürüş modunda değilse kare hızı ~15 FPS'e düşürülerek CPU/pil tüketimi azaltılır - masaüstü
         /// pet uygulamalarında sektör standardı bir davranıştır (VPet'in gece/boşta performans modu gibi).
@@ -36,7 +50,11 @@ namespace AutoMotion
         /// aradaki kareler basitçe atlanıyor.</summary>
         private bool ShouldSkipIdleFrame()
         {
-            bool idle = drivenVehicle == null && (DateTime.Now - lastUserActivity).TotalMinutes > 5;
+            // Boşta sayılmak için yalnız bu pencere değil, TÜM sistemde 5 dakika girdi olmamalı.
+            // Eskiden yalnız bu penceredeki girdiye bakılıyordu: kullanıcı başka bir uygulamada
+            // çalışırken 5 dakika sonra döngü 15 FPS'e düşüyor, hareket eden araçlar titriyordu.
+            bool idle = drivenVehicle == null && (DateTime.Now - lastUserActivity).TotalMinutes > 5
+                        && SystemIdleMilliseconds() > 5 * 60 * 1000;
             if (!idle) return false;
 
             if ((DateTime.UtcNow - lastIdleFrameAt).TotalMilliseconds < 66) return true;
