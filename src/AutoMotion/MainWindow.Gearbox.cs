@@ -247,6 +247,10 @@ namespace AutoMotion
         {
             TachoDialCanvas.Children.Clear();
             var d = vehicle.Drive;
+            HeatPanel.Visibility = vehicle.HasEngine && d.Cylinders > 0 ? Visibility.Visible : Visibility.Collapsed;
+            heatShown = -1;
+            HeatBar.Minimum = 50;
+            HeatBar.Maximum = vehicle.Heat.Max;
             string unitKey;
             double major, labelEvery, labelDiv;
 
@@ -328,8 +332,28 @@ namespace AutoMotion
 
         /// <summary>Her karede ibreyi motorun o anki devrine yaklaştırır (ibrenin kendi ataleti:
         /// hızlı ama anlık değil) ve vites ışığını yakar.</summary>
+        private int heatShown = -1;
+        private static readonly Brush HeatOkBrush = Hex("#4ECDC4");
+        private static readonly Brush HeatWarmBrush = Hex("#FFB020");
+        private static readonly Brush HeatHotBrush = Hex("#FF3B30");
+
+        private void UpdateHeatGauge(Vehicle vehicle)
+        {
+            if (HeatPanel.Visibility != Visibility.Visible) return;
+            int t = (int)Math.Round(vehicle.EngineTempC);
+            if (t == heatShown) return;
+            heatShown = t;
+            HeatBar.Value = Math.Clamp(t, HeatBar.Minimum, HeatBar.Maximum);
+            HeatTxt.Text = t.ToString(CultureInfo.InvariantCulture) + "°C";
+            var p = vehicle.Heat;
+            bool hot = t >= p.Warning;
+            HeatBar.Foreground = hot ? HeatHotBrush : t >= p.Normal + (p.Warning - p.Normal) / 2 ? HeatWarmBrush : HeatOkBrush;
+            HeatTxt.Foreground = hot ? HeatHotBrush : (Brush)FindResource("UiTextBrush");
+        }
+
         private void UpdateTachometer(Vehicle vehicle, double dt)
         {
+            UpdateHeatGauge(vehicle);
             double rpm = vehicle.EngineRpm;
             double target = TachoAngle(rpm);
             tachoNeedleAngle += (target - tachoNeedleAngle) * (1.0 - Math.Pow(1.0 - 0.35, dt));

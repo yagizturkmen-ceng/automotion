@@ -603,6 +603,19 @@
                     </Canvas>
                 </Border>
 
+                <!-- Hararet göstergesi: motor zorlanınca (yüksek devir, duvar tırmanma) ısınır; uyarı derecesinde
+                     kırmızıya döner, üst sınıra yaklaşınca motor gücü düşer; değerler araç türüne göre (bkz. EngineHeat). -->
+                <Grid Name="HeatPanel" Width="152" Margin="0,0,0,8" HorizontalAlignment="Center" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{loc:Translate ui.hararet}" FontSize="8" Foreground="{DynamicResource UiTextBrush}" VerticalAlignment="Center"/>
+                    <ProgressBar Name="HeatBar" Grid.Column="1" Height="6" Margin="6,0" Minimum="50" Maximum="130" Value="60" Foreground="#4ECDC4" Style="{StaticResource RoundedProgressBar}"/>
+                    <TextBlock Name="HeatTxt" Grid.Column="2" Text="60°C" FontFamily="{DynamicResource PixelFont}" FontSize="8" Foreground="{DynamicResource UiTextBrush}" VerticalAlignment="Center"/>
+                </Grid>
+
                 <!-- Range (Aralık) Anahtarı: sadece 12 viteslik kamyon/otobüs gibi Range-splitter'lı
                      araçlarda görünür - gerçek bir kamyon şanzımanındaki Düşük/Yüksek aralık anahtarı. -->
                 <Button Name="RangeSwitchBtn" Click="RangeSwitchBtn_Click" Style="{StaticResource ModernButton}"

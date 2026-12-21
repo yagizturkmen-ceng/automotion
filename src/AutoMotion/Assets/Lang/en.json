@@ -542,6 +542,7 @@
   "ui.gunluk_seri": "Streak: {0} days in a row",
   "ui.h_korna_tab_degistir": "H: Horn  Tab: Switch",
   "ui.h_onar": "H: Repair",
+  "ui.hararet": "Engine temp",
   "ui.hareketi_azalt": "Reduce motion",
   "ui.hareketi_azalt_tooltip": "Tones down bouncing, shaking, jitter and headlight flashes",
   "ui.hata_ozeti": "Error summary",

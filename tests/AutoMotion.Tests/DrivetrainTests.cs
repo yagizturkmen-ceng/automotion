@@ -193,4 +193,21 @@ public class DrivetrainTests
         Assert.Equal(2, v.EdgeSide);
         Assert.True(v.X < 1100);
     }
+
+    /// <summary>Hararet: kırmızı çizgide tırmanırken yükselip gücü düşürür, seyirde soğur; kamyon geç ısınır.</summary>
+    [Fact]
+    public void EngineHeat_RisesUnderStrain_AndCoolsWhenCruising()
+    {
+        var car = EngineHeat.For("car");
+        double t = car.Normal;
+        for (int i = 0; i < 60 * 120; i++) t = EngineHeat.Step(car, t, 1.0, 1.0, true, 20, 1);
+        Assert.True(t > car.PowerLoss && EngineHeat.PowerFactor(car, t) < 1);
+        for (int i = 0; i < 60 * 120; i++) t = EngineHeat.Step(car, t, 0.5, 0.5, false, 90, 1);
+        Assert.InRange(t, car.Normal - 1, car.Normal + 1);
+
+        var truck = EngineHeat.For("truck");
+        double c = car.Normal, k = truck.Normal;
+        for (int i = 0; i < 60 * 20; i++) { c = EngineHeat.Step(car, c, 1, 1, false, 20, 1); k = EngineHeat.Step(truck, k, 1, 1, false, 20, 1); }
+        Assert.True(k - truck.Normal < c - car.Normal);
+    }
 }
