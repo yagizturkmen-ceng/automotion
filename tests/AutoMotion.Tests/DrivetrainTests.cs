@@ -193,4 +193,15 @@ public class DrivetrainTests
         Assert.Equal(2, v.EdgeSide);
         Assert.True(v.X < 1100);
     }
+
+    /// <summary>Hararet: kırmızı çizgide tırmanırken yükselip gücü düşürür, seyirde soğur.</summary>
+    [Fact]
+    public void EngineHeat_RisesUnderStrain_AndCoolsWhenCruising()
+    {
+        double t = EngineHeat.Normal;
+        for (int i = 0; i < 60 * 120; i++) t = EngineHeat.Step(t, 1.0, 1.0, true, 20, 1);
+        Assert.True(t > EngineHeat.PowerLoss && EngineHeat.PowerFactor(t) < 1);
+        for (int i = 0; i < 60 * 120; i++) t = EngineHeat.Step(t, 0.5, 0.5, false, 90, 1);
+        Assert.InRange(t, EngineHeat.Normal - 1, EngineHeat.Normal + 1);
+    }
 }

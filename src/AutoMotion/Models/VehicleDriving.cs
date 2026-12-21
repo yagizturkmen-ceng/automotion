@@ -64,6 +64,9 @@ namespace AutoMotion.Models
         /// araçta otomatik vites seçiminden hesaplanır; motor sesi ve devir göstergesi bunu okur.</summary>
         public double EngineRpm { get; private set; }
 
+        /// <summary>Motor harareti (°C), bkz. EngineHeat. Yalnız sürülen motorlu araçta değişir.</summary>
+        public double EngineTempC { get; private set; } = EngineHeat.Cold;
+
         private double SpeedKmhNow => Math.Sqrt(VelocityX * VelocityX + VelocityY * VelocityY) * SpeedDisplayScale;
 
         /// <summary>Bu hızda bu vitese küçültmek motoru aşırı devire sokmuyorsa true.</summary>
@@ -147,6 +150,9 @@ namespace AutoMotion.Models
             EngineRpm += step;
             if (Math.Abs(target - EngineRpm) < range * 0.001) EngineRpm = target;
             EngineLoad += (load - EngineLoad) * LerpK(0.15, dt);
+            if (HasEngine && Drive.Cylinders > 0)
+                EngineTempC = EngineHeat.Step(EngineTempC, target > 0 ? RpmFraction : 0, IsDriven ? EngineLoad : 0,
+                    IsDriven && IsOnSideWall, speedKmh, dt);
         }
 
         /// <summary>Devrin kırmızı çizgiye oranı (0-1) - gösterge ve vites ışığı için.</summary>
@@ -273,7 +279,7 @@ namespace AutoMotion.Models
                          * Drivetrain.LugFactor(drive, speedKmh, Gear, EffectiveRangeHigh)
                          * Math.Max(0.05, 1.0 - aero * aero);
             }
-            double appliedAccel = gearAccel * torque;
+            double appliedAccel = gearAccel * torque * EngineHeat.PowerFactor(EngineTempC);
 
             steerLean = 0;
             if (Type == "helicopter" || IsFlying)
