@@ -30,6 +30,7 @@ namespace AutoMotion
             allUIHidden = !allUIHidden;
             AnimateVisibility(DockWrapper, !allUIHidden);
             AnimateVisibility(PanelsContainer, !allUIHidden && panelsVisible);
+            UpdateDashClusterMode();
             PlayUiClick();
         }
 
