@@ -385,6 +385,7 @@ namespace AutoMotion
             ApplyGameHudPreference(prefs);
             ApplyDesktopPrankPreferences(prefs);
             ApplyWindowPlayPreferences(prefs);
+            ApplyQuickActionPreferences(prefs);
             ApplyUpdatePreference(prefs);
             ApplyExternalPluginsPreference(prefs);
 

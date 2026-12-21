@@ -243,9 +243,10 @@ public partial class MainWindow
         closeDialogOpen = true;
         try
         {
-            var answer = MessageBox.Show(this, Loc.T("pet.close_ask", WindowTitle(hwnd)), "AutoMotion",
-                MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
-            if (answer == MessageBoxResult.Yes && IsWindow(hwnd))
+            int answer = AutoMotion.Views.ThemedDialog.Ask(this, Loc.T("winmenu.title"), Loc.T("pet.close_ask", WindowTitle(hwnd)),
+                new AutoMotion.Views.DialogChoice(Loc.T("dlg.close_yes"), Danger: true),
+                new AutoMotion.Views.DialogChoice(Loc.T("dlg.no"), Secondary: true));
+            if (answer == 0 && IsWindow(hwnd))
                 PostMessage(hwnd, WmClose, IntPtr.Zero, IntPtr.Zero);
         }
         finally

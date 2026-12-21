@@ -106,11 +106,43 @@ namespace AutoMotion
             {
                 new(Loc.T("radial.pc_windows"), "", () => FillNearWindowRing(canvas, vehicle), KeepOpen: true),
                 new(Loc.T("radial.pc_desktop"), "", () => ShowDesktopOpenMenu(vehicle)),
-                new(Loc.T("radial.pc_auto"), "", () => OpenWindowMenu(vehicle, 1)),
+                new(Loc.T("radial.pc_apps"), "", () => FillAppsRing(canvas, vehicle), KeepOpen: true),
+                new(Loc.T("radial.pc_media"), "", () => FillMediaRing(canvas, vehicle), KeepOpen: true),
+                new(Loc.T("radial.pc_auto"), "", () => OpenWindowMenu(vehicle, PcTabAuto)),
                 new(Loc.T("radial.pc_details"), "", () => OpenWindowMenu(vehicle)),
                 new(Loc.T("radial.back"), "", () => { PlayUiClick(); FillMainRing(canvas, vehicle); }, KeepOpen: true),
             };
             DrawRing(canvas, actions, Loc.T("radial.pc"), "");
+        }
+
+        /// <summary>Medya halkası: çal/duraklat, şarkı değiştir, ses.</summary>
+        private void FillMediaRing(Canvas canvas, Vehicle vehicle)
+        {
+            PlayUiClick();
+            var actions = new List<RadialAction>();
+            foreach (PcMediaCommand c in Enum.GetValues<PcMediaCommand>())
+            {
+                var command = c;
+                actions.Add(new(Loc.T("media." + c.ToString().ToLowerInvariant()), "", () => StartMediaJob(vehicle, command)));
+            }
+            actions.Add(new(Loc.T("radial.back"), "", () => FillPcRing(canvas, vehicle), KeepOpen: true));
+            DrawRing(canvas, actions, Loc.T("radial.pc_media"), "");
+        }
+
+        /// <summary>Uygulama halkası: ilk altı hızlı eylem ve tüm uygulamalar.</summary>
+        private void FillAppsRing(Canvas canvas, Vehicle vehicle)
+        {
+            PlayUiClick();
+            var actions = new List<RadialAction>();
+            foreach (var quick in quickActions.Take(6))
+            {
+                var q = quick;
+                string label = q.Name.Length > 12 ? q.Name[..11] + "." : q.Name;
+                actions.Add(new(label, "", () => StartLaunchJob(vehicle, q)));
+            }
+            actions.Add(new(Loc.T("radial.pc_all_apps"), "", () => OpenWindowMenu(vehicle, PcTabApps)));
+            actions.Add(new(Loc.T("radial.back"), "", () => FillPcRing(canvas, vehicle), KeepOpen: true));
+            DrawRing(canvas, actions, Loc.T("radial.pc_apps"), quickActions.Count == 0 ? Loc.T("radial.pc_no_quick") : "");
         }
 
         /// <summary>Aracın en yakınındaki pencere için hızlı eylemler; araç oraya gidip düğmeye basar.</summary>
