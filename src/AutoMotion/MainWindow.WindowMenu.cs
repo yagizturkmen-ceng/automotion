@@ -160,6 +160,7 @@ public partial class MainWindow
         if (TryFindResource("BeytriumTabControl") is Style tabsStyle) windowMenuTabs.Style = tabsStyle;
         windowMenuTabs.Items.Add(MenuTab("winmenu.tab_windows", body));
         windowMenuTabs.Items.Add(MenuTab("winmenu.tab_apps", BuildAppsTab()));
+        windowMenuTabs.Items.Add(MenuTab("winmenu.tab_media", BuildMediaTab()));
         windowMenuTabs.Items.Add(MenuTab("winmenu.tab_auto", autoBody));
         windowMenuTabs.SelectedIndex = Math.Clamp(windowMenuStartTab, 0, windowMenuTabs.Items.Count - 1);
         root.Children.Add(windowMenuTabs);

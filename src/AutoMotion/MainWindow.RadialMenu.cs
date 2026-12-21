@@ -107,11 +107,26 @@ namespace AutoMotion
                 new(Loc.T("radial.pc_windows"), "", () => FillNearWindowRing(canvas, vehicle), KeepOpen: true),
                 new(Loc.T("radial.pc_desktop"), "", () => ShowDesktopOpenMenu(vehicle)),
                 new(Loc.T("radial.pc_apps"), "", () => FillAppsRing(canvas, vehicle), KeepOpen: true),
+                new(Loc.T("radial.pc_media"), "", () => FillMediaRing(canvas, vehicle), KeepOpen: true),
                 new(Loc.T("radial.pc_auto"), "", () => OpenWindowMenu(vehicle, PcTabAuto)),
                 new(Loc.T("radial.pc_details"), "", () => OpenWindowMenu(vehicle)),
                 new(Loc.T("radial.back"), "", () => { PlayUiClick(); FillMainRing(canvas, vehicle); }, KeepOpen: true),
             };
             DrawRing(canvas, actions, Loc.T("radial.pc"), "");
+        }
+
+        /// <summary>Medya halkası: çal/duraklat, şarkı değiştir, ses.</summary>
+        private void FillMediaRing(Canvas canvas, Vehicle vehicle)
+        {
+            PlayUiClick();
+            var actions = new List<RadialAction>();
+            foreach (PcMediaCommand c in Enum.GetValues<PcMediaCommand>())
+            {
+                var command = c;
+                actions.Add(new(Loc.T("media." + c.ToString().ToLowerInvariant()), "", () => StartMediaJob(vehicle, command)));
+            }
+            actions.Add(new(Loc.T("radial.back"), "", () => FillPcRing(canvas, vehicle), KeepOpen: true));
+            DrawRing(canvas, actions, Loc.T("radial.pc_media"), "");
         }
 
         /// <summary>Uygulama halkası: ilk altı hızlı eylem ve tüm uygulamalar.</summary>
