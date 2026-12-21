@@ -30,6 +30,7 @@ public partial class MainWindow
         UpdatePetEncounters();
         RefreshDesktopIconAvoidance();
         UpdateWindowButtonFlow();
+        UpdateDriveFlow();
         UpdateOpenFileFlow();
         UpdateDesktopPranks();
 

@@ -59,16 +59,18 @@ public partial class MainWindow
         if (kind == LaunchKind.NeedsConfirm
             && !DesktopLaunchRules.IsApproved(settings.Current.ApprovedDesktopLaunches, path))
         {
-            var answer = MessageBox.Show(this,
-                Loc.T("pet.open_app_confirm", label),
+            int answer = AutoMotion.Views.ThemedDialog.Ask(this,
                 Loc.T("pet.open_app_confirm_title"),
-                MessageBoxButton.YesNoCancel, MessageBoxImage.Question, MessageBoxResult.Cancel);
-            if (answer != MessageBoxResult.Yes && answer != MessageBoxResult.No)
+                Loc.T("pet.open_app_confirm", label),
+                new AutoMotion.Views.DialogChoice(Loc.T("dlg.open_always")),
+                new AutoMotion.Views.DialogChoice(Loc.T("dlg.open_once")),
+                new AutoMotion.Views.DialogChoice(Loc.T("dlg.dont_open"), Secondary: true));
+            if (answer != 0 && answer != 1)
             {
                 ShowToast(Loc.T("pet.open_cancelled"));
                 return;
             }
-            if (answer == MessageBoxResult.Yes)
+            if (answer == 0)
             {
                 settings.Current.ApprovedDesktopLaunches ??= new List<string>();
                 settings.Current.ApprovedDesktopLaunches.Add(path);
@@ -383,15 +385,10 @@ public partial class MainWindow
             return;
         }
 
-        var menu = new ContextMenu { Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint };
-        foreach (var icon in icons.Take(60))
-        {
-            var chosen = icon;
-            var item = new MenuItem { Header = chosen.Name };
-            item.Click += (s, e) => RequestDesktopOpen(chosen.Path, chosen.Name, vehicle);
-            menu.Items.Add(item);
-        }
-        menu.IsOpen = true;
+        var shown = icons.Take(200).ToList();
+        AutoMotion.Views.ThemedDialog.Choose(this, Loc.T("radial.pc_desktop"), Loc.T("apps.search"), Loc.T("apps.open"),
+            shown.Select(i => i.Name).ToList(),
+            index => RequestDesktopOpen(shown[index].Path, shown[index].Name, vehicle));
     }
 
     /// <summary>Kullanıcı iptal etti (Esc, aracı tuttu) ya da araç ortadan kalktı.</summary>
