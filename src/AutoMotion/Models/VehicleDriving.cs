@@ -188,6 +188,14 @@ namespace AutoMotion.Models
         /// <summary>Sürülen araç sol ya da sağ duvarda mı (gövde dik duruyor).</summary>
         public bool IsOnSideWall => EdgeSide == -1 || EdgeSide == 1;
 
+        /// <summary>Duvarda ya da tavanda ileri gazın yönü (duvarda -1 yukarı, tavanda -1 sola).
+        /// Kenar değişince aracın gittiği yöne göre ayarlanır; böylece köşelerde gaz aracı geri
+        /// itmez ve araç ekranın bütün kenarlarında dolaşabilir.</summary>
+        public int EdgeForward { get; set; } = -1;
+
+        /// <summary>Son sürüş girdisinin ileri/geri yönü (gaz x vites yönü).</summary>
+        public double LastDrivePush { get; private set; }
+
         /// <summary>Duvara tırmanırken aracın inebileceği en yüksek vites. Düşük devirde torku güçlü
         /// olan dizel motorlar 2. viteste tırmanabilir, diğerleri 1. vitese düşer.</summary>
         public int WallClimbGear => Math.Min(Math.Max(1, TopGear), Drive.IsDiesel ? 2 : 1);
@@ -224,6 +232,7 @@ namespace AutoMotion.Models
             double gearAccel = Acceleration * Drivetrain.AccelMultiplier(drive, Gear, EffectiveRangeHigh) * drive.AccelScale;
             double gearMaxSpeed = CurrentGearMaxSpeed;
             double dirSign = Gear == -1 ? -1.0 : 1.0; // R vitesi girdiyi ters çevirir
+            LastDrivePush = throttle * dirSign;
 
             // Dorse/ekipman takılıyken (kamyon/traktör) ek yük ivmeyi belirgin düşürür - gerçek bir
             // çekicinin yüklü dorseyle çok daha ağır kalkması gibi. Kargo cezasıyla (EffectiveAcceleration)
@@ -278,13 +287,14 @@ namespace AutoMotion.Models
                 // Her araç yavaş da olsa tırmanabilsin: güç, duvar boyunca aşağı çeken yerçekiminden
                 // biraz fazla kalacak kadar alttan sınırlanır.
                 double climb = Math.Max(appliedAccel * WallClimbPower / Math.Sqrt(Math.Max(1.0, Mass)), WallMinClimb);
-                VelocityY -= throttle * climb * dirSign * dt;
+                // İleri gaz aracı duvarda girdiği yönde ilerletmeyi sürdürür (EdgeForward).
+                VelocityY += throttle * dirSign * EdgeForward * climb * dt;
             }
             else
             {
                 // Gidilen yönün tersine basılırsa motor değil fren çalışır: fren gücü motordan
                 // bağımsızdır, böylece yavaş hızlanan araç yine de kısa mesafede durur.
-                double push = throttle * dirSign * (DriveFacingLocked && FacingLeft ? -1.0 : 1.0);
+                double push = throttle * dirSign * (EdgeSide == 2 ? EdgeForward : DriveFacingLocked && FacingLeft ? -1.0 : 1.0);
                 if (push * VelocityX < 0)
                 {
                     double brake = drive.BrakeKmhPerSec / SpeedDisplayScale / 60.0;

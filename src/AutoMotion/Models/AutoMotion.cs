@@ -104,9 +104,11 @@ namespace AutoMotion.Models
         /// <summary>Sürülen araç duvardayken yerçekiminin duvar boyunca aşağı çeken payı.</summary>
         public const double DrivenWallSlide = 0.15;
 
-        /// <summary>Sürülen araç duvara ancak bu hızın üstünde çarparsa tırmanmaya geçer; daha yavaş
-        /// dayanınca zeminde kalır. Böylece köşede zemin ile duvar arasında gidip gelmez.</summary>
-        private const double DrivenWallEntrySpeed = 1.5;
+        /// <summary>Sürülen araç duvara bu hızın üstünde doğru gidiyorsa tırmanmaya geçer.</summary>
+        private const double DrivenWallEntrySpeed = 0.02;
+
+        /// <summary>Duvara giriş hızının tırmanmaya aktarılan payı: araç duvara yavaşça tırmanır.</summary>
+        private const double WallEntryCarry = 0.45;
 
         /// <summary>Sürülen araç köşede yere inince duvardan uzaklaştıran küçük itiş.</summary>
         private const double DrivenCornerPush = 1.2;
@@ -875,9 +877,12 @@ namespace AutoMotion.Models
                             // fırlıyormuş gibi bir "ters gitme" hissine) sebep oluyordu. VelocityY (araç
                             // zaten sahip olduğu dikey hız) duvar boyunca tırmanma hızı olarak korunur.
                             // Yatay hız duvara çarpıp sönmek yerine tırmanma hızına aktarılır (momentum korunur).
-                            bool mayClimb = !IsDriven || Math.Abs(VelocityX) >= DrivenWallEntrySpeed;
-                            if (mayClimb && X <= halfLength + 6) { EdgeSide = -1; X = halfXSmoothed; VelocityY = Math.Min(VelocityY, -Math.Abs(VelocityX) * 0.7); VelocityX = 0; }
-                            else if (mayClimb && X >= canvasWidth - halfLength - 6) { EdgeSide = 1; X = canvasWidth - halfXSmoothed; VelocityY = Math.Min(VelocityY, -Math.Abs(VelocityX) * 0.7); VelocityX = 0; }
+                            // Sürülen araç duvara doğru gidiyorsa ne kadar yavaş olursa olsun çarpmadan
+                            // tırmanmaya geçer; giriş hızı tırmanmaya azaltılarak aktarılır.
+                            bool climbLeft = !IsDriven || VelocityX < -DrivenWallEntrySpeed;
+                            bool climbRight = !IsDriven || VelocityX > DrivenWallEntrySpeed;
+                            if (climbLeft && X <= halfLength + 6) { EdgeSide = -1; X = halfXSmoothed; VelocityY = Math.Min(VelocityY, -Math.Abs(VelocityX) * WallEntryCarry); VelocityX = 0; }
+                            else if (climbRight && X >= canvasWidth - halfLength - 6) { EdgeSide = 1; X = canvasWidth - halfXSmoothed; VelocityY = Math.Min(VelocityY, -Math.Abs(VelocityX) * WallEntryCarry); VelocityX = 0; }
                         }
                         else if (EdgeSide == -1)
                         {
@@ -890,7 +895,7 @@ namespace AutoMotion.Models
                             // aracı SOLA, yani tam köşenin içine doğru itiyordu; araç görünürde "geri
                             // gidiyor" ve köşede sıkışıp kalıyormuş gibi davranıyordu. Doğrusu işareti
                             // ÇEVİRMEK: VelocityX = -VelocityY.
-                            if (!IsDriven && Y <= UpExtent(1) + 6) { EdgeSide = 2; Y = upSmoothed; VelocityX = -VelocityY; VelocityY = 0; }
+                            if (Y <= UpExtent(1) + 6) { EdgeSide = 2; Y = upSmoothed; VelocityX = -VelocityY; VelocityY = 0; }
                             else if (Y >= effectiveFloorY - DownExtent(1) - 6 && (VelocityY > 0.5 || DrivenSettledAtWallFoot)) { EdgeSide = 0; Y = effectiveFloorY - downSmoothed; VelocityX = Math.Max(VelocityY * 0.7, IsDriven ? DrivenCornerPush : 0); VelocityY = 0; }
                             else if (X > halfXSmoothed + 40) { EdgeSide = 0; }
                         }
@@ -899,17 +904,13 @@ namespace AutoMotion.Models
                             // Sağ duvarda tavana tırmanırken (VelocityY negatif) araç SOLA (tavan boyunca
                             // sağ köşeden uzağa) devam etmeli - eskiden işaret burada da ters (VelocityX =
                             // -VelocityY, pozitif çıkıp aracı köşeye geri itiyordu) idi.
-                            if (!IsDriven && Y <= UpExtent(1) + 6) { EdgeSide = 2; Y = upSmoothed; VelocityX = VelocityY; VelocityY = 0; }
+                            if (Y <= UpExtent(1) + 6) { EdgeSide = 2; Y = upSmoothed; VelocityX = VelocityY; VelocityY = 0; }
                             else if (Y >= effectiveFloorY - DownExtent(1) - 6 && (VelocityY > 0.5 || DrivenSettledAtWallFoot)) { EdgeSide = 0; Y = effectiveFloorY - downSmoothed; VelocityX = -Math.Max(VelocityY * 0.7, IsDriven ? DrivenCornerPush : 0); VelocityY = 0; }
                             else if (X < canvasWidth - halfXSmoothed - 40) { EdgeSide = 0; }
                         }
                         else if (EdgeSide == 2)
                         {
-                            // Sürülen araç tavana çıkmaz: tavanda gaz aracı yeniden köşeye itiyor, araç
-                            // tavan ile duvar arasında gidip gelerek üst köşede tıkanıyordu. Sürüş
-                            // tavandayken başlarsa araç tavandan bırakılır ve zemine düşer.
-                            if (IsDriven) { EdgeSide = 0; }
-                            else if (X <= halfLength + 6) { EdgeSide = -1; X = halfXSmoothed; VelocityY = -VelocityX; VelocityX = 0; }
+                            if (X <= halfLength + 6) { EdgeSide = -1; X = halfXSmoothed; VelocityY = -VelocityX; VelocityX = 0; }
                             else if (X >= canvasWidth - halfLength - 6) { EdgeSide = 1; X = canvasWidth - halfXSmoothed; VelocityY = VelocityX; VelocityX = 0; }
                             else if (Y > upSmoothed + 40) { EdgeSide = 0; }
                         }
@@ -917,6 +918,16 @@ namespace AutoMotion.Models
                         if (EdgeSide != edgeSideBeforeTransition)
                         {
                             edgeTransitionCooldown = 0.3;
+
+                            // Yeni kenarda ileri gazın yönü: araç o anda hangi yöne gidiyorsa, gaz ileri
+                            // basılıyken aynı yöne devam etsin (geri gazla gelindiyse ters işaret).
+                            if (EdgeSide != 0)
+                            {
+                                double along = EdgeSide == 2 ? VelocityX : VelocityY;
+                                int dir = along > 0.05 ? 1 : along < -0.05 ? -1
+                                    : EdgeSide == 2 ? (edgeSideBeforeTransition == 1 ? -1 : 1) : -1;
+                                EdgeForward = IsDriven && LastDrivePush < -0.05 ? -dir : dir;
+                            }
 
                             // Yeni kenara geçiş başladı: o anki (henüz döndürülmemiş) açıdan yeni
                             // hedefe olan en kısa yolu bir kerelik hesaplayıp sakla - aşağıdaki blok
@@ -1024,7 +1035,7 @@ namespace AutoMotion.Models
                                 // iniş hızı büyük ölçüde yuttuğu için en sert düşüşler en az eziliyordu.
                                 ApplyGroundSquash(Math.Abs(VelocityY));
                                 ApplySuspensionImpact(Math.Abs(VelocityY));
-                                VelocityY *= bounce;
+                                VelocityY = 0; // kara aracı tavandan sekip havaya uçmaz
                                 SquashAxisIsVertical = 1;
                             }
                             else
@@ -1057,7 +1068,7 @@ namespace AutoMotion.Models
                             {
                                 ApplyGroundSquash(Math.Abs(VelocityX));
                                 ApplySuspensionImpact(Math.Abs(VelocityX));
-                                VelocityX *= bounce;
+                                VelocityX = 0; // kara aracı duvardan sekip havaya uçmaz
                                 SquashAxisIsVertical = 0;
                             }
                             else
@@ -1181,9 +1192,12 @@ namespace AutoMotion.Models
             if (EdgeSide == 0 && (X - HalfLength < 0 || X + HalfLength > canvasWidth))
             {
                 double preImpactSpeed = Math.Abs(VelocityX);
-                VelocityX *= -Math.Clamp(0.7 / Math.Sqrt(Mass), 0.25, 0.85); // ağır araç duvarda daha çok enerji yutar
+                // Kara araçları kenara çarpıp sekmez, hasar almaz: kenarda durur ya da tırmanır.
+                bool groundVehicle = Type != "helicopter" && !IsFlying;
+                if (groundVehicle) VelocityX = 0;
+                else VelocityX *= -Math.Clamp(0.7 / Math.Sqrt(Mass), 0.25, 0.85); // ağır araç duvarda daha çok enerji yutar
                 X = Math.Max(HalfLength, Math.Min(canvasWidth - HalfLength, X));
-                if (preImpactSpeed > 3)
+                if (!groundVehicle && preImpactSpeed > 3)
                 {
                     OnWallBounce?.Invoke();
                     ApplyImpactDamage(preImpactSpeed);
@@ -1398,7 +1412,7 @@ namespace AutoMotion.Models
             VelocityX = data.VelocityX;
             VelocityY = data.VelocityY;
             Name = data.Name ?? "";
-            IsFlying = data.IsFlying;
+            IsFlying = false; // uçuş yalnız açıkça açılınca; kayıttan açık gelmez
             IsLocked = data.IsLocked;
             // Marka adlı eski varyant anahtarları ("bmw", "scania"...) yüklenirken marka-nötr güncel
             // karşılıklarına çevrilir (bkz. VehicleVisuals.MigrateBrandKey). Değer burada
