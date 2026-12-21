@@ -8,7 +8,7 @@ namespace AutoMotion.Models;
 /// <summary>Aracın bir pencerede yapabileceği iş.</summary>
 public enum WindowAction
 {
-    Close, Minimize, Maximize, SnapLeft, SnapRight, SnapTopLeft, SnapTopRight, SnapBottomLeft, SnapBottomRight, Nudge, BringBack
+    Close, Minimize, Maximize, SnapLeft, SnapRight, SnapTopLeft, SnapTopRight, SnapBottomLeft, SnapBottomRight, Nudge, BringBack, Shake, BringFront, Drag
 }
 
 /// <summary>Araçların kendi kendine pencerelerle oynama sıklığı.</summary>
@@ -46,8 +46,10 @@ public static class WindowButtonRules
     {
         if (action == WindowAction.BringBack)
             return new Point((window.Left + window.Right) / 2, screenBottom);
-        if (action == WindowAction.Nudge)
+        if (action is WindowAction.Nudge or WindowAction.Shake or WindowAction.BringFront)
             return new Point(window.Left + (window.Right - window.Left) * 0.3, window.Top + CaptionHeight / 2);
+        if (action == WindowAction.Drag) // araç yerde durur, başlık çubuğuna halat atar
+            return new Point((window.Left + window.Right) / 2, screenBottom);
 
         bool known = !buttons.IsEmpty && buttons.Width >= 30 && buttons.Height > 0;
         double w = known ? buttons.Width / 3 : ButtonWidth;
@@ -88,6 +90,13 @@ public static class WindowButtonRules
         WindowPlayMode.Often => 0.06,
         _ => 0
     };
+
+    /// <summary>Çekilen pencerenin varılacak yeri: ekranın ortasına doğru en fazla <paramref name="distance"/> px.</summary>
+    public static double DragDestinationX(double windowCenterX, double screenWidth, double distance = 300)
+    {
+        double dir = windowCenterX < screenWidth / 2 ? 1 : -1;
+        return Math.Clamp(windowCenterX + dir * distance, 40, Math.Max(40, screenWidth - 40));
+    }
 
     public static TimeSpan Cooldown(WindowPlayMode mode) =>
         mode == WindowPlayMode.Often ? TimeSpan.FromMinutes(3) : TimeSpan.FromMinutes(10);

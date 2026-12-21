@@ -232,6 +232,15 @@ public partial class MainWindow
             case WindowAction.Nudge:
                 NudgeWindow(hwnd, job.Vehicle.FacingLeft ? -1 : 1);
                 break;
+            case WindowAction.Shake:
+                ShakeWindow(hwnd);
+                break;
+            case WindowAction.BringFront:
+                BringWindowToFront(hwnd);
+                break;
+            case WindowAction.Drag:
+                StartTow(hwnd, job.Vehicle);
+                break;
             default:
                 if (WindowButtonRules.IsSnap(job.Action)) SnapWindow(hwnd, job.Action);
                 break;
