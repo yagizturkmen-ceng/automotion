@@ -911,7 +911,7 @@ namespace AutoMotion.Models
                             // aracı SOLA, yani tam köşenin içine doğru itiyordu; araç görünürde "geri
                             // gidiyor" ve köşede sıkışıp kalıyormuş gibi davranıyordu. Doğrusu işareti
                             // ÇEVİRMEK: VelocityX = -VelocityY.
-                            if (Y <= UpExtent(1) + 6) { EdgeSide = 2; Y = upSmoothed; VelocityX = -VelocityY; VelocityY = 0; }
+                            if (VelocityY < 0 && Y <= UpExtent(1) + 6) { EdgeSide = 2; Y = upSmoothed; VelocityX = -VelocityY; VelocityY = 0; }
                             else if (Y >= effectiveFloorY - DownExtent(1) - 6 && (VelocityY > 0.5 || DrivenSettledAtWallFoot)) { EdgeSide = 0; Y = effectiveFloorY - downSmoothed; VelocityX = Math.Max(VelocityY * 0.7, IsDriven ? DrivenCornerPush : 0); VelocityY = 0; }
                             else if (X > halfXSmoothed + 40) { EdgeSide = 0; }
                         }
@@ -920,14 +920,17 @@ namespace AutoMotion.Models
                             // Sağ duvarda tavana tırmanırken (VelocityY negatif) araç SOLA (tavan boyunca
                             // sağ köşeden uzağa) devam etmeli - eskiden işaret burada da ters (VelocityX =
                             // -VelocityY, pozitif çıkıp aracı köşeye geri itiyordu) idi.
-                            if (Y <= UpExtent(1) + 6) { EdgeSide = 2; Y = upSmoothed; VelocityX = VelocityY; VelocityY = 0; }
+                            if (VelocityY < 0 && Y <= UpExtent(1) + 6) { EdgeSide = 2; Y = upSmoothed; VelocityX = VelocityY; VelocityY = 0; }
                             else if (Y >= effectiveFloorY - DownExtent(1) - 6 && (VelocityY > 0.5 || DrivenSettledAtWallFoot)) { EdgeSide = 0; Y = effectiveFloorY - downSmoothed; VelocityX = -Math.Max(VelocityY * 0.7, IsDriven ? DrivenCornerPush : 0); VelocityY = 0; }
                             else if (X < canvasWidth - halfXSmoothed - 40) { EdgeSide = 0; }
                         }
                         else if (EdgeSide == 2)
                         {
-                            if (X <= halfLength + 6) { EdgeSide = -1; X = halfXSmoothed; VelocityY = -VelocityX; VelocityX = 0; }
-                            else if (X >= canvasWidth - halfLength - 6) { EdgeSide = 1; X = canvasWidth - halfXSmoothed; VelocityY = VelocityX; VelocityX = 0; }
+                            // Tavandan duvara yalnız o duvara doğru giderken geçilir. Uzun araçlar (otobüs)
+                            // duvardan tavana geçer geçmez gövdesi köşeye taştığı için hemen geri duvara
+                            // dönüyor, tavan ile duvar arasında gidip gelerek köşede eğik sıkışıyordu.
+                            if (VelocityX < 0 && X <= halfLength + 6) { EdgeSide = -1; X = halfXSmoothed; VelocityY = -VelocityX; VelocityX = 0; }
+                            else if (VelocityX > 0 && X >= canvasWidth - halfLength - 6) { EdgeSide = 1; X = canvasWidth - halfXSmoothed; VelocityY = VelocityX; VelocityX = 0; }
                             else if (Y > upSmoothed + 40) { EdgeSide = 0; }
                         }
 
@@ -1140,7 +1143,9 @@ namespace AutoMotion.Models
                 // hızla dönüyordu (yere temas yokken yuvarlanma olamaz), (2) geri giderken tekerlekler
                 // yine ileri yönde dönüyordu. Artık yuvarlanma yalnızca temas yüzeyi boyunca alınan
                 // işaretli yola bağlı: zeminde/tavanda yatay hıza, duvarda dikey hıza.
-                double surfaceVel = OnVerticalWall ? VelocityY : VelocityX;
+                // Gövdenin kendi ekseni boyunca hız: duvar ve tavanda gövde döndüğü için ekran
+                // hızı o kenarın açısına göre çevrilir (sol duvar +90, sağ duvar -90, tavan 180).
+                double surfaceVel = EdgeSide switch { -1 => VelocityY, 1 => -VelocityY, 2 => -VelocityX, _ => VelocityX };
 
                 // Havadayken (serbest düşüş / uçuş) tekerlek yola değmez: ataletle dönmeye devam
                 // edip yavaşça durur; yere değince hızla yol hızına oturur (bkz. NextWheelSpin).
@@ -1164,15 +1169,12 @@ namespace AutoMotion.Models
                 if (DriveFacingLocked)
                 {
                 }
-                else if (EdgeSide == 0 || EdgeSide == 2)
-                {
-                    if (VelocityX > 0.3) FacingLeft = false;
-                    else if (VelocityX < -0.3) FacingLeft = true;
-                }
                 else
                 {
-                    if (VelocityY > 0.3) FacingLeft = false;
-                    else if (VelocityY < -0.3) FacingLeft = true;
+                    // Yön gövde ekseninden okunur; eskiden sağ duvar ve tavanda ekran hızına
+                    // bakıldığı için araç oralarda burnu gittiği yönün tersine dönük görünüyordu.
+                    if (surfaceVel > 0.3) FacingLeft = false;
+                    else if (surfaceVel < -0.3) FacingLeft = true;
                 }
 
                 // Tıklama animasyonu sönümlemesi
