@@ -12,6 +12,9 @@ namespace AutoMotion.Models
         // ------------------------------------------------------------------ yol olayları
         /// <summary>Siren takılı araçlar (ambulans, itfaiye, polis).</summary>
         public bool HasSiren => Brand is "ambulance" or "firetruck" or "police";
+        /// <summary>Geri vites uyarı sesi olan araçlar: ticari araçlar (kamyon, itfaiye, vinç, otobüs,
+        /// traktör, kepçe, pikap) ve ambulans.</summary>
+        public bool HasReverseBeeper => Type is "truck" or "bus" or "tractor" || Brand is "ambulance" or "pickup";
         /// <summary>Siren açık: araç hızlanır, önündeki araçlar yavaşlayıp yol verir.</summary>
         public bool SirenOn { get; set; }
         private double sirenTimer = 600 + Random.Shared.Next(1200);
