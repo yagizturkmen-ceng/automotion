@@ -71,7 +71,7 @@
         </Canvas>
 
         <!-- Yüzer Kontrol Dock'u - ekranın üst ortasında, sürüklenebilir, kendi içine katlanabilir -->
-        <StackPanel Name="DockWrapper" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,10,0,0">
+        <StackPanel Name="DockWrapper" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="10,10,10,0">
             <Border Name="DockBorder" Background="{DynamicResource NavyPanelGradient}" CornerRadius="{DynamicResource UiCornerRadius}" BorderThickness="4" BorderBrush="{DynamicResource TextBlackBrush}" Padding="6,5"
                     MouseLeftButtonDown="TopBar_MouseLeftButtonDown" Opacity="0" RenderTransformOrigin="0.5,0.5">
                 <Border.RenderTransform>
@@ -114,9 +114,13 @@
                         </BeginStoryboard>
                     </EventTrigger>
                 </Border.Triggers>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <DockPanel VerticalAlignment="Center" LastChildFill="True">
                     <!-- Üst çubuğu sola katla/aç: katlanınca yalnız bu ok kalır (bkz. MainWindow.GameHud.cs). -->
-                    <Button Name="TopBarHideBtn" Content="⏴" Click="TopBarHideBtn_Click" Style="{StaticResource IconButton}" Width="22" Margin="2,0,2,0" ToolTip="{loc:Translate ui.ust_cubugu_katla_ac}" AutomationProperties.Name="{loc:Translate ui.ust_cubugu_katla_ac}"/>
+                    <Button Name="TopBarHideBtn" DockPanel.Dock="Left" VerticalAlignment="Center" Content="⏴" Click="TopBarHideBtn_Click" Style="{StaticResource IconButton}" Width="22" Margin="2,0,2,0" ToolTip="{loc:Translate ui.ust_cubugu_katla_ac}" AutomationProperties.Name="{loc:Translate ui.ust_cubugu_katla_ac}"/>
+                    <!-- Çubuk ekran genişliğini aşınca (ör. ikon grubu açıkken) altta yatay kaydırma çubuğu çıkar;
+                         fare tekerleği de yatay kaydırır (bkz. MainWindow.GameHud.cs). -->
+                    <ScrollViewer Name="TopBarScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                                  Style="{StaticResource BeytriumScrollViewer}" PreviewMouseWheel="TopBarScroll_PreviewMouseWheel">
                     <StackPanel Name="TopBarContent" Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="🚗" FontSize="15" VerticalAlignment="Center" Margin="8,0,6,0" IsHitTestVisible="False"/>
 
@@ -201,8 +205,9 @@
                         <Button Name="CloseBtn" Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" Click="CloseBtn_Click" Style="{StaticResource IconButtonClose}" ToolTip="{loc:Translate ui.uygulamayi_kapat}" AutomationProperties.Name="{loc:Translate ui.uygulamayi_kapat}"/>
                     </StackPanel>
 
-                </StackPanel>
-                </StackPanel>
+                    </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
             </Border>
         </StackPanel>
 
