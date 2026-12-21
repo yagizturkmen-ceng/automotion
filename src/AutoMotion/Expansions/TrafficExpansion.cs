@@ -58,14 +58,14 @@ namespace AutoMotion.Expansions
 
             var type = TrafficTypes[random.Next(TrafficTypes.Length)];
 
-            double x, y;
-            switch (random.Next(4))
-            {
-                case 0: x = 0; y = random.NextDouble() * canvasHeight; break;              // sol kenar
-                case 1: x = canvasWidth; y = random.NextDouble() * canvasHeight; break;     // sağ kenar
-                case 2: x = random.NextDouble() * canvasWidth; y = 0; break;                // üst kenar
-                default: x = random.NextDouble() * canvasWidth; y = canvasHeight; break;    // alt kenar
-            }
+            // Trafik zeminde, sol ya da sağ kenardan içeri doğru akar. Eskiden üst kenarda ya da
+            // rastgele bir noktada belirip yere düşüyor, yönü de rastgele kalıyordu. Giriş noktası
+            // doluysa (başka araç oradaysa) bu tur atlanır, araçlar üst üste doğmaz.
+            bool fromLeft = random.Next(2) == 0;
+            double x = fromLeft ? 0 : canvasWidth;
+            double y = canvasHeight;
+            if (gameCore.AutoMotions.Any(v => !v.IsDestroyed && Math.Abs(v.X - x) < 160 && canvasHeight - v.Y < 220))
+                return;
 
             // Marka seçilmezse görsel bulunmaz ve araç kare olarak çizilir; her trafik aracına
             // o tipin kayıtlı markalarından biri verilir.
@@ -73,6 +73,7 @@ namespace AutoMotion.Expansions
             string brand = brands.Count > 0 ? brands[random.Next(brands.Count)] : "";
 
             var vehicle = new Vehicle(x, y, type, brand);
+            vehicle.HeadInto(fromLeft ? 1 : -1);
             gameCore.AddAutoMotion(vehicle);
             spawnedVehicles.Add(vehicle);
         }
