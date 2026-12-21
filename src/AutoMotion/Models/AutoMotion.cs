@@ -890,7 +890,7 @@ namespace AutoMotion.Models
                             // aracı SOLA, yani tam köşenin içine doğru itiyordu; araç görünürde "geri
                             // gidiyor" ve köşede sıkışıp kalıyormuş gibi davranıyordu. Doğrusu işareti
                             // ÇEVİRMEK: VelocityX = -VelocityY.
-                            if (Y <= UpExtent(1) + 6) { EdgeSide = 2; Y = upSmoothed; VelocityX = -VelocityY; VelocityY = 0; }
+                            if (!IsDriven && Y <= UpExtent(1) + 6) { EdgeSide = 2; Y = upSmoothed; VelocityX = -VelocityY; VelocityY = 0; }
                             else if (Y >= effectiveFloorY - DownExtent(1) - 6 && (VelocityY > 0.5 || DrivenSettledAtWallFoot)) { EdgeSide = 0; Y = effectiveFloorY - downSmoothed; VelocityX = Math.Max(VelocityY * 0.7, IsDriven ? DrivenCornerPush : 0); VelocityY = 0; }
                             else if (X > halfXSmoothed + 40) { EdgeSide = 0; }
                         }
@@ -899,13 +899,17 @@ namespace AutoMotion.Models
                             // Sağ duvarda tavana tırmanırken (VelocityY negatif) araç SOLA (tavan boyunca
                             // sağ köşeden uzağa) devam etmeli - eskiden işaret burada da ters (VelocityX =
                             // -VelocityY, pozitif çıkıp aracı köşeye geri itiyordu) idi.
-                            if (Y <= UpExtent(1) + 6) { EdgeSide = 2; Y = upSmoothed; VelocityX = VelocityY; VelocityY = 0; }
+                            if (!IsDriven && Y <= UpExtent(1) + 6) { EdgeSide = 2; Y = upSmoothed; VelocityX = VelocityY; VelocityY = 0; }
                             else if (Y >= effectiveFloorY - DownExtent(1) - 6 && (VelocityY > 0.5 || DrivenSettledAtWallFoot)) { EdgeSide = 0; Y = effectiveFloorY - downSmoothed; VelocityX = -Math.Max(VelocityY * 0.7, IsDriven ? DrivenCornerPush : 0); VelocityY = 0; }
                             else if (X < canvasWidth - halfXSmoothed - 40) { EdgeSide = 0; }
                         }
                         else if (EdgeSide == 2)
                         {
-                            if (X <= halfLength + 6) { EdgeSide = -1; X = halfXSmoothed; VelocityY = -VelocityX; VelocityX = 0; }
+                            // Sürülen araç tavana çıkmaz: tavanda gaz aracı yeniden köşeye itiyor, araç
+                            // tavan ile duvar arasında gidip gelerek üst köşede tıkanıyordu. Sürüş
+                            // tavandayken başlarsa araç tavandan bırakılır ve zemine düşer.
+                            if (IsDriven) { EdgeSide = 0; }
+                            else if (X <= halfLength + 6) { EdgeSide = -1; X = halfXSmoothed; VelocityY = -VelocityX; VelocityX = 0; }
                             else if (X >= canvasWidth - halfLength - 6) { EdgeSide = 1; X = canvasWidth - halfXSmoothed; VelocityY = VelocityX; VelocityX = 0; }
                             else if (Y > upSmoothed + 40) { EdgeSide = 0; }
                         }
