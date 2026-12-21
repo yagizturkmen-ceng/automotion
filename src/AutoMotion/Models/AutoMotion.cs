@@ -678,7 +678,7 @@ namespace AutoMotion.Models
                     // %100 aşınmada hızın ~%15'i her karede ekstra kaybedilir; MaxSpeed/Acceleration'a
                     // dokunulmadığı için upgrade sistemiyle çakışmaz.
                     // Sürülen araçta bu hızla orantılı fren gibi çalışıp her vites büyütmede aracı
-                    // yavaşlatıyordu; orada aşınma bunun yerine çekişi azaltır (ApplyDriveInput).
+                    // yavaşlatıyordu; sürülen araçta düz yolda çekiş kaybı yok.
                     if (TireWear > 0 && !IsDriven)
                     {
                         double wearDamp = Damp(1.0 - (TireWear / 100.0) * 0.15, dt);
