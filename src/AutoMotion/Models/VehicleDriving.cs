@@ -198,13 +198,9 @@ namespace AutoMotion.Models
         /// <summary>Sürülen araç sol ya da sağ duvarda mı (gövde dik duruyor).</summary>
         public bool IsOnSideWall => EdgeSide == -1 || EdgeSide == 1;
 
-        /// <summary>Duvarda ya da tavanda ileri gazın yönü (duvarda -1 yukarı, tavanda -1 sola).
-        /// Kenar değişince aracın gittiği yöne göre ayarlanır; böylece köşelerde gaz aracı geri
-        /// itmez ve araç ekranın bütün kenarlarında dolaşabilir.</summary>
-        public int EdgeForward { get; set; } = -1;
-
-        /// <summary>Son sürüş girdisinin ileri/geri yönü (gaz x vites yönü).</summary>
-        public double LastDrivePush { get; private set; }
+        /// <summary>İleri gazın geçerli kenardaki hız yönü: hep aracın burnunun baktığı taraf. Köşe
+        /// dönülünce de aynı kalır; gaz aracı geri itmez, geri viteste araç ters dönmez.</summary>
+        public int EdgeForward => (FacingLeft ? -1 : 1) * SurfaceSign(EdgeSide);
 
         /// <summary>Yan kenarlarda gazın tırmanmaya dönen payı: çekiş belirgin biçimde azalır, vites
         /// değişmez. Kütle arttıkça güç ayrıca azalır.</summary>
@@ -227,8 +223,8 @@ namespace AutoMotion.Models
         /// sol/sağ - helikopter/uçuş modunda dikey kontrol) girdisini geçerli vitese göre
         /// ölçeklenmiş ivme/tepe hız ile doğrudan hıza uygular (1:1 kontrol hissi).
         /// </summary>
-        /// <summary>Sürülen araç zemindeyken yönü hıza göre değişmez; gaz, aracın baktığı yöne itilir.</summary>
-        public bool DriveFacingLocked => IsDriven && EdgeSide == 0 && !IsFlying && Type != "helicopter";
+        /// <summary>Sürülen aracın yönü hıza göre değişmez; gaz, aracın baktığı yöne itilir.</summary>
+        public bool DriveFacingLocked => IsDriven && !IsFlying && Type != "helicopter";
 
         public void ApplyDriveInput(double throttle, double strafe, double dt = 1.0)
         {
@@ -240,7 +236,6 @@ namespace AutoMotion.Models
             double gearMaxSpeed = CurrentGearMaxSpeed;
             // Elle R vitesi girdiyi ters çevirir; otomatikte geri tuşu R'de de geri götürür.
             double dirSign = Gear == -1 && !AutoShift ? -1.0 : 1.0;
-            LastDrivePush = throttle * dirSign;
 
             // Dorse/ekipman takılıyken (kamyon/traktör) ek yük ivmeyi belirgin düşürür - gerçek bir
             // çekicinin yüklü dorseyle çok daha ağır kalkması gibi. Kargo cezasıyla (EffectiveAcceleration)
