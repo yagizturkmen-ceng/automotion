@@ -133,6 +133,9 @@ namespace AutoMotion.Services
         public double DashClusterLeft { get; set; } = -1;
         public double DashClusterTop { get; set; } = -1;
 
+        /// <summary>Yüzen gösterge panelinin kenardan ayarlanan büyüklük çarpanı (bkz. DashClusterRules).</summary>
+        public double DashClusterScale { get; set; } = 1;
+
         /// <summary>Üst çubuk sol okla katlanmış mı.</summary>
         public bool TopBarCollapsed { get; set; }
 
