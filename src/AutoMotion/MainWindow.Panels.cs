@@ -424,6 +424,7 @@ namespace AutoMotion
         private ResizeEdge activeResizeEdge = ResizeEdge.None;
         private Border edgeResizePanel;
         private double edgeAnchorLeft, edgeAnchorTop, edgeAnchorRight, edgeAnchorBottom;
+        private Vector edgeGrabOffset; // imleç ile tutulan kenar arası: basınca panel sıçramasın
 
         /// <summary>
         /// Verilen pencere-koordinatlı nokta, bir panelin hangi kenarına yakın?
@@ -526,6 +527,9 @@ namespace AutoMotion
             edgeAnchorRight = r.Right;
             edgeAnchorBottom = r.Bottom;
 
+            edgeGrabOffset = new Vector(
+                edge is ResizeEdge.Left or ResizeEdge.TopLeft or ResizeEdge.BottomLeft ? r.Left - pt.X : r.Right - pt.X,
+                edge is ResizeEdge.Top or ResizeEdge.TopLeft or ResizeEdge.TopRight ? r.Top - pt.Y : r.Bottom - pt.Y);
             activeResizeEdge = edge;
             edgeResizePanel = panel;
             Cursor = CursorForEdge(edge);
@@ -548,6 +552,7 @@ namespace AutoMotion
             if (panel == null || activeResizeEdge == ResizeEdge.None) return;
             if (panel.ActualWidth <= 0 || panel.ActualHeight <= 0) return;
 
+            cursorInWindow += edgeGrabOffset;
             double scale = GetPanelScale(panel);
             var edge = activeResizeEdge;
 
