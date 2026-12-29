@@ -178,8 +178,12 @@ namespace AutoMotion
         /// <summary>Kayıtlı konuma, yoksa ekranın alt ortasına yerleştirir; ekran dışına taşmaz.</summary>
         private void PlaceDashCluster()
         {
+            SetPanelScale(DashCluster, settings.Current.DashClusterScale);
             DashCluster.UpdateLayout();
-            double w = DashCluster.ActualWidth, h = DashCluster.ActualHeight;
+            // Boyut artık ölçüldü: daha küçük bir ekranda açıldıysa sığacak ölçeğe iner (kayıt değişmez).
+            SetPanelScale(DashCluster, settings.Current.DashClusterScale);
+            double scale = GetPanelScale(DashCluster);
+            double w = DashCluster.ActualWidth * scale, h = DashCluster.ActualHeight * scale;
             double areaW = DashLayer.ActualWidth, areaH = DashLayer.ActualHeight;
             double left = settings.Current.DashClusterLeft;
             double top = settings.Current.DashClusterTop;
@@ -197,10 +201,38 @@ namespace AutoMotion
         private void DashClusterHeader_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
             PanelHeader_MouseLeftButtonUp(sender, e);
+            SaveDashClusterPlacement();
+            renderedRectCache.Remove(DashCluster);
+        }
+
+        private void SaveDashClusterPlacement()
+        {
             settings.Current.DashClusterLeft = Canvas.GetLeft(DashCluster);
             settings.Current.DashClusterTop = Canvas.GetTop(DashCluster);
             settings.Save();
-            renderedRectCache.Remove(DashCluster);
+        }
+
+        // ---------------- Kenardan boyutlandırma (sürükleme akışı MainWindow.Panels.cs'de ortak) ----------------
+
+        /// <summary>Panelin pencere koordinatındaki kutusu (gölge hariç, ölçek dahil).</summary>
+        private Rect DashClusterRect() => DashCluster.TransformToAncestor(this)
+            .TransformBounds(new Rect(0, 0, DashCluster.ActualWidth, DashCluster.ActualHeight));
+
+        private ResizeEdge DashClusterEdgeAt(Point windowPoint)
+        {
+            var r = DashClusterRect();
+            return DashClusterRules.EdgeAt(windowPoint.X - r.X, windowPoint.Y - r.Y, r.Width, r.Height, GetPanelScale(DashCluster)) switch
+            {
+                (-1, -1) => ResizeEdge.TopLeft,
+                (1, -1) => ResizeEdge.TopRight,
+                (-1, 1) => ResizeEdge.BottomLeft,
+                (1, 1) => ResizeEdge.BottomRight,
+                (-1, _) => ResizeEdge.Left,
+                (1, _) => ResizeEdge.Right,
+                (_, -1) => ResizeEdge.Top,
+                (_, 1) => ResizeEdge.Bottom,
+                _ => ResizeEdge.None
+            };
         }
 
         private void DashClusterClose_Click(object sender, RoutedEventArgs e)

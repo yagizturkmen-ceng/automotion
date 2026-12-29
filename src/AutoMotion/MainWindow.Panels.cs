@@ -320,7 +320,10 @@ namespace AutoMotion
         {
             if (panel == null) return;
 
-            scale = Math.Clamp(Math.Round(scale * 4) / 4.0, MinPanelScale, MaxPanelScale);
+            // Gösterge paneli kademesiz ölçeklenir (kadranlar vektör); diğerleri piksel ızgarasında kalır.
+            scale = panel == DashCluster
+                ? DashClusterRules.ClampScale(scale, panel.ActualWidth, panel.ActualHeight, DashLayer.ActualWidth, DashLayer.ActualHeight)
+                : Math.Clamp(Math.Round(scale * 4) / 4.0, MinPanelScale, MaxPanelScale);
             panelScales[panel] = scale;
 
             // LayoutTransform (RenderTransform DEĞİL): düzen sistemi ölçeklenmiş boyutu hesaba katar,
@@ -330,6 +333,8 @@ namespace AutoMotion
                 ? System.Windows.Media.Transform.Identity
                 : new System.Windows.Media.ScaleTransform(scale, scale);
             ApplyCrispScaling(panel, unscaled);
+            // Ara ölçeklerde en yakın komşu vites kolunu tırtıklı gösterir.
+            if (panel == DashCluster && !unscaled) RenderOptions.SetBitmapScalingMode(panel, BitmapScalingMode.HighQuality);
         }
 
         /// <summary>
@@ -433,9 +438,20 @@ namespace AutoMotion
         {
             foundPanel = null;
 
+            if (DashCluster.IsVisible)
+            {
+                var dashEdge = DashClusterEdgeAt(windowPoint);
+                if (dashEdge != ResizeEdge.None)
+                {
+                    foundPanel = DashCluster;
+                    return dashEdge;
+                }
+            }
+
             foreach (var panel in AllResizablePanels())
             {
-                if (panel == null || panel.Visibility != Visibility.Visible) continue;
+                // IsVisible: üst öğesi gizli panelin görünmez kenarı tıklamaları yutmasın.
+                if (panel == null || !panel.IsVisible) continue;
                 if (pinnedPanels.Contains(panel)) continue; // sabitlenmiş panel boyutlandırılmaz
 
                 var r = RenderedRectOf(panel);
@@ -504,7 +520,7 @@ namespace AutoMotion
 
             // Panelin şu anki dört kenarının PENCERE koordinatı - sürükleme boyunca karşı kenarı
             // sabit tutmak için başlangıçta bir kez ölçülür.
-            var r = RenderedRectOf(panel);
+            var r = panel == DashCluster ? DashClusterRect() : RenderedRectOf(panel);
             edgeAnchorLeft = r.Left;
             edgeAnchorTop = r.Top;
             edgeAnchorRight = r.Right;
@@ -559,6 +575,7 @@ namespace AutoMotion
             SetPanelScale(panel, scale);
             double applied = GetPanelScale(panel); // SetPanelScale alt/üst sınıra kırpar
             renderedRectCache.Remove(panel);       // ölçek değişti, çizim alanı yeniden hesaplanmalı
+            if (panel == DashCluster) panel.UpdateLayout(); // karşı kenar titremesin: konum güncel boyutla hesaplansın
 
             // Sol/üst kenardan çekilirken karşı kenarın yerinde kalması için panel kaydırılır.
             // (Sekme içindeki paneller Canvas çocuğu değildir - orada konum anlamsız, atlanır.)
@@ -586,7 +603,13 @@ namespace AutoMotion
             {
                 renderedRectCache.Remove(panel); // boyut değişti, önbellek geçersiz
                 KeepPanelOnScreen(panel);
-                SavePanelLayout(); // yeni büyüklük kalıcı olsun (bkz. SettingsService)
+                // yeni büyüklük kalıcı olsun (bkz. SettingsService)
+                if (panel == DashCluster)
+                {
+                    settings.Current.DashClusterScale = GetPanelScale(panel);
+                    SaveDashClusterPlacement();
+                }
+                else SavePanelLayout();
                 PlayUiClick();
             }
         }
@@ -720,8 +743,8 @@ namespace AutoMotion
 
             if (PanelsContainer.ActualWidth > 0 && PanelsContainer.ActualHeight > 0)
             {
-                newLeft = Math.Max(0, Math.Min(newLeft, PanelsContainer.ActualWidth - draggedPanel.ActualWidth));
-                newTop = Math.Max(0, Math.Min(newTop, PanelsContainer.ActualHeight - draggedPanel.ActualHeight));
+                newLeft = Math.Max(0, Math.Min(newLeft, PanelsContainer.ActualWidth - draggedPanel.ActualWidth * GetPanelScale(draggedPanel)));
+                newTop = Math.Max(0, Math.Min(newTop, PanelsContainer.ActualHeight - draggedPanel.ActualHeight * GetPanelScale(draggedPanel)));
             }
 
             Canvas.SetLeft(draggedPanel, newLeft);
