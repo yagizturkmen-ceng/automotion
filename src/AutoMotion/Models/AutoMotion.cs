@@ -104,18 +104,16 @@ namespace AutoMotion.Models
         /// <summary>Sürülen araç duvardayken yerçekiminin duvar boyunca aşağı çeken payı.</summary>
         public const double DrivenWallSlide = 0.005;
 
-        /// <summary>Sürülen araç duvara bu hızın üstünde doğru gidiyorsa tırmanmaya geçer.</summary>
-        private const double DrivenWallEntrySpeed = 0.02;
+        /// <summary>Araç köşeye bu hızın üstünde doğru gidiyorsa diğer kenara geçer.</summary>
+        private const double EdgeEntrySpeed = 0.02;
 
-        /// <summary>Duvara giriş hızının tırmanmaya aktarılan payı: araç duvara yavaşça tırmanır.</summary>
+        /// <summary>Yüzeye değme payı (piksel). Pay yokken kayan nokta yuvarlaması aracı bir kare "havada"
+        /// sayıyor, yerçekimi de onu kenarda ileri geri titretiyordu.</summary>
+        private const double SurfaceSlack = 0.01;
+
+        /// <summary>Havadan yan kenara konan aracın yatay hızından tırmanmaya geçen pay.</summary>
         private const double WallEntryCarry = 0.45;
 
-        /// <summary>Sürülen araç köşede yere inince duvardan uzaklaştıran küçük itiş.</summary>
-        private const double DrivenCornerPush = 1.2;
-
-        /// <summary>Sürülen araç duvarın dibinde artık yukarı tırmanmıyorsa zemine döner. Eskiden
-        /// yalnız hızlı kayarak inen araç zemine dönebiliyordu; yavaş olan köşede takılı kalıyordu.</summary>
-        private bool DrivenSettledAtWallFoot => IsDriven && VelocityY >= -0.05;
         private double wanderTimer;
         private int wanderDir = 1;
 
@@ -344,12 +342,16 @@ namespace AutoMotion.Models
         /// </summary>
         private void ResetEdgeToGround()
         {
-            if (EdgeSide != 0)
+            if (EdgeSide != 0 || IsInCorner)
             {
-                double rawDelta = 0 - WallAngleSmoothed;
-                rawDelta = ((rawDelta + 180) % 360 + 360) % 360 - 180;
-                wallAngleFrom = WallAngleSmoothed;
-                wallAngleDeltaTotal = rawDelta;
+                // Açı, CornerBlendSmoothed 0'a inerken o anki değerinden 0°'ye döner. Tavanda ve rampanın
+                // başında bu değer zaten 0'dı; araç bir karede düzeliyordu. Dönüşe yetecek kadar açılır.
+                corner = -1;
+                double angle = Math.IEEERemainder(WallAngleSmoothed, 360);
+                double blend = Math.Clamp(Math.Max(CornerBlendSmoothed, Math.Abs(angle) / 90.0), 0.01, 1);
+                CornerBlendSmoothed = blend;
+                wallAngleDeltaTotal = -angle / blend;
+                wallAngleFrom = -wallAngleDeltaTotal;
                 edgeTransitionCooldown = 0.3;
             }
             EdgeSide = 0;
@@ -551,6 +553,7 @@ namespace AutoMotion.Models
         /// tek bir kaynaktan hesaplanır.</summary>
         private bool IsAirborne(double canvasWidth, double canvasHeight, double activeWinTop, double activeWinLeft, double activeWinRight)
         {
+            if (IsInCorner) return false;
             if (EdgeSide == 0)
             {
                 double groundY = canvasHeight - ExtentDown;
@@ -736,6 +739,11 @@ namespace AutoMotion.Models
                 {
                     // hiçbir şey - VelocityX/Y zaten ApplyDriveInput tarafından ayarlandı
                 }
+                else if (IsInCorner)
+                {
+                    // Köşede yeni karar alınmaz: araç başladığı dönüşü seyir hızıyla tamamlar.
+                    DriveAlongSurface(cornerDir * CruiseSpeed, dt);
+                }
                 // Rota Takip Fiziği (Custom Pathing)
                 else if (CustomPath.Count > 0)
                 {
@@ -848,9 +856,18 @@ namespace AutoMotion.Models
                     }
                 }
 
+                bool onRamp = false;
                 // Yerçekimi ve Sekme Fiziği (VPet gibi) - Uçuş modundaki araçlar yerçekiminden muaf
                 bool followingFreeRoam = FreeRoamPath && (CustomPath.Count > 0 || DesktopParkFrames > 0);
-                if (Type != "helicopter" && !IsFlying && !followingFreeRoam)
+                bool usesEdges = Type != "helicopter" && !IsFlying && !followingFreeRoam;
+                if (IsInCorner && !usesEdges) ResetEdgeToGround(); // rampadayken uçuşa/rotaya geçti
+                if (usesEdges && (IsInCorner || TryEnterCorner(canvasWidth, effectiveFloorY)))
+                {
+                    // Köşe rampası: konumu, açıyı ve hızı kendisi yazar (bkz. VehicleCorner).
+                    StepCorner(canvasWidth, dt);
+                    onRamp = true;
+                }
+                else if (usesEdges)
                 {
                     const double gravity = 0.4;
                     // Ağır araçlar sekmede enerjiyi daha çok yutar (daha az zıplar), hafif araçlar
@@ -858,19 +875,9 @@ namespace AutoMotion.Models
                     double bounce = -MotionComfort.Damp(Math.Clamp(0.45 / Math.Sqrt(Mass), 0.18, 0.75));
                     double friction = IsWet ? 0.994 : 0.98;
 
-                    // Kenar tırmanma modunu belirle: ekranın DÖRT kenarının hepsi "zemin" gibi
-                    // tırmanılabilir (0=zemin, -1=sol duvar, 1=sağ duvar, 2=tavan/üst kenar) - araçlar
-                    // artık tam bir çevre turu atarak (zemin→duvar→tavan→diğer duvar→zemin) ekranın
-                    // her kenarında gezinebiliyor. Geçiş anında konum, o kenara ANINDA sabitlenir -
-                    // aksi halde (özellikle uzun araçlarda, ör. tır) gövde bir sonraki karede 90°
-                    // dönerken henüz kenara ulaşmamış oluyor, bu da aracın bir kısmının dönüş
-                    // sırasında ekranın dışında/boşlukta kalıp görünmemesine sebep oluyordu.
-                    // NOT: Geçişlerde konum artık ANINDA (Height/2.0 gibi) sabitlenmiyor - CornerBlendSmoothed
-                    // henüz eski yönelime yakın olduğundan halfXSmoothed/upSmoothed/downSmoothed geçiş anında ESKİ
-                    // yarı-genişliğe çok yakın kalır (sıçrama yok), sonraki karelerde WallAngleSmoothed ile
-                    // AYNI hızda yeni kenarın yarı-genişliğine doğru akıcı şekilde kayar. Eskiden burada
-                    // doğrudan Height/2.0 yazıldığından (Width genelde Height'ten büyük olduğu için) araç
-                    // geçiş anında aniden ekranın İÇİNE doğru bir adım atmış gibi görünüyordu.
+                    // Ekranın dört kenarı da "zemin" gibi sürülür (0=zemin, -1=sol duvar, 1=sağ duvar,
+                    // 2=tavan). Kenardan kenara geçişi köşe rampası yapar (bkz. VehicleCorner); burada
+                    // yalnız havadan duvara konma ve kenardan kopma kalır.
                     double halfXSmoothed = SideExtent(CornerBlendSmoothed);
                     double upSmoothed = UpExtent(CornerBlendSmoothed);
                     double downSmoothed = DownExtent(CornerBlendSmoothed);
@@ -886,73 +893,37 @@ namespace AutoMotion.Models
                     {
                         if (EdgeSide == 0)
                         {
-                            // Zemindeyken yatay yarı-genişlik Width/2; duvara geçtikten SONRA Height/2 olur.
-                            // Zeminden gelen yatay hız (VelocityX) artık duvarın "içine/dışına" olan normal
-                            // bileşen olacağından sıfırlanır - aksi halde eski yatay hız bir sonraki karede
-                            // duvar sekme mantığında sahte/ani bir geri sekmeye (araç aniden zemine geri
-                            // fırlıyormuş gibi bir "ters gitme" hissine) sebep oluyordu. VelocityY (araç
-                            // zaten sahip olduğu dikey hız) duvar boyunca tırmanma hızı olarak korunur.
-                            // Yatay hız duvara çarpıp sönmek yerine tırmanma hızına aktarılır (momentum korunur).
-                            // Sürülen araç duvara doğru gidiyorsa ne kadar yavaş olursa olsun çarpmadan
-                            // tırmanmaya geçer; giriş hızı tırmanmaya azaltılarak aktarılır.
-                            bool climbLeft = !IsDriven || VelocityX < -DrivenWallEntrySpeed;
-                            bool climbRight = !IsDriven || VelocityX > DrivenWallEntrySpeed;
-                            if (climbLeft && X <= halfLength + 6) { EdgeSide = -1; X = halfXSmoothed; VelocityY = Math.Min(VelocityY, -Math.Abs(VelocityX) * WallEntryCarry); VelocityX = 0; }
-                            else if (climbRight && X >= canvasWidth - halfLength - 6) { EdgeSide = 1; X = canvasWidth - halfXSmoothed; VelocityY = Math.Min(VelocityY, -Math.Abs(VelocityX) * WallEntryCarry); VelocityX = 0; }
+                            // Havada yan kenara değen araç duvara konar ve dönerken oraya yerleşir.
+                            // Dik duran gövde zemine ya da tavana taşacaksa önce yere iner.
+                            double artY = Y + ArtCenterOffset;
+                            bool airborne = StandingOnId == 0 && CornerBlendSmoothed < 0.02 && Y < effectiveFloorY - DownExtent(0) - 5;
+                            if (airborne && artY - halfLength >= 0 && artY + halfLength <= effectiveFloorY)
+                            {
+                                double reach = halfLength + 1 + Math.Abs(VelocityX) * dt;
+                                if (VelocityX < -EdgeEntrySpeed && X <= reach) EdgeSide = -1;
+                                else if (VelocityX > EdgeEntrySpeed && X >= canvasWidth - reach) EdgeSide = 1;
+                                if (EdgeSide != 0)
+                                {
+                                    VelocityY = Math.Min(VelocityY, -Math.Abs(VelocityX) * WallEntryCarry);
+                                    VelocityX = 0;
+                                }
+                            }
                         }
-                        else if (EdgeSide == -1)
+                        else if (EdgeSide == 2 ? Y > upSmoothed + 40
+                                 : EdgeSide == -1 ? X > halfXSmoothed + 40 : X < canvasWidth - halfXSmoothed - 40)
                         {
-                            // Duvarda dikey yarı-yükseklik Width/2 (gövde dik duruyor); tavana geçince
-                            // tekrar Height/2 olur.
-                            //
-                            // ÖNEMLİ DÜZELTME: Sol duvarda tavana doğru tırmanırken (Y azalıyor, yani
-                            // VelocityY NEGATİF) araç sağa (tavan boyunca köşeden UZAĞA) devam etmeli.
-                            // Eskiden burada VelocityX = VelocityY yazıyordu - negatif kalan bu değer
-                            // aracı SOLA, yani tam köşenin içine doğru itiyordu; araç görünürde "geri
-                            // gidiyor" ve köşede sıkışıp kalıyormuş gibi davranıyordu. Doğrusu işareti
-                            // ÇEVİRMEK: VelocityX = -VelocityY.
-                            if (VelocityY < 0 && Y <= UpExtent(1) + 6) { EdgeSide = 2; Y = upSmoothed; VelocityX = -VelocityY; VelocityY = 0; }
-                            else if (Y >= effectiveFloorY - DownExtent(1) - 6 && (VelocityY > 0.5 || DrivenSettledAtWallFoot)) { EdgeSide = 0; Y = effectiveFloorY - downSmoothed; VelocityX = Math.Max(VelocityY * 0.7, IsDriven ? DrivenCornerPush : 0); VelocityY = 0; }
-                            else if (X > halfXSmoothed + 40) { EdgeSide = 0; }
-                        }
-                        else if (EdgeSide == 1)
-                        {
-                            // Sağ duvarda tavana tırmanırken (VelocityY negatif) araç SOLA (tavan boyunca
-                            // sağ köşeden uzağa) devam etmeli - eskiden işaret burada da ters (VelocityX =
-                            // -VelocityY, pozitif çıkıp aracı köşeye geri itiyordu) idi.
-                            if (VelocityY < 0 && Y <= UpExtent(1) + 6) { EdgeSide = 2; Y = upSmoothed; VelocityX = VelocityY; VelocityY = 0; }
-                            else if (Y >= effectiveFloorY - DownExtent(1) - 6 && (VelocityY > 0.5 || DrivenSettledAtWallFoot)) { EdgeSide = 0; Y = effectiveFloorY - downSmoothed; VelocityX = -Math.Max(VelocityY * 0.7, IsDriven ? DrivenCornerPush : 0); VelocityY = 0; }
-                            else if (X < canvasWidth - halfXSmoothed - 40) { EdgeSide = 0; }
-                        }
-                        else if (EdgeSide == 2)
-                        {
-                            // Tavandan duvara yalnız o duvara doğru giderken geçilir. Uzun araçlar (otobüs)
-                            // duvardan tavana geçer geçmez gövdesi köşeye taştığı için hemen geri duvara
-                            // dönüyor, tavan ile duvar arasında gidip gelerek köşede eğik sıkışıyordu.
-                            if (VelocityX < 0 && X <= halfLength + 6) { EdgeSide = -1; X = halfXSmoothed; VelocityY = -VelocityX; VelocityX = 0; }
-                            else if (VelocityX > 0 && X >= canvasWidth - halfLength - 6) { EdgeSide = 1; X = canvasWidth - halfXSmoothed; VelocityY = VelocityX; VelocityX = 0; }
-                            else if (Y > upSmoothed + 40) { EdgeSide = 0; }
+                            ResetEdgeToGround(); // kenardan koptu: dönerek düşer
                         }
 
-                        if (EdgeSide != edgeSideBeforeTransition)
+                        if (EdgeSide != 0 && EdgeSide != edgeSideBeforeTransition)
                         {
                             edgeTransitionCooldown = 0.3;
-
-                            // Yeni kenarda ileri gazın yönü: araç o anda hangi yöne gidiyorsa, gaz ileri
-                            // basılıyken aynı yöne devam etsin (geri gazla gelindiyse ters işaret).
-                            if (EdgeSide != 0)
-                            {
-                                double along = EdgeSide == 2 ? VelocityX : VelocityY;
-                                int dir = along > 0.05 ? 1 : along < -0.05 ? -1
-                                    : EdgeSide == 2 ? (edgeSideBeforeTransition == 1 ? -1 : 1) : -1;
-                                EdgeForward = IsDriven && LastDrivePush < -0.05 ? -dir : dir;
-                            }
 
                             // Yeni kenara geçiş başladı: o anki (henüz döndürülmemiş) açıdan yeni
                             // hedefe olan en kısa yolu bir kerelik hesaplayıp sakla - aşağıdaki blok
                             // her karede bunun üzerinden CornerBlendSmoothed'in ilerleme yüzdesi
                             // kadarını uygular.
-                            double newTarget = EdgeSide switch { -1 => 90, 1 => -90, 2 => 180, _ => 0 };
+                            double newTarget = EdgeAngle(EdgeSide);
                             double rawDelta = newTarget - WallAngleSmoothed;
                             rawDelta = ((rawDelta + 180) % 360 + 360) % 360 - 180;
                             wallAngleFrom = WallAngleSmoothed;
@@ -962,10 +933,11 @@ namespace AutoMotion.Models
 
                     // Gövde dönüşünü doğrudan CornerBlendSmoothed'in (yukarıda bu karede zaten
                     // güncellenmiş) ilerleme yüzdesine bağlar: araç %70 diğer kenara "geçtiyse" ön
-                    // taraf da tam %70 oranında o kenarın açısına dönmüş olur. cornerBlendTarget 1 ise
-                    // (duvara doğru geçiş) ilerleme CornerBlendSmoothed'in kendisi, 0 ise (duvardan
-                    // uzaklaşma) tersidir (1 - CornerBlendSmoothed).
-                    double angleProgress = cornerBlendTarget >= 0.5 ? CornerBlendSmoothed : (1.0 - CornerBlendSmoothed);
+                    // taraf da tam %70 oranında o kenarın açısına dönmüş olur. Araç duvardaysa
+                    // ilerleme CornerBlendSmoothed'in kendisi, duvardan ayrılıyorsa tersidir.
+                    // Hedef, bu karede değişmiş olabilecek kenardan okunur: eskiden duvara konan araç bir
+                    // kareliğine 90° dönmüş görünüp geri açılıyordu.
+                    double angleProgress = OnVerticalWall ? CornerBlendSmoothed : (1.0 - CornerBlendSmoothed);
                     WallAngleSmoothed = wallAngleFrom + wallAngleDeltaTotal * angleProgress;
 
                     if (EdgeSide == 0)
@@ -1005,11 +977,11 @@ namespace AutoMotion.Models
                         if (Y < groundY - 5) StandingOnId = 0;
                         else StandingOnId = groundPlatformId;
 
-                        if (Y < groundY)
+                        if (Y < groundY - SurfaceSlack)
                         {
                             VelocityY += gravity * dt;
                         }
-                        else if (Y >= groundY)
+                        else
                         {
                             Y = groundY;
                             if (Math.Abs(VelocityY) > 1.5)
@@ -1040,7 +1012,7 @@ namespace AutoMotion.Models
                         // Tavan (üst kenar) tırmanma: yerçekimi ve "sekme" Y ekseninde (yukarı doğru
                         // çeker), hareket/sürtünme X ekseninde işler - duvar mantığının dikey aynası.
                         double ceilingY = upSmoothed;
-                        if (Y > ceilingY)
+                        if (Y > ceilingY + SurfaceSlack)
                         {
                             VelocityY -= gravity * dt;
                         }
@@ -1068,7 +1040,9 @@ namespace AutoMotion.Models
                     {
                         // Duvar tırmanma: yerçekimi ve sekme X ekseninde, hareket/sürtünme Y ekseninde işler
                         double wallX = EdgeSide == -1 ? halfXSmoothed : canvasWidth - halfXSmoothed;
-                        bool towardWall = (EdgeSide == -1 && X > wallX) || (EdgeSide == 1 && X < wallX);
+                        // Gövde duvara dönerken tekerlekler duvara basılı kalır.
+                        bool towardWall = CornerBlendSmoothed >= 1
+                            && ((EdgeSide == -1 && X > wallX + SurfaceSlack) || (EdgeSide == 1 && X < wallX - SurfaceSlack));
 
                         // Sürülen araçta duvar boyunca hafif bir yerçekimi: gaz bırakılınca araç
                         // aşağı kayıp zemine iner, tırmanırken de gücü azalır.
@@ -1103,7 +1077,9 @@ namespace AutoMotion.Models
                     // geniş araçlarda, hiç tutmuyor olabilir) araç köşede sonsuza kadar donmuş kalır.
                     // Sürülmüyor/sürüklenmiyor/kilitli değilken bunu birkaç saniye sonra tespit edip
                     // zemine geri döndürür ve ondan uzağa doğru küçük bir itiş verir.
-                    if (EdgeSide != 0 && !IsDriven && !IsDragged && !IsLocked && !intentionallyBraking)
+                    // Yapay zekânın bilerek verdiği mola sıkışma değildir.
+                    if (EdgeSide != 0 && !IsDriven && !IsDragged && !IsLocked && !intentionallyBraking
+                        && !(autoMoveEnabled && idleFramesLeft > 0))
                     {
                         double edgeSpeed = Math.Sqrt(VelocityX * VelocityX + VelocityY * VelocityY);
                         if (edgeSpeed < 0.3) cornerStuckTimer += dt / 60.0;
@@ -1112,13 +1088,10 @@ namespace AutoMotion.Models
                         if (cornerStuckTimer > 3.0)
                         {
                             cornerStuckTimer = 0;
-                            // Doğrudan "EdgeSide = 0" DEĞİL: gövde açısı da zemine döndürülmeli
-                            // (bkz. ResetEdgeToGround) - aksi halde araç zeminde ters/yan kalıyordu.
-                            ResetEdgeToGround();
-                            Y = effectiveFloorY - Height / 2.0;
-                            X = Math.Clamp(X, HalfLength + 20, canvasWidth - HalfLength - 20);
-                            VelocityX = (Random.Shared.NextDouble() - 0.5) * 4;
+                            // Işınlanmaz: kenardan ayrılıp dönerek yere düşer (bkz. ResetEdgeToGround).
+                            VelocityX = EdgeSide == 2 ? 0 : -EdgeSide * 2.5;
                             VelocityY = 0;
+                            ResetEdgeToGround();
                         }
                     }
                     else
@@ -1128,8 +1101,11 @@ namespace AutoMotion.Models
                 }
 
                 // Hareket
-                X += VelocityX * dt;
-                Y += VelocityY * dt;
+                if (!onRamp)
+                {
+                    X += VelocityX * dt;
+                    Y += VelocityY * dt;
+                }
                 Angle = Math.Atan2(VelocityY, VelocityX);
 
                 // Tekerlek dönüş animasyonu: kat edilen mesafe biriktirilir (açı DEĞİL) - her
@@ -1145,7 +1121,7 @@ namespace AutoMotion.Models
                 // işaretli yola bağlı: zeminde/tavanda yatay hıza, duvarda dikey hıza.
                 // Gövdenin kendi ekseni boyunca hız: duvar ve tavanda gövde döndüğü için ekran
                 // hızı o kenarın açısına göre çevrilir (sol duvar +90, sağ duvar -90, tavan 180).
-                double surfaceVel = EdgeSide switch { -1 => VelocityY, 1 => -VelocityY, 2 => -VelocityX, _ => VelocityX };
+                double surfaceVel = SurfaceSpeed;
 
                 // Havadayken (serbest düşüş / uçuş) tekerlek yola değmez: ataletle dönmeye devam
                 // edip yavaşça durur; yere değince hızla yol hızına oturur (bkz. NextWheelSpin).
@@ -1164,7 +1140,7 @@ namespace AutoMotion.Models
 
                 // Görselin yönü - küçük titremeyi önlemek için belirgin bir eşik kullanılır.
                 // Zeminde/tavanda yatay hıza, duvarda ise dikey hıza (tırmanma yönüne) göre belirlenir.
-                // Sürülen araç zeminde yönünü korur: geri viteste tersine dönmeden geri gider,
+                // Sürülen araç yönünü korur: geri viteste tersine dönmeden geri gider,
                 // yönü yalnızca üst çubuktaki yön düğmesi değiştirir.
                 if (DriveFacingLocked)
                 {
@@ -1207,14 +1183,20 @@ namespace AutoMotion.Models
             // Duvar çarpışması ve ekran sınırları - sadece zemin modundaki (tırmanmayan) ve
             // uçan araçlar için geçerli; duvara tırmanan araçlar zaten yukarıdaki EdgeSide
             // fiziğiyle o kenara hizalanıyor.
-            if (EdgeSide == 0 && (X - HalfLength < 0 || X + HalfLength > canvasWidth))
+            // Köşe rampasındaki araç zaten ekranın içinde kalır; düz kenar ölçüsüyle kırpmak onu ışınlardı.
+            // Kenardan ayrılıp dönmekte olan araç da o anki (dik durumdan yataya açılan) ölçüsüyle sınırlanır.
+            double sideExtent = SideExtent(Math.Clamp(CornerBlendSmoothed, 0, 1));
+            if (EdgeSide == 0 && !IsInCorner && (X - sideExtent < 0 || X + sideExtent > canvasWidth))
             {
                 double preImpactSpeed = Math.Abs(VelocityX);
                 // Kara araçları kenara çarpıp sekmez, hasar almaz: kenarda durur ya da tırmanır.
                 bool groundVehicle = Type != "helicopter" && !IsFlying;
-                if (groundVehicle) VelocityX = 0;
+                if (groundVehicle)
+                {
+                    if ((X < canvasWidth / 2) == (VelocityX < 0)) VelocityX = 0; // yalnız kenara doğru olan hız
+                }
                 else VelocityX *= -Math.Clamp(0.7 / Math.Sqrt(Mass), 0.25, 0.85); // ağır araç duvarda daha çok enerji yutar
-                X = Math.Max(HalfLength, Math.Min(canvasWidth - HalfLength, X));
+                X = Math.Max(sideExtent, Math.Min(canvasWidth - sideExtent, X));
                 if (!groundVehicle && preImpactSpeed > 3)
                 {
                     OnWallBounce?.Invoke();
@@ -1225,17 +1207,21 @@ namespace AutoMotion.Models
             // Dikey sınırlar da gövdenin GERÇEK (kenara göre dönmüş) yarı-yüksekliğiyle kırpılır -
             // eskiden her durumda Height/2 kullanıldığı için duvara tırmanan (90° dönmüş, dolayısıyla
             // dikeyde Width/2 yer kaplayan) araçların üst kısmı ekranın dışına taşıyordu.
-            if (Y - ExtentUp < 0)
+            if (!IsInCorner && Y - ExtentUp < 0)
             {
                 VelocityY = 0;
                 Y = ExtentUp;
             }
 
             double groundLimitY = effectiveFloorY - ExtentDown;
-            if (Y > groundLimitY)
+            if (!IsInCorner && Y > groundLimitY)
             {
                 Y = groundLimitY;
-                if (Type != "helicopter" && !IsFlying)
+                if (OnVerticalWall && Type != "helicopter" && !IsFlying)
+                {
+                    VelocityY = Math.Min(VelocityY, 1.0); // duvarın dibi: zemine köşe rampasından geçer
+                }
+                else if (Type != "helicopter" && !IsFlying)
                 {
                     VelocityY *= -Math.Clamp(0.45 / Math.Sqrt(Mass), 0.18, 0.75);
                 }
@@ -1347,6 +1333,9 @@ namespace AutoMotion.Models
 
         private void DriveAlongSurface(double targetSpeed, double dt)
         {
+            // Yön çevre boyuncadır (bkz. SurfaceSign): köşeyi dönen araç yeni kenarda da yoluna devam
+            // eder. Eskiden sağ duvarda "ileri" aşağı demekti; araç köşede gidip geliyordu.
+            targetSpeed *= SurfaceSign(EdgeSide);
             bool alongX = EdgeSide == 0 || EdgeSide == 2;
             double current = alongX ? VelocityX : VelocityY;
             double next = ApproachSpeed(current, targetSpeed, EffectiveAcceleration * 0.6, dt, out bool braking);

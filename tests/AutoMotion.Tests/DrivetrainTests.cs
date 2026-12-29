@@ -184,7 +184,7 @@ public class DrivetrainTests
     {
         var none = new List<Vehicle>();
         var noObstacles = new List<Obstacle>();
-        var v = new Vehicle(1100, 20, "car") { IsDriven = true, EdgeSide = 2, EdgeForward = -1, VelocityX = 0, VelocityY = 0 };
+        var v = new Vehicle(1100, 20, "car") { IsDriven = true, EdgeSide = 2, VelocityX = 0, VelocityY = 0 };
         for (int i = 0; i < 30; i++)
         {
             v.ApplyDriveInput(1, 0);
@@ -192,6 +192,33 @@ public class DrivetrainTests
         }
         Assert.Equal(2, v.EdgeSide);
         Assert.True(v.X < 1100);
+    }
+
+    /// <summary>Kenardan kenara geçiş akıcıdır: araç hiçbir karede ışınlanmaz, ani dönmez, durmaz ve
+    /// zemin, sağ duvar, tavan sırasını geri dönmeden tamamlar.</summary>
+    [Theory]
+    [InlineData("car", true)]
+    [InlineData("train", true)]
+    [InlineData("bus", false)]
+    public void EdgeTransitions_AreSmooth(string type, bool driven)
+    {
+        var none = new List<Vehicle>();
+        var noObstacles = new List<Obstacle>();
+        var v = new Vehicle(960, 1060, type) { ArtAspectRatio = 3, IsDriven = driven, VelocityX = 2, VelocityY = 0 };
+        for (int i = 0; i < 30; i++) v.Update(i, none, noObstacles, 1920, 1080, autoMoveEnabled: false);
+        var edges = new List<int> { v.EdgeSide };
+        for (int i = 0; i < 4000 && v.EdgeSide != 2; i++)
+        {
+            // Hız sabit tutulur; ölçülen yalnız geçişin kendisi.
+            if (v.EdgeSide == 0) v.VelocityX = 4; else v.VelocityY = -4;
+            double x = v.X, y = v.Y, angle = v.WallAngleSmoothed;
+            v.Update(i, none, noObstacles, 1920, 1080, autoMoveEnabled: false);
+            double step = Math.Sqrt((v.X - x) * (v.X - x) + (v.Y - y) * (v.Y - y));
+            Assert.True(step < 4.5, $"kare {i}: {step:F1} piksel atladı");
+            Assert.True(Math.Abs(Math.IEEERemainder(v.WallAngleSmoothed - angle, 360)) < 4, $"kare {i}: gövde birden döndü");
+            if (v.EdgeSide != edges[^1]) edges.Add(v.EdgeSide);
+        }
+        Assert.Equal(new[] { 0, 1, 2 }, edges);
     }
 
     /// <summary>Hararet: kırmızı çizgide tırmanırken yükselip gücü düşürür, seyirde soğur; kamyon geç ısınır.</summary>

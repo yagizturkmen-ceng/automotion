@@ -1226,13 +1226,15 @@ namespace AutoMotion
             // Far seviyesi araçta yumuşakça yanıp söner (bkz. LightRules): gece, far kırpma ya da
             // "Farlar hep açık" ayarı.
             double headK = vehicle.HeadlightIntensity;
-            bool groundLit = vehicle.EdgeSide == 0 && !lowEffectsMode;
+            // Köşe rampasında burun yerden kalktıkça yerdeki ışık lekeleri solar.
+            double levelK = Math.Clamp(1 - Math.Abs(Math.IEEERemainder(vehicle.WallAngleSmoothed, 360)) / 30.0, 0, 1);
+            bool groundLit = vehicle.EdgeSide == 0 && levelK > 0 && !lowEffectsMode;
             double beamLen = 150 * lampScale * LightRules.BeamLength(nightK);
             bool showHead = vehicle.Type != "bike" && headK > 0.02;
             if (showHead)
             {
                 // Yere düşen ışık havuzu: farın önünde, aracın bastığı zeminde yumuşak bir leke.
-                double poolOpacity = LightRules.GroundPoolOpacity(headK, nightK);
+                double poolOpacity = LightRules.GroundPoolOpacity(headK, nightK) * levelK;
                 if (groundLit && poolOpacity > 0.02)
                 {
                     var pool = scene.Rent<Ellipse>(ScenePool.HeadlightPool);
@@ -1277,7 +1279,7 @@ namespace AutoMotion
                 redPool.Width = 70 * lampScale;
                 redPool.Height = Math.Max(5, 10 * lampScale);
                 redPool.Fill = BrakeGlowPoolBrush;
-                redPool.Opacity = brakeK * (0.25 + 0.55 * nightK);
+                redPool.Opacity = brakeK * (0.25 + 0.55 * nightK) * levelK;
                 double redCenterX = vehicle.X + tailDx + rearSign * redPool.Width * 0.3;
                 Canvas.SetLeft(redPool, redCenterX - redPool.Width / 2);
                 Canvas.SetTop(redPool, vehicle.Y + vehicle.Height / 2 - redPool.Height * 0.55);
